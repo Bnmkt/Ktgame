@@ -22,9 +22,11 @@ export function pageMetadata({ pathname = "/", search = "", basePath = "", siteN
   let status = 200;
   let canonical = parts.length ? `/${parts.join("/")}` : "/";
   let id = "";
+  if (parts.length === 1 && ["univers", "quiz"].includes(parts[0])) view = parts[0] === "univers" ? "universes" : "quiz";
+  if (parts.length === 2 && parts[0] === "quiz" && parts[1] === "administration") view = "quiz-admin";
   if (!view && parts.length === 1 && privatePaths[parts[0]] && !["table", "observer", "evenement"].includes(parts[0])) view = privatePaths[parts[0]];
   if (parts.length === 2 && ["table", "observer", "evenement", "bugs"].includes(parts[0]) && /^[a-zA-Z0-9_-]+$/.test(parts[1])) { view = privatePaths[parts[0]]; id = parts[1]; }
-  if (parts.length > 1 && !(["games", "page", "patchnotes", "room", "spectator", "event", "bugs"].includes(view) && parts.length === 2)) view = undefined;
+  if (parts.length > 1 && view !== "quiz-admin" && !(["games", "page", "patchnotes", "room", "spectator", "event", "bugs"].includes(view) && parts.length === 2)) view = undefined;
   if (view === "lobby" && (query.has("room") || query.has("event"))) view = query.has("room") ? "room" : "event";
   if (view === "games") id = parts[1] || "";
   if (view === "page") id = parts[1] || "";

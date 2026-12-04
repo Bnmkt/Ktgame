@@ -1,0 +1,93 @@
+import express from "express";
+import rateLimit from "express-rate-limit";
+import { quizCan, quizPermissions, quizRoleIds } from "./permissions.js";
+import { quizFormats, quizVersion } from "../../../client/src/features/quiz/catalog.js";
+import { mediaUploadLimit } from "../services/media-library.js";
+
+export function registerQuizRoutes({ app, auth, getUser, store: loadStore, mediaLibrary, mediaLimit = () => 5, publicationAccess = () => ({ allowed: true }) }) {
+  const store = () => typeof loadStore === "function" ? loadStore() : loadStore;
+  const actor = req => getUser(req.auth?.id);
+  const wrap = handler => (req, res, next) => Promise.resolve().then(() => handler(req, res)).catch(error => {
+    if (res.headersSent) return next(error);
+    const status = error.status ?? (String(error.code).startsWith("ERR_SQLITE") ? 400 : 500);
+    res.status(status).json({ error: status === 500 ? "KT Quiz ne peut pas traiter cette demande pour le moment." : error.message });
+  });
+  const access = capability => (req, res, next) => {
+    const user = actor(req);
+    if (!quizCan(user, store().roles(user?.id ?? ""), capability)) return res.status(403).json({ error: "Tu ne disposes pas de ce droit dans KT Quiz." });
+    next();
+  };
+  const mayPublish = (req, res) => {
+    const user = actor(req);
+    if (!quizCan(user, store().roles(user.id), "content:publish")) { res.status(403).json({ error: "Droit de publication requis." }); return false; }
+    const permission = publicationAccess(user);
+    if (!permission.allowed) { res.status(403).json({ ...permission, error: permission.error || "La publication de contenu est temporairement restreinte pour ce compte." }); return false; }
+    return true;
+  };
+  app.use("/api/quiz", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+  app.use("/api/quiz/admin", (req, res, next) => {
+    if (["POST", "PUT", "PATCH"].includes(req.method) && req.path !== "/media" && !req.is("application/json")) return res.status(415).json({ error: "Une requête JSON est requise." });
+    if (["POST", "PUT", "PATCH"].includes(req.method) && req.is("application/json") && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) return res.status(400).json({ error: "Données invalides." });
+    next();
+  });
+  app.get("/api/quiz", wrap((_req, res) => {
+    const settings = store().settings();
+    res.json({ version: quizVersion, enabled: settings.enabled, maintenance: settings.maintenance, formats: quizFormats,
+      categories: store().categories().filter(row => row.enabled), published: store().summary().published,
+      features: { library: true, rooms: false, ranked: false, leaderboards: false } });
+  }));
+  app.get("/api/quiz/me", auth, wrap((req, res) => {
+    const user = actor(req);
+    if (!user) return res.status(403).json({ error: "Compte KTGA introuvable." });
+    const roles = store().roles(user.id);
+    res.json({ roles, permissions: quizPermissions(user, roles) });
+  }));
+  app.get("/api/quiz/admin", auth, access("content:read"), wrap((req, res) => {
+    const user = actor(req), roles = store().roles(user.id);
+    res.json({ version: quizVersion, settings: store().settings(), categories: store().categories(), summary: store().summary(), permissions: quizPermissions(user, roles) });
+  }));
+  app.patch("/api/quiz/admin/settings", auth, access("settings:manage"), wrap((req, res) => {
+    for (const power of Object.values(req.body.rules?.powers ?? {})) {
+      if (power?.mediaId) { const image = mediaLibrary.get(power.mediaId); if (!image || image.archived) return res.status(400).json({ error: "Illustration de pouvoir introuvable." }); }
+    }
+    res.json(store().updateSettings(req.body, actor(req).id));
+  }));
+  app.get("/api/quiz/admin/roles", auth, access("roles:manage"), wrap((_req, res) => res.json(store().roleAssignments())));
+  app.put("/api/quiz/admin/roles/:id", auth, access("roles:manage"), wrap((req, res) => {
+    const target = getUser(req.params.id);
+    if (!target || target.guest || target.active === false) return res.status(404).json({ error: "Compte permanent actif introuvable." });
+    if (!Array.isArray(req.body.roles) || req.body.roles.some(role => !quizRoleIds.includes(role))) return res.status(400).json({ error: "Rôle Quiz invalide." });
+    res.json({ userId: target.id, roles: store().setRoles(target.id, req.body.roles, actor(req).id) });
+  }));
+  app.post("/api/quiz/admin/categories", auth, access("content:write"), wrap((req, res) => res.status(201).json(store().saveCategory(req.body, actor(req).id))));
+  app.patch("/api/quiz/admin/categories/:id", auth, access("content:write"), wrap((req, res) => {
+    if (!store().categories().some(row => row.id === req.params.id)) return res.status(404).json({ error: "Catégorie introuvable." });
+    res.json(store().saveCategory(req.body, actor(req).id, req.params.id));
+  }));
+  app.get("/api/quiz/admin/questions", auth, access("content:read"), wrap((req, res) => res.json(store().questions({ search: req.query.search, status: req.query.status }))));
+  app.get("/api/quiz/admin/questions/export", auth, access("content:read"), wrap((req, res) => {
+    const rows = store().questions({ search: req.query.search, status: req.query.status });
+    if (req.query.format !== "csv") return res.attachment("kt-quiz-questions.json").json({ version: quizVersion, questions: rows });
+    const cell = value => `"${(typeof value === "object" && value !== null ? JSON.stringify(value) : String(value ?? "")).replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
+    const columns = ["id", "revision", "format", "answerMode", "prompt", "categoryId", "difficulty", "points", "status", "options", "solution", "mediaId", "explanation", "source", "verifiedAt", "authorId", "updatedAt"];
+    res.attachment("kt-quiz-questions.csv").type("text/csv").send("\ufeff" + [columns.join(","), ...rows.map(row => columns.map(key => cell(row[key])).join(","))].join("\r\n"));
+  }));
+  app.post("/api/quiz/admin/questions", auth, access("content:write"), wrap((req, res) => {
+    if (req.body.status === "published" && !mayPublish(req, res)) return;
+    const image = req.body.mediaId ? mediaLibrary.get(req.body.mediaId) : null;
+    if (req.body.mediaId && (!image || image.archived)) return res.status(400).json({ error: "Image introuvable dans la médiathèque active." });
+    res.status(201).json(store().saveQuestion(req.body, actor(req).id));
+  }));
+  app.patch("/api/quiz/admin/questions/:id", auth, access("content:write"), wrap((req, res) => {
+    const existing = store().question(req.params.id);
+    if ((req.body.status ?? existing?.status) === "published" && !mayPublish(req, res)) return;
+    const mediaId = req.body.mediaId ?? existing?.mediaId, image = mediaId ? mediaLibrary.get(mediaId) : null;
+    if (mediaId && (!image || image.archived)) return res.status(400).json({ error: "Image introuvable dans la médiathèque active." });
+    res.json(store().saveQuestion(req.body, actor(req).id, req.params.id));
+  }));
+  app.get("/api/quiz/admin/media", auth, access("content:read"), wrap((_req, res) => res.json(mediaLibrary.list())));
+  const uploads = rateLimit({ windowMs: 60000, limit: 12, standardHeaders: "draft-7", legacyHeaders: false });
+  app.post("/api/quiz/admin/media", auth, access("media:write"), uploads, (req, res, next) => express.raw({ type: ["image/png", "image/jpeg", "image/webp", "image/gif"], limit: mediaUploadLimit(mediaLimit()) * 1024 * 1024 })(req, res, next), wrap(async (req, res) => {
+    res.status(201).json(await mediaLibrary.save(req.body, req.get("Content-Type")?.split(";")[0], req.get("X-File-Name"), actor(req).id));
+  }));
+}

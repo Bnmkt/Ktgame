@@ -1,4 +1,6 @@
 import "./services/reset-bootstrap.js";
+import { createQuizStore } from "./quiz/store.js";
+import { registerQuizRoutes } from "./quiz/routes.js";
 import { registerGameplayResetRoutes } from "./services/gameplay-reset-routes.js";
 import { createRoomCommands } from "./services/room-commands.js";
 import { adminRoomList } from "./services/admin-rooms.js";
@@ -192,6 +194,9 @@ const NODE_ENV = process.env.NODE_ENV || "development";
 const JWT_SECRET = process.env.JWT_SECRET || (NODE_ENV === "production" ? "" : "dev-secret-change-me");
 const JWT_KEY = createSecretKey(Buffer.from(JWT_SECRET));
 const configurationCache = new ConfigurationCache({ revision: databaseSettingsReadRevision });
+const quizFilename = process.env.QUIZ_DB_PATH ? path.resolve(process.cwd(), process.env.QUIZ_DB_PATH) : `${databaseFilename}.quiz.sqlite`;
+let quizStore;
+const readQuizStore = () => quizStore ??= createQuizStore(quizFilename);
 const serviceExecution = createServiceExecution();
 let gameGateway = null;
 const accountsWork = process.env.ACCOUNTS_PROCESS_ENABLED === "1" ? createAccountsWork(databaseFilename) : null;
@@ -2975,7 +2980,7 @@ registerDataRequestRoutes({ app, auth, requireAdmin, store: dataRequests, readDb
   logs: path.resolve(process.env.REQUEST_LOG_PATH || path.join(__dirname, "..", "data", "request-logs.sqlite")),
   notes: path.resolve(process.env.PATCHNOTES_DB_PATH || path.join(__dirname, "..", "data", "patchnotes.sqlite")),
   noteImages: path.resolve(process.env.PATCHNOTES_UPLOAD_DIR || path.join(__dirname, "..", "data", "patchnote-images")),
-  help: helpFilename, requests: dataRequestFilename, passkeys: `${databaseFilename}.passkeys.sqlite`
+  help: helpFilename, requests: dataRequestFilename, passkeys: `${databaseFilename}.passkeys.sqlite`, quiz: quizFilename
 }, notifyContact: (key, notice) => contactNotices.enqueue(key, notice) });
 
 app.get("/api/me", auth, (req, res) => {
@@ -5229,12 +5234,15 @@ app.delete("/api/admin/users/:id", auth, requireAdmin, (req, res) => {
     tribunal.deleteForUser(req.params.id);
     chat.deleteForUser(req.params.id);
     bugReports.deleteForUser(req.params.id);
+    if (quizStore || fs.existsSync(quizFilename)) readQuizStore().deleteForUser(req.params.id);
   }
   res.json({ ok: true });
 });
 
 registerGameImageRoutes({ app, auth, requireAdmin, games, directory: path.join(path.dirname(databaseFilename), "game-images") });
 const mediaLibrary = await registerMediaRoutes({ app, auth, requireAdmin, requireBackOffice, settings: platformSettings, directory: path.join(path.dirname(databaseFilename), "media-library") });
+registerQuizRoutes({ app, auth, getUser, store: readQuizStore, mediaLibrary, mediaLimit: () => platformSettings().mediaUploadMaxMb, publicationAccess: user => userFeatureAccess(user, "editor:publish") });
+process.on("exit", () => quizStore?.close());
 const koinStore = useDatabase(createKoinStore);
 const koinDelivery = registerKoinRoutes({app,auth,requireAdmin,store:koinStore,providers:createKoinProviders(),getUser,shopAccess:user=>userFeatureAccess(user,"shop").allowed,website:publicWebsiteUrl,imageAllowed:image=>{const asset=typeof image==="string"&&mediaLibrary.get(image.split("/").at(-1));return asset&&!asset.archived;},getLogo:createDocumentLogoLoader({mediaLibrary,settings:platformSettings,publicDirectory:CLIENT_DIST || path.resolve(__dirname,"../../client/public")})});
 process.on("exit", () => koinDelivery.close());

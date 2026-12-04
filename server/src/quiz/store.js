@@ -1,0 +1,93 @@
+import fs from "node:fs";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { normalizeQuizQuestion, quizText } from "./questions.js";
+import { quizRoleIds } from "./permissions.js";
+import { quizQuestionStatuses } from "../../../client/src/features/quiz/catalog.js";
+import { normalizeQuizRules } from "./settings.js";
+
+const error = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
+const objectInput = input => { if (!input || typeof input !== "object" || Array.isArray(input)) error("Données invalides."); };
+export function createQuizStore(filename) {
+  if (filename !== ":memory:") fs.mkdirSync(path.dirname(path.resolve(filename)), { recursive: true });
+  const db = new DatabaseSync(filename);
+  db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
+    CREATE TABLE IF NOT EXISTS quiz_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS quiz_roles(user_id TEXT PRIMARY KEY,roles TEXT NOT NULL,updated_by TEXT NOT NULL,updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS quiz_categories(id TEXT PRIMARY KEY,parent_id TEXT REFERENCES quiz_categories(id),name TEXT NOT NULL,enabled INTEGER NOT NULL,updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS quiz_questions(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,status TEXT NOT NULL,category_id TEXT REFERENCES quiz_categories(id),format TEXT NOT NULL,data TEXT NOT NULL,updated_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS quiz_questions_lookup ON quiz_questions(status,category_id,format);
+    CREATE TABLE IF NOT EXISTS quiz_question_versions(question_id TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(question_id,revision));
+    CREATE TABLE IF NOT EXISTS quiz_events(id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,type TEXT NOT NULL,target_id TEXT NOT NULL,data TEXT NOT NULL,created_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS quiz_events_time ON quiz_events(created_at);`);
+  db.prepare("INSERT OR IGNORE INTO quiz_meta VALUES('schema_version','1')").run();
+  if (db.prepare("SELECT value FROM quiz_meta WHERE key='schema_version'").get().value !== "1") { db.close(); throw new Error("Version de base KT Quiz non prise en charge."); }
+  db.prepare("INSERT OR IGNORE INTO quiz_meta VALUES('settings',?)").run(JSON.stringify({ enabled: false, maintenance: false, questionFormats: ["qcm", "boolean", "free", "order", "visual", "multiple"] }));
+  const transaction = work => { db.exec("BEGIN IMMEDIATE"); try { const result = work(); db.exec("COMMIT"); return result; } catch (failure) { db.exec("ROLLBACK"); throw failure; } };
+  const event = (actor, type, target, data = {}) => {
+    const now = new Date().toISOString();
+    db.prepare("INSERT INTO quiz_events VALUES(?,?,?,?,?,?)").run(randomUUID(), actor, type, target, JSON.stringify(data), now);
+    db.prepare("DELETE FROM quiz_events WHERE created_at < ?").run(new Date(Date.now() - 7 * 86400000).toISOString());
+  };
+  const categories = () => db.prepare("SELECT id,parent_id AS parentId,name,enabled,updated_at AS updatedAt FROM quiz_categories ORDER BY name,id").all().map(row => ({ ...row, enabled: Boolean(row.enabled) }));
+  const question = id => { const row = db.prepare("SELECT data FROM quiz_questions WHERE id=?").get(id); return row ? JSON.parse(row.data) : null; };
+  const settings = () => { const current = JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='settings'").get().value); return { ...current, rules: normalizeQuizRules(current.rules ?? {}) }; };
+  return {
+    close: () => db.close(),
+    settings, categories, question,
+    updateSettings(input, actor) {
+      objectInput(input);
+      const current = settings();
+      for (const key of ["enabled", "maintenance"]) if (Object.hasOwn(input, key)) { if (typeof input[key] !== "boolean") error("Réglage invalide."); current[key] = input[key]; }
+      if (Object.hasOwn(input, "rules")) current.rules = normalizeQuizRules(input.rules, current.rules);
+      return transaction(() => { db.prepare("UPDATE quiz_meta SET value=? WHERE key='settings'").run(JSON.stringify(current)); event(actor, "settings.updated", "settings"); return current; });
+    },
+    roles: id => JSON.parse(db.prepare("SELECT roles FROM quiz_roles WHERE user_id=?").get(id)?.roles ?? "[]"),
+    roleAssignments: () => db.prepare("SELECT user_id AS userId,roles,updated_at AS updatedAt FROM quiz_roles ORDER BY user_id").all().map(row => ({ ...row, roles: JSON.parse(row.roles) })),
+    setRoles(id, roles, actor) {
+      if (!Array.isArray(roles) || roles.length > quizRoleIds.length || roles.some(role => !quizRoleIds.includes(role))) error("Rôle Quiz invalide.");
+      return transaction(() => { db.prepare("INSERT INTO quiz_roles VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET roles=excluded.roles,updated_by=excluded.updated_by,updated_at=excluded.updated_at").run(id, JSON.stringify([...new Set(roles)]), actor, new Date().toISOString()); event(actor, "roles.updated", id, { roles }); return roles; });
+    },
+    saveCategory(input, actor, id = randomUUID()) {
+      objectInput(input);
+      const previous = categories().find(row => row.id === id), parentId = Object.hasOwn(input, "parentId") ? input.parentId || null : previous?.parentId ?? null;
+      const name = quizText(input.name ?? previous?.name, 80), enabled = input.enabled ?? previous?.enabled ?? true;
+      if (!name || typeof enabled !== "boolean") error("Nom ou état de catégorie invalide.");
+      if (parentId) {
+        const all = new Map(categories().map(row => [row.id, row]));
+        if (!all.has(parentId)) error("Catégorie parente introuvable.");
+        for (let cursor = parentId; cursor; cursor = all.get(cursor)?.parentId) if (cursor === id) error("Une catégorie ne peut pas contenir un cycle.");
+      }
+      return transaction(() => { const now = new Date().toISOString(); db.prepare("INSERT INTO quiz_categories VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET parent_id=excluded.parent_id,name=excluded.name,enabled=excluded.enabled,updated_at=excluded.updated_at").run(id, parentId, name, Number(enabled), now); event(actor, "category.saved", id); return categories().find(row => row.id === id); });
+    },
+    questions({ status = "", search = "" } = {}) {
+      if (typeof status !== "string" || status && !quizQuestionStatuses.includes(status)) error("État de question invalide.");
+      const rows = db.prepare("SELECT data FROM quiz_questions WHERE (?='' OR status=?) ORDER BY updated_at DESC,id").all(status, status).map(row => JSON.parse(row.data));
+      const term = quizText(search, 200).toLocaleLowerCase("fr");
+      return term ? rows.filter(row => row.prompt.toLocaleLowerCase("fr").includes(term)) : rows;
+    },
+    saveQuestion(input, actor, id) {
+      objectInput(input);
+      const previous = id ? question(id) : null;
+      if (id && !previous) error("Question introuvable.", 404);
+      if (previous && input.revision !== previous.revision) error("La question a changé. Recharge-la avant d'enregistrer.", 409);
+      const row = normalizeQuizQuestion(input, previous, actor), category = categories().find(category => category.id === row.categoryId);
+      if (row.categoryId && !category || row.status === "published" && !category?.enabled) error("Choisis une catégorie active pour publier.");
+      row.revision = (previous?.revision ?? 0) + 1; row.updatedAt = new Date().toISOString();
+      return transaction(() => { db.prepare("INSERT INTO quiz_questions VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,status=excluded.status,category_id=excluded.category_id,format=excluded.format,data=excluded.data,updated_at=excluded.updated_at").run(row.id, row.revision, row.status, row.categoryId || null, row.format, JSON.stringify(row), row.updatedAt); db.prepare("INSERT INTO quiz_question_versions VALUES(?,?,?,?)").run(row.id, row.revision, JSON.stringify(row), row.updatedAt); event(actor, "question.saved", row.id, { revision: row.revision, status: row.status }); return row; });
+    },
+    questionVersion(id, revision) { const row = db.prepare("SELECT data FROM quiz_question_versions WHERE question_id=? AND revision=?").get(id, revision); return row ? JSON.parse(row.data) : null; },
+    deleteForUser(id) {
+      return transaction(() => {
+        db.prepare("DELETE FROM quiz_roles WHERE user_id=?").run(id);
+        db.prepare("UPDATE quiz_roles SET updated_by='deleted-user' WHERE updated_by=?").run(id);
+        // Keep the published content and its revisions while removing the account reference.
+        for (const table of ["quiz_questions", "quiz_question_versions"]) db.prepare(`UPDATE ${table} SET data=json_set(data,'$.authorId','deleted-user') WHERE json_extract(data,'$.authorId')=?`).run(id);
+        db.prepare("UPDATE quiz_events SET actor_id='deleted-user' WHERE actor_id=?").run(id);
+        db.prepare("UPDATE quiz_events SET target_id='deleted-user' WHERE type='roles.updated' AND target_id=?").run(id);
+      });
+    },
+    summary() { return { questions: db.prepare("SELECT count(*) AS count FROM quiz_questions").get().count, published: db.prepare("SELECT count(*) AS count FROM quiz_questions WHERE status='published'").get().count, pending: db.prepare("SELECT count(*) AS count FROM quiz_questions WHERE status='pending'").get().count }; }
+  };
+}

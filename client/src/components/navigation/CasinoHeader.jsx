@@ -1,5 +1,6 @@
 import {
   Dice5,
+  Compass,
   Landmark,
   LogOut,
   Menu,
@@ -18,6 +19,7 @@ import { CosmeticIcon } from "../cosmetics/Cosmetics.jsx";
 import { LanguagePicker, useLocale } from "../../locales/LocaleProvider.jsx";
 import { softBanLimited } from "../../features/accounts/softban.js";
 import { SoundControl } from "../feedback/InterfaceSounds.jsx";
+import "../../navigation/universe-switch.css";
 import { CurrencyBalances } from "../../features/koins/Koins.jsx";
 import { visibleNavigationCount } from "../../navigation/header-layout.js";
 
@@ -130,6 +132,7 @@ export function CasinoHeader({
           />{" "}
           <span className="casino-brand-label">{siteName}</span>
         </a>
+        <a className="universe-switch" href={appPath("universes")} title={localeText("Changer d’univers")} aria-label={localeText("Changer d’univers")} onClick={event => follow(event, "universes")}><Compass size={20}/></a>
         <nav
           ref={navigation}
           className="casino-navigation"

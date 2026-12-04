@@ -46,4 +46,8 @@ test("request classification covers authoring, rewards and public identity witho
   assert.deepEqual(features("/api/me", "PATCH", { titleLevel: 10 }, banned), ["cosmetics:equip"]);
   for (const path of ["/api/me/email", "/api/me/security/totp/setup", "/api/me/data-requests", "/api/tribunal/reports", "/api/bugs", "/api/rooms/ABC/leave", "/api/connections/muted/player"]) assert.deepEqual(features(path), [], path);
   assert.deepEqual(features("/api/admin/shop", "GET"), []);
+  assert.deepEqual(features("/api/quiz/admin/questions", "POST", { status: "published" }), ["editor:create", "editor:publish"]);
+  assert.deepEqual(features("/api/quiz/admin/questions/q1", "PATCH", { status: "draft" }), ["editor:edit"]);
+  assert.deepEqual(features("/api/quiz/admin/media", "POST"), ["editor:upload"]);
+  assert.deepEqual(features("/api/quiz/admin/questions/export", "GET"), []);
 });

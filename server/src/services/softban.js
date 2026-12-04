@@ -10,6 +10,10 @@ export function softBanRequestFeatures(req, user) {
   if (/^\/api\/rooms\/[^/]+\/invite$/.test(route) || /^\/api\/room-invites\/[^/]+\/accept$/.test(route)) return ["invitations"];
   if (route === "/api/me/daily-claim") return ["daily-bonus"];
   if (route === "/api/me/cosmetics") return ["cosmetics:equip"];
+  if (/^\/api\/quiz\/admin\/(questions|categories|media)(\/|$)/.test(route)) {
+    if (route === "/api/quiz/admin/media") return ["editor:upload"];
+    return [method === "POST" ? "editor:create" : "editor:edit", ...(body.status === "published" ? ["editor:publish"] : [])];
+  }
   if (route === "/api/me") {
     const profile = user?.profile ?? {};
     const changed = (key, previous) => body[key] !== undefined && String(body[key] ?? "") !== String(previous ?? "");

@@ -36,6 +36,13 @@ try {
   account.mfa = security;
   if (paths.passkeys && fs.existsSync(paths.passkeys)) rows("passkeys", open("passkeys"), "SELECT name,created_at,last_used_at,backed_up FROM passkeys WHERE user_id=? ORDER BY created_at");
   json("compte.json", account);
+  if (paths.quiz && fs.existsSync(paths.quiz)) {
+    const quiz = open("quiz");
+    rows("quiz-permissions", quiz, "SELECT roles,updated_at FROM quiz_roles WHERE user_id=?", [userId], row => ({ ...row, roles: JSON.parse(row.roles) }));
+    rows("quiz-questions-creees", quiz, "SELECT data FROM quiz_questions WHERE json_extract(data,'$.authorId')=? ORDER BY updated_at", [userId], row => JSON.parse(row.data));
+    rows("quiz-versions-creees", quiz, "SELECT data FROM quiz_question_versions WHERE json_extract(data,'$.authorId')=? ORDER BY created_at", [userId], row => JSON.parse(row.data));
+    rows("quiz-actions", quiz, "SELECT type,created_at FROM quiz_events WHERE actor_id=? ORDER BY created_at");
+  }
   if (main.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='koin_wallets'").get()) {
     rows("koins-portefeuille", main, "SELECT balance,blocked FROM koin_wallets WHERE user_id=?");
     rows("koins-transactions", main, "SELECT delta,balance,reason,created_at,data FROM koin_ledger WHERE user_id=? ORDER BY created_at", [userId], row => ({ ...row, data: JSON.parse(row.data) }));

@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+const QuizPages = lazy(() => import("./features/quiz/QuizPages.jsx").then(module => ({ default: module.QuizPages })));
+const UniverseSelector = lazy(() => import("./features/quiz/QuizPages.jsx").then(module => ({ default: module.UniverseSelector })));
 import { Coins, Shield, ShieldAlert, Users, X } from "lucide-react";
 import { api, installButtonActionFeedback, setToken } from "./api.js";
 import { defaultPublicSettings } from "./config/site.js";
@@ -82,6 +84,13 @@ export default function App() {
   const [roomCode, setRoomCode] = useState(null);
   const [route, goTo] = useCasinoRoute();
   const view = route.view;
+  useEffect(() => {
+    if (!user || view !== "lobby" || isDiscordActivityLocation()) return;
+    let active = true;
+    try { if (sessionStorage.getItem("ktga-universe")) return; } catch { return; }
+    api("/api/quiz").then(info => { if (active && info.enabled && !info.maintenance && info.features?.rooms) goTo("universes", "", { replace: true }); }).catch(() => {});
+    return () => { active = false; };
+  }, [user?.id, view, goTo]);
   useBugReportLocation(route, user);
   useSiteActivity(user, route, accountReady);
   useAudienceMeasurement(user, route, (accountReady || Boolean(user)) && !accountRecovery);
@@ -416,6 +425,8 @@ export default function App() {
       {bonusFeedback && <div className={`casino-bonus-feedback ${bonusFeedback.error ? "error" : "daily-bonus-feedback"}`} role={bonusFeedback.error ? "alert" : "status"}><Coins size={18} /><span>{bonusFeedback.message}</span><button type="button" className="secondary icon-toggle" aria-label={localeText("Fermer le message du bonus")} onClick={() => setBonusFeedback(null)}><X size={16} /></button></div>}
       {!user.guest && <RankedCoordinator key={user.id} user={user} onOpenRoom={openCasinoRoom}/>}
       <Suspense fallback={<main className="app-shell"><section className="panel route-loading" role="status">{localeText("Chargement de l’interface…")}</section></main>}>
+        {view === "universes" && <UniverseSelector onNavigate={navigate}/>}
+        {["quiz", "quiz-admin"].includes(view) && <QuizPages user={user} view={view} onNavigate={navigate}/>}
         {roomCode && <div hidden={view !== "room" || route.id !== roomCode}><Room key={roomCode} code={roomCode} user={user} setUser={setUser} onBack={returnToCasino} onClosed={handleRoomClosed} onExcluded={handleExclusion} onAchievements={notifyAchievements} /></div>}
         {view === "room" && route.id !== roomCode && <JoinTable key={route.id} code={route.id} user={user} onJoined={openCasinoRoom} onBack={() => goTo("lobby")} />}
         {view === "spectator" && <SpectatorPage key={route.id} code={route.id} user={user} onBack={() => goTo("lobby")} onClosed={handleRoomClosed} onJoin={openCasinoRoom} />}
