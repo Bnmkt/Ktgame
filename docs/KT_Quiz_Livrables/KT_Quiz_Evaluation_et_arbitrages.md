@@ -47,6 +47,9 @@ Ces décisions complètent les arbitrages du cahier des charges sans transformer
 | D25 | Valeurs initiales administrables : Brouillage 3 s ; Malédiction −50 % de B sur erreur/absence, aucune pénalité sur réponse partielle ; Contre-attaque −25 ; Série +10 par réussite ; Rattrapage +10 % du retard sur le premier, plafonné à B, uniquement si dernier et réponse complète ; Concentration +20 % de B ; Duel +50 ; Chasseur de prime +75. |
 | D26 | Durées initiales administrables : 20 s en QCM, vrai/faux, visuel et réponses multiples ; 30 s en réponse libre et remise en ordre ; préparation 8 s ; correction automatique 6 s. Validation manuelle sans limite avec hôte connecté. |
 | D27 | Partie initiale : 20 questions, quatre manches. Reste réparti dans les premières manches ; manche raccourcie si son thème manque de questions ; manche vide ignorée ; lancement refusé sans question compatible. |
+| D28 | Questions doublées : aucune, une aléatoire par manche, dernière de chaque manche, ou une sur N. Finale : dernière manche, multiplicateur initial 1 et autorisation des pouvoirs configurable. |
+| D29 | Expulsion par l’hôte avant lancement uniquement. Transfert de l’hôte à son départ ou sa déconnexion. Si tous sauf un abandonnent volontairement : arrêt avec victoire du dernier éligible. Annulation administrative possible sans récompenses. |
+| D30 | Absence de réponse : durée maximale collective de la question pour le départage au temps. Question annulée ou remplacée : ni points ni temps. |
 
 La validation manuelle peut donc rester en attente tant qu’un hôte connecté n’agit pas. Ce comportement est la conséquence de D07 ; une intervention administrative demeure nécessaire dans ce cas. D08 concerne exclusivement une absence de connexion de tous les joueurs.
 
@@ -139,18 +142,18 @@ Le socle se construit en premier. Les travaux de bibliothèque et les premiers �
 
 ## 7. Arbitrages encore ouverts
 
-Les décisions D01–D27 sont acquises. Les points ci-dessous demeurent des décisions ou des propositions à faire valider, et ne bloquent pas tous le lot de socle.
+Les décisions D01–D30 sont acquises. Les points ci-dessous demeurent des décisions ou des propositions à faire valider, et ne bloquent pas tous le lot de socle.
 
 | Avant le lot | À préciser |
 | --- | --- |
 | Progression / contenu | Courbe, seuils et gains d’action. Les catégories principales et thèmes mélangés sont déjà réglés par D13. |
-| Moteur / formats | Arrondi des pénalités fractionnaires ; temps cumulé retenu pour les questions manquées et questions remplacées. Égalités et chronomètres : D16/D17/D26. Le mode de réponse visuel est réglé par D14. |
+| Moteur / formats | Arrondi des pénalités fractionnaires. Égalités et chronomètres : D16/D17/D26 ; absences et remplacement : D30. Le mode de réponse visuel est réglé par D14. |
 | Moteur / chronomètres | Préchargement et remplacement d’un média qui échoue. Combinaison des pouvoirs et arrivée tardive : D17 ; durées : D26. |
-| Moteur / manches | Méthodes de questions doublées et paramètres de finale. Répartition/réserve : D27 ; vote : D21. |
+| Moteur / manches | Paramètres détaillés de finale et formats réservés. Méthodes de questions doublées : D28 ; répartition/réserve : D27 ; vote : D21. |
 | Pouvoirs | Compatibilités par format, gestion de deux duels réciproques, portée d’une série entre manches et annulation/abandon pendant un défi. Familles, interactions et valeurs principales : D20–D25. |
 | Inventaire | Fréquence complémentaire éventuelle et réserve si moins de pouvoirs que les cartes proposées sont activés. Choix initial/arrivée : D18 ; consommation : D12. |
 | Contenu / permissions | Profondeur de taxonomie, contenu des packs, répartition des droits entre rôles Quiz, transitions et notifications des contributeurs. L’accès des administrateurs KTGA est réglé par D15. |
-| Modération / incidents | Droits du chef d’expulser ou fermer en cours de partie, annulation après distribution éventuelle, seuils de signalements et conservation des preuves/historiques. |
+| Modération / incidents | Fermeture d’un salon en cours de partie par son chef, seuils de signalements et conservation des preuves/historiques. Expulsion, transferts et dernier joueur éligible : D29. |
 | Interface | Lisibilité de seize places sur petit écran et clavier ouvert, modèle graphique des pouvoirs et cosmétiques, visibilité du panneau de communication commun pendant l’arène. |
 
 Les valeurs illustratives des maquettes et du catalogue ne sont toujours pas des réglages approuvés. Les valeurs techniques proposées devront être regroupées dans une configuration administrable, avec un instantané par partie.

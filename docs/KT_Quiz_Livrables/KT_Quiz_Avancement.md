@@ -1,6 +1,6 @@
-# KT Quiz — Premier lot de développement
+# KT Quiz — Socle et cycle de question
 
-État au 4 décembre 2026. Le développement est lancé ; **la bêta complète n’est pas encore livrée**. Les décisions fonctionnelles D01–D27 sont consignées dans [l’évaluation](KT_Quiz_Evaluation_et_arbitrages.md). Le [cahier des charges original](KT_Quiz_Cahier_des_charges.md) reste inchangé.
+État au 4 décembre 2026. Le développement est lancé ; **la bêta complète n’est pas encore livrée**. Les décisions fonctionnelles D01–D30 sont consignées dans [l’évaluation](KT_Quiz_Evaluation_et_arbitrages.md). Le [cahier des charges original](KT_Quiz_Cahier_des_charges.md) reste inchangé.
 
 ## Code utilisable dans ce lot
 
@@ -12,7 +12,7 @@
 - Configuration administrable des durées, inventaires, délais et quinze pouvoirs : activation, nom, description, illustration, formats et valeurs numériques validées. La bibliothèque commune de médias est réutilisée ; une route d’envoi d’image est protégée par les droits Quiz et une limite de fréquence.
 - Intégration de la nouvelle base à l’export personnel. Une suppression administrative de compte retire ses rôles et anonymise ses références d’auteur, y compris dans les versions conservées. Les restrictions communes d’édition couvrent les nouvelles routes de contenu.
 
-## Calculs préparés pour le moteur
+## Modules préparés pour le moteur
 
 Ces modules sont implémentés et testés, **mais ne sont pas encore reliés à des salons jouables** :
 
@@ -21,9 +21,10 @@ Ces modules sont implémentés et testés, **mais ne sont pas encore reliés à 
 | `server/src/quiz/formats.js` | Validation serveur et normalisation des six réponses ; exactitude QCM/vrai-faux/ordre/multiple ; attente d’un verdict hôte pour réponse libre et visuel libre ; comparaison des modifications effectives. |
 | `server/src/quiz/scoring.js` | Exactitude/rapidité avec arrondis, coefficient de difficulté fourni, multiplicateur maximal, bonus/pénalités, plancher, classements et égalités après temps. Aucun accès aux Jetons ou à l’XP. |
 | `server/src/quiz/powers.js` | Confirmation consommant une carte, ciblage, résolution en ordre serveur, Bouclier par type, Purification, Contre-attaque, chronomètres et calculs des quinze effets. |
+| `server/src/quiz/question-session.js` | Cycle serveur préparation/réponse/validation/correction, réponses séquencées et horodatées à réception, délais individuels/collectifs, consommation unique, validation progressive, reprise d’un instantané JSON et projections distinctes joueur/spectateur. |
 | `server/src/quiz/settings.js` | Valeurs validées, contrôles et copies indépendantes des configurations, compatibilités, répartition des questions entre manches. |
 
-Les détails d’animation, le mélange périodique de Brouillage, la distribution aléatoire, les projections réseau et les échéances restent à brancher dans la machine de partie. Les tests de calcul ne constituent pas une recette multijoueur.
+Le mélange périodique de Brouillage est calculé dans la projection privée avec des identifiants de propositions stables. Les animations, la distribution aléatoire et les transports restent à brancher dans la machine de partie. Les projections et échéances du cycle de question sont testées localement ; aucun salon Quiz n’est encore exposé par le serveur. Les tests de calcul ne constituent pas une recette multijoueur.
 
 ```mermaid
 flowchart LR
@@ -50,9 +51,25 @@ flowchart LR
   end
 ```
 
+Cycle implémenté dans `question-session.js`, encore indépendant des transports :
+
+```mermaid
+stateDiagram-v2
+  [*] --> Preparation
+  Preparation --> Reponses : échéance de préparation
+  Reponses --> Validation : délai collectif, réponses libres présentes
+  Reponses --> Correction : délai collectif, correction automatique
+  Validation --> Validation : verdict hôte pour un participant
+  Validation --> Correction : tous les verdicts reçus
+  Correction --> Complete : délai de correction
+  Complete --> [*]
+```
+
+Pendant les réponses, chaque joueur possède son échéance propre. Aucun événement « tous ont répondu » ne déclenche la correction. La validation humaine n’a pas d’échéance automatique ; le service de salon devra déclencher son changement d’hôte à la déconnexion.
+
 ## Vérifications réalisées
 
-- 26 tests serveur ciblés : contenu, permissions HTTP, exports, persistance/révisions, anonymisation, formats, score, pouvoirs, restrictions d’édition et demandes de données existantes.
+- 37 tests serveur ciblés : contenu, permissions HTTP, exports, persistance/révisions, anonymisation, formats, score, pouvoirs, restrictions d’édition et demandes de données existantes. Onze tests couvrent spécifiquement le cycle de question, dont une simulation de seize participants, la confidentialité, l’absence de fin anticipée et la reprise JSON ; ce ne sont pas seize connexions réseau réelles.
 - 50 tests de non-régression ciblés sur les modules et noyau Casino, l’entrée et le cycle de vie des salons.
 - 12 tests client : navigation existante, routes Quiz, préfixes de déploiement et métadonnées.
 - Parcours navigateur sur une véritable instance KTGA isolée : choix d’univers, catégorie, publication, modification puis rechargement, export, attribution de rôle puis rechargement, modification des réglages et de Sabotage puis rechargement.
@@ -63,8 +80,8 @@ Captures : [sélecteur d’univers](../previews/quiz-content-20261204/1796418815
 
 ## Suite nécessaire avant la bêta
 
-1. Machine de partie persistante, création et accès aux salons, disponibilité, états Prêt, thèmes et vote, distribution, six écrans de réponse, échéances serveur, verrouillage, validation hôte et projections privées Socket.IO.
-2. Reconnexion, réservations, transfert d’hôte à la déconnexion, arrivées tardives, annulation et reprise après redémarrage ; test réel à deux et seize clients.
+1. Machine de partie persistante assemblant le cycle de question testé ; création et accès aux salons, disponibilité, états Prêt, thèmes et vote, distribution, six écrans de réponse, branchement des échéances et projections privées Socket.IO.
+2. Reconnexion, réservations, transfert d’hôte à la déconnexion, arrivées tardives, annulation et reprise après redémarrage ; test réel à deux et seize clients. Le transfert technique au sein d’une question est disponible ; son déclenchement reste à relier à la présence du salon.
 3. Pouvoirs reliés à l’inventaire et aux phases, animations, ciblage privé, absence de double consommation sur les reprises réseau et recette des interactions.
 4. Contributions, recherche/filtres et opérations groupées, packs, doublons, statistiques et signalements de questions, supervision et Tribunal.
 5. Carrière, maîtrises principales, succès, récompenses de classement configurables et versements idempotents entre bases. Aucun versement Quiz n’existe dans ce lot.
