@@ -58,6 +58,15 @@ export function createQuizStore(filename) {
   return {
     close: () => db.close(),
     settings, categories, question, room, profile, ambience, ambiences,
+    leaderboard(limit = 100, userId = "") {
+      const size = Math.max(1, Math.min(100, Number(limit) || 100));
+      const total = db.prepare("SELECT count(*) AS count FROM quiz_profiles WHERE CAST(json_extract(data,'$.games') AS INTEGER)>0").get().count;
+      const rows = db.prepare(`WITH ranked AS (
+        SELECT user_id,data,ROW_NUMBER() OVER (ORDER BY CAST(json_extract(data,'$.xp') AS INTEGER) DESC,CAST(json_extract(data,'$.wins') AS INTEGER) DESC,CAST(json_extract(data,'$.games') AS INTEGER) DESC,user_id ASC) AS rank
+        FROM quiz_profiles WHERE CAST(json_extract(data,'$.games') AS INTEGER)>0
+      ) SELECT user_id AS userId,data,rank FROM ranked WHERE rank<=? OR user_id=? ORDER BY rank,user_id`).all(size, userId);
+      return { total, rows: rows.map(row => ({ userId: row.userId, rank: row.rank, ...JSON.parse(row.data) })) };
+    },
     seedAmbiences() {
       return transaction(() => {
         if (db.prepare("SELECT 1 FROM quiz_meta WHERE key='ambiences-seeded'").get()) return;

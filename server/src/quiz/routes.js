@@ -43,7 +43,7 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
     res.json({ version: quizVersion, enabled: settings.enabled, maintenance: settings.maintenance, formats: quizFormats,
       categories: categories.filter(row => enabled.has(row.id)), published: store().summary().published, coverage: [...counts.values()],
       ambiences: store().ambiences().filter(row => row.enabled), rules: settings.rules,
-      features: { library: true, rooms: roomsEnabled, ranked: false, leaderboards: false }, defaultRules: { totalQuestions: settings.rules.totalQuestions, rounds: settings.rules.rounds, durations: settings.rules.durations, preparationMs: settings.rules.preparationMs, correctionMs: settings.rules.correctionMs, draftMs: settings.rules.draftMs, themeSelectionMs: settings.rules.themeSelectionMs } });
+      features: { library: true, rooms: roomsEnabled, ranked: false, leaderboards: true }, defaultRules: { totalQuestions: settings.rules.totalQuestions, rounds: settings.rules.rounds, durations: settings.rules.durations, preparationMs: settings.rules.preparationMs, correctionMs: settings.rules.correctionMs, draftMs: settings.rules.draftMs, themeSelectionMs: settings.rules.themeSelectionMs } });
   }));
   app.get("/api/quiz/admin/ambiences", auth, access("settings:manage"), wrap((_req, res) => {
     const categories = store().categories();

@@ -52,6 +52,9 @@ export function CasinoHeader({
     (feature !== "shop" && softBanLimited(user, feature));
   const destinations = quizContext ? [
     ["quiz", "Accueil Quiz", BrainCircuit],
+    ["quiz-profile", "Profil", User],
+    ...(!limited("shop") ? [["quiz-shop", "Boutique", ShoppingBag]] : []),
+    ["quiz-leaderboard", "Classement Quiz", Trophy],
     ...(view.startsWith("quiz-room") ? [[view, "Ma partie", Dice5]] : []),
     ...(view.startsWith("quiz-observer") ? [[view, "Observation", Compass]] : []),
   ] : [
@@ -84,7 +87,7 @@ export function CasinoHeader({
     onNavigate(destination);
   }
   const mainDestinations = destinations.filter(([key]) =>
-    (quizContext ? ["quiz", "quiz-room", "quiz-observer"] : ["lobby", "shop", "leaderboard", "profile"]).includes(key),
+    (quizContext ? ["quiz", "quiz-profile", "quiz-shop", "quiz-leaderboard"] : ["lobby", "shop", "leaderboard", "profile"]).includes(key),
   );
   const moreActive = !mainDestinations.some(([key]) => key === view);
   const navigationKey = destinations
@@ -154,8 +157,8 @@ export function CasinoHeader({
             <button
               type="button"
               className={`casino-nav-more ${destinations.slice(visibleCount).some(([key]) => key === view) ? "active" : ""}`}
-              title={localeText("Menu du casino")}
-              aria-label={localeText("Menu du casino")}
+              title={localeText(quizContext ? "Menu KT Quiz" : "Menu du casino")}
+              aria-label={localeText(quizContext ? "Menu KT Quiz" : "Menu du casino")}
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
@@ -216,7 +219,7 @@ export function CasinoHeader({
       </nav>
       {menuOpen && (
         <Dialog
-          title={localeText("Menu du casino")}
+          title={localeText(quizContext ? "Menu KT Quiz" : "Menu du casino")}
           className="casino-mobile-menu"
           layerClassName="casino-mobile-menu-layer"
           onClose={() => setMenuOpen(false)}

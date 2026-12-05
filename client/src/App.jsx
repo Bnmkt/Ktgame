@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 const QuizRoom = lazy(() => import("./features/quiz/QuizRoom.jsx"));
 const QuizPages = lazy(() => import("./features/quiz/QuizPages.jsx").then(module => ({ default: module.QuizPages })));
 const UniverseSelector = lazy(() => import("./features/quiz/QuizPages.jsx").then(module => ({ default: module.UniverseSelector })));
+const QuizLeaderboard = lazy(() => import("./features/quiz/QuizLeaderboard.jsx").then(module => ({ default: module.QuizLeaderboard })));
 import { Coins, Shield, ShieldAlert, Users, X } from "lucide-react";
 import { api, installButtonActionFeedback, setToken } from "./api.js";
 import { defaultPublicSettings } from "./config/site.js";
@@ -416,7 +417,7 @@ export default function App() {
   const canManage = quizContext ? quizAccess.canManage : user.admin || user.editor;
   const managementLabel = quizContext ? localeText("Administration Quiz") : user.admin ? localeText("Administration") : localeText("Studio");
   const accountRestrictions = user.minor?.restrictions ?? [];
-  const blockedView = view === "shop" && accountRestrictions.includes("shop") || view === "event" && (accountRestrictions.includes("community-events") || softBanLimited(user, "community-events"));
+  const blockedView = ["shop", "quiz-shop"].includes(view) && accountRestrictions.includes("shop") || view === "event" && (accountRestrictions.includes("community-events") || softBanLimited(user, "community-events"));
   return (
     <>
       {cosmeticStyles && <style>{cosmeticStyles}</style>}
@@ -437,10 +438,11 @@ export default function App() {
         {view === "spectator" && <SpectatorPage key={route.id} code={route.id} user={user} onBack={() => goTo("lobby")} onClosed={handleRoomClosed} onJoin={openCasinoRoom} />}
         {view === "event" && !blockedView && <CommunityEventPage key={route.id} slug={route.id} user={user} setUser={setUser} onBack={() => goTo("lobby")} />}
         {view === "leaderboard" && <LeaderboardPage user={user} />}
+        {view === "quiz-leaderboard" && <QuizLeaderboard user={user} />}
         {view === "tribunal" && <TribunalPage />}
         {view === "admin" && (user.admin || user.editor) && <Admin user={user} onBack={() => goTo("lobby")} onSettingsChange={(settings) => setPublicSettings({ ...defaultPublicSettings, ...settings })} />}
-        {blockedView && <RestrictedFeature onBack={() => goTo("lobby")} />}
-        {(view === "profile" || view === "shop" && !blockedView) && <Profile key={view} mode={view} user={user} setUser={setUser} onOpenShop={() => navigate("shop")} onAchievements={notifyAchievements} />}
+        {blockedView && <RestrictedFeature onBack={() => goTo(quizContext ? "quiz" : "lobby")} />}
+        {(["profile", "quiz-profile", "shop", "quiz-shop"].includes(view) && !blockedView) && <Profile key={view} mode={["shop", "quiz-shop"].includes(view) ? "shop" : "profile"} user={user} setUser={setUser} onOpenShop={() => navigate(quizContext ? "quiz-shop" : "shop")} onAchievements={notifyAchievements} />}
         {(view === "not-found" || (view === "admin" && !user.admin && !user.editor)) && <main className="app-shell"><div className="page-heading"><h1>{view === "admin" ? localeText("Accès réservé") : localeText("Page introuvable")}</h1></div><button onClick={() => goTo("lobby")}>{localeText("Retour au casino")}</button></main>}
         {view === "lobby" && <Lobby user={user} setUser={setUser} onOpenRoom={openCasinoRoom} onEnterRoom={(code) => goTo("room", code)} onOpenEvent={openCommunityEvent} onAchievements={notifyAchievements} settings={publicSettings} />}
       </Suspense>

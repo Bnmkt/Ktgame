@@ -1,4 +1,4 @@
-const paths = { universes: "univers", quiz: "quiz", "quiz-admin": "quiz/administration", "quiz-room": "quiz/salon", "quiz-observer": "quiz/observer", lobby: "", games: "jeux", page: "pages", profile: "profil", shop: "shop", leaderboard: "classements", tribunal: "tribunal", admin: "admin", faq: "faq", guide: "guide", patchnotes: "patchnotes", status: "status", bugs: "bugs", room: "table", spectator: "observer", event: "evenement", terms: "conditions", legal: "mentions-legales", privacy: "confidentialite", cookies: "cookies", parents: "parents" };
+const paths = { universes: "univers", quiz: "quiz", "quiz-admin": "quiz/administration", "quiz-room": "quiz/salon", "quiz-observer": "quiz/observer", "quiz-profile": "quiz/profil", "quiz-shop": "quiz/boutique", "quiz-leaderboard": "quiz/classements", lobby: "", games: "jeux", page: "pages", profile: "profil", shop: "shop", leaderboard: "classements", tribunal: "tribunal", admin: "admin", faq: "faq", guide: "guide", patchnotes: "patchnotes", status: "status", bugs: "bugs", room: "table", spectator: "observer", event: "evenement", terms: "conditions", legal: "mentions-legales", privacy: "confidentialite", cookies: "cookies", parents: "parents" };
 
 export function appPath(view, id = "", base = import.meta.env?.BASE_URL ?? "/") {
   const prefix = `/${base.replace(/^\/+|\/+$/g, "")}`.replace(/\/$/, "");
@@ -24,6 +24,7 @@ export function readRoute(location, base = import.meta.env?.BASE_URL ?? "/") {
   }
   if (parts.length === 3 && parts[0] === "quiz" && ["salon", "observer"].includes(parts[1]) && /^[A-Za-z0-9]{8,16}$/.test(parts[2])) return { view: parts[1] === "salon" ? "quiz-room" : "quiz-observer", id: parts[2].toUpperCase() };
   if (parts.length === 2 && parts[0] === "quiz" && parts[1] === "administration") return { view: "quiz-admin" };
+  if (parts.length === 2 && parts[0] === "quiz" && ["profil", "boutique", "classements"].includes(parts[1])) return { view: parts[1] === "profil" ? "quiz-profile" : parts[1] === "boutique" ? "quiz-shop" : "quiz-leaderboard" };
   if (parts.length === 2 && parts[0] === "jeux" && /^[a-zA-Z0-9_-]+$/.test(parts[1])) return { view: "games", id: parts[1] };
   if (parts.length === 2 && parts[0] === "pages" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(parts[1]) && parts[1].length <= 80) return { view: "page", id: parts[1] };
   if (parts.length === 2 && parts[0] === "patchnotes" && /^[a-zA-Z0-9._-]+$/.test(parts[1])) return { view: "patchnotes", id: parts[1] };

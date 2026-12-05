@@ -52,6 +52,14 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
   app.use("/api/quiz/rooms", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); }, auth, (req, res, next) => ["POST", "PATCH", "DELETE"].includes(req.method) ? mutationLimit(req, res, next) : next());
   app.use("/api/quiz/rooms", (req, res, next) => { if (["POST", "PATCH"].includes(req.method) && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) return res.status(400).json({ error: "Données invalides." }); next(); });
   app.get("/api/quiz/profile", auth, wrap(req => store.profile(userFor(req).id)));
+  app.get("/api/quiz/leaderboard", auth, wrap(req => {
+    const viewer = userFor(req), result = store.leaderboard(100, viewer.id);
+    const entries = result.rows.map(row => {
+      const account = getUser(row.userId);
+      return account ? { id: row.userId, pseudo: account.pseudo || "Joueur", displayName: account.profile?.displayName || account.pseudo || "Joueur", rank: row.rank, xp: row.xp, games: row.games, wins: row.wins } : null;
+    }).filter(Boolean);
+    return { total: result.total, rows: entries.filter(row => row.rank <= 100), self: entries.find(row => row.id === viewer.id) ?? null };
+  }));
   app.get("/api/quiz/rooms", wrap(req => {
     const user = userFor(req);
     return store.rooms().filter(room => room.options.visibility === "public" || room.players.some(row => row.id === user.id) || room.options.visibility === "friends" && getUser(room.ownerId)?.friends?.includes(user.id)).map(room => ({ code: room.code, name: room.name, status: room.status, visibility: room.options.visibility, players: room.players.filter(row => !row.abandoned).length, capacity: room.options.capacity, mine: room.players.some(row => row.id === user.id && !row.abandoned) }));
