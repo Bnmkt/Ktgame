@@ -13,7 +13,7 @@ const fs=require('node:fs'),path=require('node:path'),stage=process.argv[2];
 const defaults=[];
 const allowed=new Set([
  'client/src/App.jsx','client/src/components/navigation/CasinoHeader.jsx',
- 'client/src/navigation/routes.js','client/src/navigation/universe-switch.css','client/src/seo/metadata.js',
+ 'client/src/navigation/routes.js','client/src/navigation/universe-switch.css','client/src/navigation/header-layout.css','client/src/seo/metadata.js',
  'server/src/index.js','server/src/services/personal-archive-worker.js','server/src/services/softban.js'
 ]);
 const manifest=JSON.parse(fs.readFileSync(path.join(stage,'source-manifest.json')));
@@ -196,7 +196,7 @@ const stage=process.argv[2];
  if(!script || !html.includes(script)) throw Error('Public HTML still points to the previous build');
  for(const url of ['https://api.ktga.me/api/health','https://www.ktga.me/quiz',new URL(script,'https://www.ktga.me').href]) if(!(await fetch(url,{signal:AbortSignal.timeout(15000)})).ok) throw Error(`Publication check failed: ${url}`);
  const info=await (await fetch('https://api.ktga.me/api/quiz',{signal:AbortSignal.timeout(15000)})).json();
- if(!info.features?.rooms||!Array.isArray(info.coverage)) throw Error('Quiz service verification failed');
+ if(!info.features?.rooms||!Array.isArray(info.coverage)||!Array.isArray(info.ambiences)) throw Error('Quiz service verification failed');
  const manifest=JSON.parse(fs.readFileSync(path.join(stage,'source-manifest.json')));
  fs.writeFileSync('/opt/ktga/.quiz-release.json',JSON.stringify({commit:manifest.commit,publishedAt:new Date().toISOString(),entry:script})+'\n',{mode:0o644});
  console.log(`Verified public entry: ${script}`);

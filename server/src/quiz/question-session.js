@@ -1,9 +1,10 @@
 import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { quizAnswerKind } from "../../../client/src/features/quiz/catalog.js";
-import { normalizeQuizRules } from "./settings.js";
+import { normalizeQuizRules, quizPowerCompatible } from "./settings.js";
 import { normalizeQuizAnswer, quizAnswerAccuracy, sameQuizAnswer } from "./formats.js";
 import { normalizeQuizQuestion, publicQuizQuestion } from "./questions.js";
 import { confirmQuizPower, resolveQuizPowers, scoreQuizPowerQuestion } from "./powers.js";
+import { quizAnswerKey } from "../../../client/src/features/quiz/question-validation.js";
 
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const timestamp = now => { if (!Number.isSafeInteger(now) || now < 0) fail("Horodatage serveur invalide."); return now; };
@@ -11,14 +12,14 @@ const participant = (session, id) => session.players.find(player => player.id ==
 const reveal = session => ["validation", "correction", "complete"].includes(session.phase);
 const stamp = (session, phase, until) => { session.phase = phase; session.phaseNumber++; session.until = until; };
 
-export function createQuizQuestionSession({ question, players, hostId, rules, now, multipliers = [] }) {
+export function createQuizQuestionSession({ question, players, hostId, rules, now, multipliers = [], showPromptDuringPreparation = false, skipPreparation = false }) {
   timestamp(now);
   if (players.length < 2 || players.length > 16 || new Set(players.map(player => player.id)).size !== players.length || !players.some(player => player.id === hostId)) fail("Participants invalides.");
   if (question.status !== "published") fail("Cette question n’est pas publiée.");
   const config = normalizeQuizRules(rules);
-  return {
-    id: randomUUID(), seed: randomBytes(24).toString("hex"), question: normalizeQuizQuestion(question, question, question.authorId), rules: config,
-    hostId, phase: "preparation", phaseNumber: 1, until: now + config.preparationMs, createdAt: now,
+  const session = {
+    id: randomUUID(), seed: randomBytes(24).toString("hex"), question: normalizeQuizQuestion(question, question, question.authorId, { historical: true }), rules: config,
+    hostId, phase: "preparation", phaseNumber: 1, until: now + (skipPreparation ? 0 : config.preparationMs), createdAt: now, showPromptDuringPreparation,
     normalDurationMs: config.durations[question.format], startedAt: null, collectiveDeadline: null,
     players: players.map(player => ({ id: player.id, pseudo: player.pseudo, score: player.score ?? 0,
       inventory: [...(player.inventory ?? [])], silenced: Boolean(player.silenced), abandoned: Boolean(player.abandoned),
@@ -26,6 +27,7 @@ export function createQuizQuestionSession({ question, players, hostId, rules, no
     plays: [], answers: Object.fromEntries(players.map(player => [player.id, { value: null, sequence: 0, effectiveAt: null }])),
     verdicts: Object.fromEntries(players.map(player => [player.id, null])), effects: null, results: null, multipliers: [...multipliers]
   };
+  return skipPreparation ? advance(session, now) : session;
 }
 
 function correct(session, at) {
@@ -53,8 +55,18 @@ function advance(session, now) {
       session.collectiveDeadline = at + Math.max(...Object.values(session.effects).map(effect => effect.durationMs));
       stamp(session, "answer", session.collectiveDeadline);
     } else if (session.phase === "answer") {
-      if (quizAnswerKind(session.question) === "free" && session.players.some(player => session.answers[player.id].value !== null)) stamp(session, "validation", null);
-      else correct(session, at);
+      const { reference, variants } = session.question.solution;
+      if (quizAnswerKind(session.question) === "free") {
+        const accepted = new Set(variants?.length ? [reference, ...variants].map(quizAnswerKey) : []);
+        for (const player of session.players) {
+          if (accepted.has(quizAnswerKey(session.answers[player.id].value?.text))) session.verdicts[player.id] = true;
+        }
+        if (session.players.some(player => session.answers[player.id].value !== null && session.verdicts[player.id] === null)) {
+          stamp(session, "validation", null);
+          continue;
+        }
+      }
+      correct(session, at);
     } else if (session.phase === "correction") stamp(session, "complete", null);
     else break;
   }
@@ -133,7 +145,8 @@ export function quizQuestionSessionView(session, playerId, now) {
   timestamp(now);
   const me = participant(session, playerId), revealed = reveal(session), phaseAnswer = session.phase === "answer";
   const question = session.phase === "preparation"
-    ? { id: session.question.id, format: session.question.format, categoryId: session.question.categoryId, difficulty: session.question.difficulty, points: session.question.points }
+    ? { id: session.question.id, format: session.question.format, categoryId: session.question.categoryId, difficulty: session.question.difficulty, points: session.question.points,
+      ...(session.showPromptDuringPreparation ? { prompt: session.question.prompt, mediaId: session.question.mediaId } : {}) }
     : structuredClone(publicQuizQuestion(session.question, { correction: revealed }));
   if (!revealed && Array.isArray(question.options)) question.options = shuffledOptions(session, playerId, now);
   const view = { id: session.id, phase: session.phase, phaseNumber: session.phaseNumber, serverTime: now, until: session.until,
@@ -144,6 +157,7 @@ export function quizQuestionSessionView(session, playerId, now) {
   if (me) {
     const effect = session.effects?.[me.id];
     view.me = { inventory: [...me.inventory], silenced: me.silenced, powerEligible: me.powerEligible !== false, answer: structuredClone(session.answers[me.id]),
+      ...(session.phase === "preparation" ? { availablePowers: me.inventory.filter(id => quizPowerCompatible(id, session.question, session.rules)) } : {}),
       play: structuredClone(session.plays.find(play => play.playerId === me.id) ?? null),
       deadline: effect ? session.startedAt + effect.durationMs : null,
       canAnswer: phaseAnswer && !me.abandoned && now < session.startedAt + effect.durationMs,

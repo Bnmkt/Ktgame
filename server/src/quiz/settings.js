@@ -3,7 +3,7 @@ import { quizFormats, quizPowers, quizAnswerKind } from "../../../client/src/fea
 export const defaultQuizRules = {
   totalQuestions: 20, rounds: 4, preparationMs: 8000, correctionMs: 6000, themeSelectionMs: 20000,
   offlineGraceMs: 600000, draftMs: 25000, offeredCards: 8, inventorySize: 4,
-  speedWeight: 0.1, allowNegative: false,
+  speedWeight: 0.1, allowNegative: false, powersEnabled: true,
   durations: { qcm: 20000, boolean: 20000, visual: 20000, multiple: 20000, free: 30000, order: 30000 },
   powers: Object.fromEntries(quizPowers.map(power => [power.id, {
     enabled: true, name: power.name, description: "", mediaId: "", formats: quizFormats.map(format => format.id),
@@ -25,11 +25,15 @@ const ranges = {
   offeredCards: [1, 15], inventorySize: [1, 15], speedWeight: [0, 1, false]
 };
 
-export function normalizeQuizRules(input = {}, previous = defaultQuizRules) {
+export function normalizeQuizRules(input = {}, previous = defaultQuizRules, { player = false } = {}) {
   if (!isObject(input)) fail("configuration");
   const next = structuredClone(previous);
   for (const [key, range] of Object.entries(ranges)) if (Object.hasOwn(input, key)) next[key] = numeric(input[key], key, ...range);
-  if (Object.hasOwn(input, "allowNegative")) { if (typeof input.allowNegative !== "boolean") fail("scores négatifs"); next.allowNegative = input.allowNegative; }
+  for (const key of ["allowNegative", "powersEnabled"]) {
+    if (!Object.hasOwn(input, key)) continue;
+    if (typeof input[key] !== "boolean") fail(key);
+    next[key] = input[key];
+  }
   if (input.durations !== undefined) {
     if (!isObject(input.durations)) fail("durées");
     for (const format of quizFormats) if (Object.hasOwn(input.durations, format.id)) next.durations[format.id] = numeric(input.durations[format.id], format.name, 5000, 180000);
@@ -40,6 +44,7 @@ export function normalizeQuizRules(input = {}, previous = defaultQuizRules) {
       if (!quizPowers.some(power => power.id === id) || !isObject(patch)) fail("pouvoir");
       const power = next.powers[id];
       for (const key of ["name", "description", "mediaId"]) if (Object.hasOwn(patch, key)) {
+        if (player) continue;
         if (typeof patch[key] !== "string" || key === "name" && !patch[key].trim()) fail(key);
         power[key] = patch[key].trim().slice(0, key === "description" ? 2000 : 120);
       }
@@ -60,7 +65,7 @@ export function normalizeQuizRules(input = {}, previous = defaultQuizRules) {
 
 export function quizPowerCompatible(id, question, rules) {
   const power = rules.powers[id];
-  return Boolean(power?.enabled && power.formats.includes(question.format) && (id !== "shuffle" || ["qcm", "multiple"].includes(quizAnswerKind(question))));
+  return Boolean(rules.powersEnabled !== false && power?.enabled && power.formats.includes(question.format) && (id !== "shuffle" || ["qcm", "multiple"].includes(quizAnswerKind(question))));
 }
 
 export function distributeQuizQuestions(total, rounds) {

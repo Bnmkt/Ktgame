@@ -52,3 +52,22 @@
 .quiz-power-settings fieldset { min-width: 0; border: 1px solid #d5b85944; border-radius: 9px; padding: 14px; }
 .quiz-format-choices { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 15px; }
 .quiz-format-choices label { display: flex; align-items: center; gap: 7px; }
+
+.quiz-event-mark { display: inline-flex; align-items: center; gap: 6px; color: #e4caff; background: #7650a640; border: 1px solid #be97e870; border-radius: 6px; padding: 4px 8px; font-size: 12px; }
+.quiz-ambience-list header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.quiz-ambience-list .actions { margin-top: 12px; }
+.quiz-ambience-fields { display: grid; gap: 14px; min-width: 0; }
+.quiz-ambience-fields > fieldset { border: 1px solid #d5b85944; border-radius: 9px; min-width: 0; padding: 14px; }
+.quiz-ambience-fields .quiz-format-choices label, .quiz-ambience-fields .quiz-setting-toggle { display: flex; align-items: center; gap: 8px; }
+.quiz-ambience-fields input:not([type=checkbox]), .quiz-ambience-fields select { width: 100%; min-width: 0; }
+.quiz-ambience-categories { display: grid; gap: 8px; margin-top: 18px; }
+.quiz-ambience-categories label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.quiz-ambience-categories small { color: var(--site-muted, #c0c6b0); }
+.quiz-question-workbench.casino-dialog { width: min(1250px, 96vw); max-width: 1250px; }
+.quiz-question-workbench-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.quiz-question-fields { display: grid; gap: 14px; min-width: 0; }
+.quiz-question-preview { position: sticky; top: 0; }
+.quiz-question-preview h3 { margin-top: 0; }
+.quiz-question-preview .quiz-play-surface .quiz-question-prompt { font-size: clamp(17px, 2.1vw, 28px); }
+@media (max-width: 850px) { .quiz-question-workbench-layout { grid-template-columns: minmax(0, 1fr); } .quiz-question-preview { position: static; } }
+@media (max-width: 480px) { .quiz-ambience-categories label { grid-template-columns: auto minmax(0, 1fr); } .quiz-ambience-categories small { grid-column: 2; } .quiz-question-fields .quiz-option-editor { gap: 4px; } .quiz-question-fields .quiz-option-editor button { padding: 5px 7px; } }

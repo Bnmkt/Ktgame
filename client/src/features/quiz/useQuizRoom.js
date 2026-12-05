@@ -14,10 +14,10 @@ export function useQuizRoom(code, userId, spectator) {
     let active = true, socket, retry;
     live.current = null; pending.current = null; sequence.current = 0; setRoom(null); setError("");
     (async () => {
-      const initial = await api(`/api/quiz/rooms/${code}${spectator ? "" : "/join"}`, spectator ? {} : { method: "POST", body: "{}" });
+      const initial = await api(`/api/quiz/rooms/${code}${spectator ? "?spectator=1" : "/join"}`, spectator ? {} : { method: "POST", body: "{}" });
       if (!active) return; accept(initial);
       socket = io(`${SOCKET_URL || window.location.origin}/quiz`, { path: SOCKET_PATH, withCredentials: true,
-        auth: callback => { api(`/api/quiz/rooms/${code}/stream`, { method: "POST", body: "{}", background: true, deduplicate: false }).then(data => { if (active) callback(data); }).catch(failure => { if (active) setError(failure.message); }); } });
+        auth: callback => { api(`/api/quiz/rooms/${code}/stream`, { method: "POST", body: JSON.stringify({ spectator }), background: true, deduplicate: false }).then(data => { if (active) callback(data); }).catch(failure => { if (active) setError(failure.message); }); } });
       socket.on("connect", () => { if (active) { setConnected(true); setError(""); } });
       socket.on("disconnect", () => { if (active) setConnected(false); });
       socket.on("connect_error", failure => { if (!active) return; setConnected(false); setError("Connexion interrompue. Nouvelle tentative…"); clearTimeout(retry); retry = setTimeout(() => socket.connect(), 3000); });
@@ -49,5 +49,5 @@ export function useQuizRoom(code, userId, spectator) {
   }
   function answer(value) { pending.current = { id: live.current?.session?.id, value }; pump(); }
   async function request(operation) { setError(""); try { const data = await api(`/api/quiz/rooms/${code}/${operation}`, { method: "POST", body: "{}" }); if (data.code) accept(data); return data; } catch (failure) { setError(failure.message); throw failure; } }
-  return { room, error, connected, now: clock + offset.current, sending, action, answer, request };
+  return { room, error, connected, now: clock + offset.current, sending, action, answer, request, accept };
 }

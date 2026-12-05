@@ -20,12 +20,12 @@ async function fixture(count = 2, format = "qcm", runtimeOptions = {}) {
   const server = createServer(app), sockets = new Server(server); const paid = [];
   const runtime = createQuizRuntime({ app, io: sockets, auth, store, getUser: id => users[id], now: () => now, autoTick: false, creditTokens: award => paid.push(award.id), ...runtimeOptions });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve)); const url = `http://127.0.0.1:${server.address().port}`, clients = [];
-  const request = async (id, route, body) => {
-    const response = await fetch(url + "/api/quiz" + route, { method: body === undefined ? "GET" : "POST", headers: { "x-user": id, "Content-Type": "application/json" }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
+  const request = async (id, route, body, method = "POST") => {
+    const response = await fetch(url + "/api/quiz" + route, { method: body === undefined ? "GET" : method, headers: { "x-user": id, "Content-Type": "application/json" }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
     return { status: response.status, data: await response.json() };
   };
-  const connect = async (id, code) => {
-    const ticket = await request(id, `/rooms/${code}/stream`, {}); assert.equal(ticket.status, 200);
+  const connect = async (id, code, spectator = false) => {
+    const ticket = await request(id, `/rooms/${code}/stream`, { spectator }); assert.equal(ticket.status, 200);
     const client = io(url + "/quiz", { autoConnect: false, transports: ["websocket"], auth: ticket.data }); clients.push(client);
     await new Promise((resolve, reject) => { client.once("quiz-room", resolve); client.once("connect_error", reject); client.connect(); }); return client;
   };
@@ -142,5 +142,125 @@ test("late arrivals share the collective deadline and cannot play a card before 
     assert.equal((await action(f, "p2", code, { type: "answer", sessionId: session.id, phaseNumber: session.phaseNumber, sequence: 1, answer: { optionIds: ["a"] } })).status, 200);
     f.tick(8000); const result = f.store.room(code).history[0].results.find(row => row.playerId === "p2");
     assert.equal(result.elapsedMs, 3000); assert.ok(result.delta > 0);
+  } finally { await f.close(); }
+});
+
+
+function customRoom(f, rules = {}, options = {}) {
+  return { ambienceId: "custom", configuration: {
+    rules: { totalQuestions: 1, rounds: 1, offeredCards: 2, inventorySize: 1, ...rules },
+    options: { themes: [f.category.id], ...options }
+  } };
+}
+
+async function startWithConnections(f, input, total = 3) {
+  const created = await f.request("p0", "/rooms", input);
+  assert.equal(created.status, 200, JSON.stringify(created.data));
+  const { code } = created.data;
+  const clients = [];
+  for (let i = 0; i < total; i++) {
+    if (i) assert.equal((await f.request(`p${i}`, `/rooms/${code}/join`, {})).status, 200);
+    clients.push(await f.connect(`p${i}`, code));
+    assert.equal((await action(f, `p${i}`, code, { type: "ready" })).status, 200);
+  }
+  const started = await f.request("p0", `/rooms/${code}/start`, {});
+  assert.equal(started.status, 200, JSON.stringify(started.data));
+  return { code, clients, started };
+}
+
+for (const order of ["host-first", "host-last", "simultaneous", "one-timeout", "two-timeouts", "reconnect"]) {
+  test(`power selection starts once with ${order} and keeps player selections private`, async () => {
+    const f = await fixture(3);
+    try {
+      const { code, clients, started } = await startWithConnections(f, customRoom(f));
+      const observer = await f.connect("p3", code);
+      const views = new Map();
+      for (const [index, socket] of [...clients, observer].entries()) socket.on("quiz-room", row => views.set(index, row));
+      const key = `/rooms/${code}`;
+      const choose = async index => {
+        const id = `p${index}`;
+        const state = (await f.request(id, key)).data;
+        const response = await action(f, id, code, { type: "draft", round: 1, cards: state.me.cards.slice(0, 1) });
+        assert.equal(response.status, 200, JSON.stringify(response.data));
+      };
+      assert.equal(started.data.phase, "draft");
+      if (order === "simultaneous") await Promise.all([0, 1, 2].map(choose));
+      else {
+        const first = order === "host-last" ? 1 : 0;
+        await choose(first);
+        let room = f.store.room(code);
+        assert.equal(room.phase, "draft"); assert.equal(room.session, undefined);
+        const observerView = (await f.request("p3", key)).data;
+        assert.equal(observerView.me, undefined);
+        assert.equal(observerView.players.find(row => row.id === `p${first}`).selectionReady, true);
+        assert.equal(JSON.stringify(observerView).includes("inventory"), false);
+        if (order === "reconnect") {
+          clients[0].disconnect(); await new Promise(resolve => setTimeout(resolve, 25));
+          await f.connect("p0", code);
+          const resumed = (await f.request("p0", key)).data;
+          assert.equal(resumed.me.chosen, true); assert.equal(resumed.until, started.data.until);
+        }
+        if (order !== "two-timeouts") await choose(first === 0 ? 1 : 2);
+        if (order.endsWith("timeout") || order.endsWith("timeouts")) {
+          f.tick(started.data.until - 1); assert.equal(f.store.room(code).phase, "draft");
+          f.tick(started.data.until);
+        } else await choose(first === 0 ? 2 : 0);
+      }
+      const room = f.store.room(code), sessionId = room.session.id;
+      assert.equal(room.phase, "question");
+      assert.ok(room.players.every(player => player.inventory.length === 1 && room.offers[player.id].includes(player.inventory[0])));
+      f.tick(room.session.until);
+      assert.equal(f.store.room(code).session.id, sessionId);
+      assert.equal(f.store.room(code).session.phase, "answer");
+      await new Promise(resolve => setTimeout(resolve, 25));
+      assert.equal(views.get(3)?.session.id, sessionId);
+      assert.equal(views.get(3)?.session.me, undefined);
+      assert.equal((await f.request("p0", key + "?spectator=1")).data.me, undefined);
+    } finally { await f.close(); }
+  });
+}
+
+test("event snapshots, strict categories and expected counts survive room edits and event deactivation", async () => {
+  const f = await fixture();
+  try {
+    const hidden = f.store.saveCategory({ name: "Excluded", parentId: f.category.id }, "admin");
+    const reference = f.store.questions()[0];
+    f.store.saveQuestion({ ...reference, categoryId: hidden.id, prompt: "Excluded question" }, "admin");
+    const event = f.store.saveAmbience({
+      name: "Event de test", type: "event", enabled: true,
+      rules: { totalQuestions: 2, rounds: 2, powersEnabled: false },
+      options: { themes: [f.category.id], formats: ["qcm"] }
+    }, "admin");
+    const insufficient = await f.request("p0", "/rooms", customRoom(f, { totalQuestions: 4 }));
+    assert.equal(insufficient.status, 409);
+    const created = await f.request("p0", "/rooms", { ambienceId: event.id, totalQuestions: 99 });
+    assert.equal(created.data.name, "Salon de Player 0");
+    assert.equal(created.data.options.totalQuestions, 2);
+    const { code } = created.data;
+    const updated = await f.request("p0", `/rooms/${code}`, { name: "Salon corrigé", ambienceId: event.id }, "PATCH");
+    assert.equal(updated.data.name, "Salon corrigé");
+    assert.equal((await f.request("p1", `/rooms/${code}`, customRoom(f), "PATCH")).status, 403);
+    await f.connect("p0", code);
+    await f.request("p1", `/rooms/${code}/join`, {}); await f.connect("p1", code);
+    await action(f, "p0", code, { type: "ready" }); await action(f, "p1", code, { type: "ready" });
+    const started = await f.request("p0", `/rooms/${code}/start`, {});
+    assert.equal(started.data.phase, "question"); assert.equal(started.data.session.phase, "answer");
+    assert.ok(f.store.room(code).reserve.every(row => row.categoryId === f.category.id));
+    f.store.setAmbienceAvailability(event.id, { revision: event.revision, enabled: false }, "admin");
+    assert.equal((await f.request("p2", "/rooms", { ambienceId: event.id })).status, 409);
+    assert.equal((await f.request("p0", `/rooms/${code}`, customRoom(f), "PATCH")).status, 409);
+    assert.equal(f.store.room(code).configuration.rules.powersEnabled, false);
+    f.tick(30000);
+    assert.equal(f.store.room(code).status, "finished"); assert.equal(f.store.room(code).history.length, 2);
+  } finally { await f.close(); }
+});
+
+test("no compatible power skips the draft even when powers are turned on", async () => {
+  const f = await fixture();
+  try {
+    const powers = Object.fromEntries(Object.keys(f.store.settings().rules.powers).map(id => [id, { enabled: false }]));
+    powers.shuffle = { enabled: true, formats: ["order"] };
+    const { started } = await startWithConnections(f, customRoom(f, { powers }), 2);
+    assert.equal(started.data.session.phase, "answer");
   } finally { await f.close(); }
 });

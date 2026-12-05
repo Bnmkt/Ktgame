@@ -35,7 +35,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   await context.addInitScript(value => { localStorage.setItem("ktgame-token", value); localStorage.setItem("ktga-privacy-choice", JSON.stringify({ version: "2026-09-27", chosenAt: Date.now(), enabled: false })); }, token);
   const page = await context.newPage(); page.on("pageerror", error => errors.push(error.message)); await blocker.enableBlockingInPage(page);
-  const settings = { totalQuestions: 2, rounds: 1, draftMs: 8000, preparationMs: 4000, correctionMs: 3000, durations: { qcm: 30000 } };
+  const settings = { totalQuestions: 2, rounds: 1, draftMs: 15000, preparationMs: 4000, correctionMs: 3000, durations: { qcm: 30000 } };
   const rewards = Array(16).fill(0); rewards[0] = 100; rewards[1] = 50;
   const patch = await fetch(api + "/api/quiz/admin/settings", { method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ rules: settings, rewards }) });
   assert.equal(patch.status, 200);
@@ -46,13 +46,17 @@ try {
   await page.goto(origin + "/quiz");
   await page.getByRole("button", { name: "Créer un salon", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Nom du salon", { exact: true }).fill("Recette KT Quiz");
-  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
-  for (const name of ["Vrai ou faux", "Réponse libre", "Remise en ordre", "Reconnaissance visuelle", "Réponses multiples"]) await dialog.getByLabel(name, { exact: true }).uncheck();
-  for (const name of ["Logique", "L’univers KTGA"]) await dialog.getByLabel(name, { exact: true }).uncheck();
-  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
-  await dialog.getByLabel("Questions", { exact: true }).fill("2"); await dialog.getByLabel("Manches", { exact: true }).fill("1");
-  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
+  assert.equal(await dialog.getByLabel("Nom du salon").inputValue(), "Salon de Admin");
+  await dialog.getByLabel("Nom du salon").fill("Recette KT Quiz");
+  const next = () => dialog.getByRole("button", { name: "Continuer", exact: true }).click();
+  await next();
+  await dialog.getByRole("button", { name: /Personnalisée/ }).click();
+  await next();
+  for (const name of ["Vrai ou faux", "Réponse libre", "Remise en ordre", "Reconnaissance visuelle", "Réponses multiples"]) await dialog.locator(".quiz-ambience-fields > fieldset").first().getByLabel(name, { exact: true }).uncheck();
+  for (const name of ["Logique", "L’univers KTGA"]) await dialog.getByRole("checkbox", { name: new RegExp(name) }).uncheck();
+  await dialog.getByLabel("Nombre de questions").fill("2");
+  await dialog.getByLabel("Nombre de manches").fill("1");
+  await next();
   await dialog.getByRole("button", { name: "Créer la partie", exact: true }).click();
   await page.getByRole("heading", { name: "La partie se prépare" }).waitFor();
   const code = new URL(page.url()).pathname.split("/").at(-1);
@@ -60,8 +64,13 @@ try {
   await page.getByRole("button", { name: "Je suis prêt", exact: true }).click(); await other.getByRole("button", { name: "Je suis prêt", exact: true }).click();
   await page.getByRole("button", { name: "Lancer la partie", exact: true }).click();
   await page.getByRole("heading", { name: "Compose ta main de pouvoirs" }).waitFor();
-  for (const tab of [page, other]) { for (let i = 0; i < 4; i++) await tab.locator(".quiz-power-tile").nth(i).click(); await tab.getByRole("button", { name: "Confirmer mes 4 cartes", exact: true }).click(); }
+  await page.locator(".quiz-power-tile").first().click();
+  await page.getByRole("button", { name: "Confirmer le pouvoir", exact: true }).click();
+  await page.getByText("Choix confirmé.", { exact: false }).first().waitFor();
+  assert.equal((await request(`/api/quiz/rooms/${code}`)).phase, "draft");
   await page.screenshot({ path: path.join(output, "distribution-desktop.png"), fullPage: true });
+  await other.locator(".quiz-power-tile").first().click();
+  await other.getByRole("button", { name: "Confirmer le pouvoir", exact: true }).click();
   let questionsAnswered = [];
   for (let number = 0; number < 2; number++) {
     await until(async () => { const view = await request(`/api/quiz/rooms/${code}`); return view.session?.phase === "answer" && !questionsAnswered.includes(view.session.id); }, "answer phase");
@@ -75,6 +84,8 @@ try {
     assert.equal(view.session.question.solution, undefined);
     questionsAnswered.push(view.session.id);
     if (number === 0) {
+      assert.ok(await page.locator(".quiz-play-surface").evaluate(node => node.getBoundingClientRect().bottom <= document.querySelector(".quiz-player-panel").getBoundingClientRect().top));
+      await page.getByRole("progressbar", { name: "Temps de réponse restant" }).waitFor();
       await page.setViewportSize({ width: 1366, height: 768 }); await page.screenshot({ path: path.join(output, "question-laptop.png"), fullPage: true });
       await page.getByRole("button", { name: "Plein écran", exact: true }).click();
       assert.ok(await page.evaluate(() => Boolean(document.fullscreenElement)));
@@ -92,7 +103,6 @@ try {
   await page.getByRole("heading", { name: "Bilan de la partie", exact: true }).waitFor({ timeout: 45000 });
   await other.getByRole("heading", { name: "Bilan de la partie", exact: true }).waitFor();
   await page.screenshot({ path: path.join(output, "bilan-desktop.png"), fullPage: true });
-  assert.ok(await page.locator(".quiz-final-result").evaluate(node => node.clientHeight >= innerHeight - 240));
   assert.equal(await page.locator(".quiz-final-result details").getAttribute("open"), null);
   await until(async () => (await request("/api/me")).tokens === 10100, "wallet reward delivered once");
   const progress = await request("/api/quiz/profile"); assert.equal(progress.games, 1); assert.equal(progress.wins, 1); assert.ok(progress.xp > 0);

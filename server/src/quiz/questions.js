@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { quizFormats, quizQuestionStatuses, quizAnswerKind } from "../../../client/src/features/quiz/catalog.js";
+import { quizQuestionIssue } from "../../../client/src/features/quiz/question-validation.js";
 
 export const quizText = (value, maximum = 1000) => typeof value === "string" ? value.trim().slice(0, maximum) : "";
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
-export function normalizeQuizQuestion(input, previous, actorId) {
+export function normalizeQuizQuestion(input, previous, actorId, { requireComplete = false, historical = false } = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input)) fail("Question invalide.");
   const row = { ...previous, id: previous?.id ?? randomUUID(), format: input.format ?? previous?.format ?? "qcm",
     status: input.status ?? previous?.status ?? "draft", authorId: previous?.authorId ?? actorId,
@@ -23,7 +24,13 @@ export function normalizeQuizQuestion(input, previous, actorId) {
   }
   const solution = input.solution ?? previous?.solution ?? {};
   if (!solution || typeof solution !== "object" || Array.isArray(solution)) fail("Solution invalide.");
-  if (kind === "free") row.solution = { reference: quizText(solution.reference, 1500) };
+  if (kind === "free") {
+    row.solution = { reference: quizText(solution.reference, 1500) };
+    if (solution.variants !== undefined) {
+      if (!Array.isArray(solution.variants) || solution.variants.length > 20 || solution.variants.some(value => typeof value !== "string" || value.length > 1500)) fail("Une réponse accepte jusqu’à vingt variantes de 1 500 caractères.");
+      if (solution.variants.length) row.solution.variants = solution.variants.map(value => quizText(value, 1500));
+    }
+  }
   else if (kind === "boolean") row.solution = { value: typeof solution.value === "boolean" ? solution.value : null };
   else {
     if (!Array.isArray(solution.optionIds ?? []) || (solution.optionIds?.length ?? 0) > 20) fail("Solution invalide.");
@@ -31,14 +38,10 @@ export function normalizeQuizQuestion(input, previous, actorId) {
     if (new Set(row.solution.optionIds).size !== row.solution.optionIds.length || row.solution.optionIds.some(id => !row.options.some(option => option.id === id))) fail("La solution doit référencer des propositions existantes et distinctes.");
   }
   if (row.verifiedAt && (!/^\d{4}-\d{2}-\d{2}$/.test(row.verifiedAt) || !Number.isFinite(Date.parse(row.verifiedAt)) || new Date(row.verifiedAt).toISOString().slice(0, 10) !== row.verifiedAt)) fail("Date de vérification invalide.");
-  if (row.status === "published") {
-    if (!row.prompt || !row.explanation || !row.source || !row.verifiedAt || !row.categoryId || !row.authorId) fail("Énoncé, solution, explication, source, catégorie, auteur et date de vérification sont obligatoires pour publier.");
-    if (row.format === "visual" && !row.mediaId) fail("Une question visuelle exige une image.");
-    if (["qcm", "multiple", "order"].includes(kind) && (row.options.length < 2 || row.options.some(option => !option.text))) fail("Complète au moins deux propositions.");
-    if (kind === "qcm" && row.solution.optionIds.length !== 1) fail("Un QCM exige une seule bonne réponse.");
-    if (kind === "multiple" && (!row.solution.optionIds.length || row.solution.optionIds.length === row.options.length)) fail("Prévois des propositions correctes et incorrectes pour une question à réponses multiples.");
-    if (kind === "order" && row.solution.optionIds.length !== row.options.length) fail("L'ordre attendu doit inclure tous les éléments une seule fois.");
-    if (kind === "free" && !row.solution.reference || kind === "boolean" && row.solution.value === null) fail("Renseigne la réponse officielle.");
+  if (!historical && (row.status === "published" || requireComplete && ["draft", "pending"].includes(row.status))) {
+    const issue = quizQuestionIssue(row, { publication: row.status !== "draft" });
+    if (issue) fail(issue);
+    if (!row.authorId) fail("Auteur requis.");
   }
   return row;
 }

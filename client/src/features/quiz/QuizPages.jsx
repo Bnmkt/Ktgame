@@ -24,6 +24,6 @@ export function QuizPages({ user, view, onNavigate }) {
   return <main className="app-shell quiz-home" aria-label="KT Quiz">
     {error && <p className="error" role="alert">{error}</p>}
     {!data && !error && <p role="status">{t("Chargement…")}</p>}
-    {data && <Suspense fallback={<p role="status">Chargement des salons…</p>}><QuizLobby data={data} onNavigate={onNavigate}/></Suspense>}
+    {data && <Suspense fallback={<p role="status">Chargement des salons…</p>}><QuizLobby user={user} data={data} onNavigate={onNavigate}/></Suspense>}
   </main>;
 }

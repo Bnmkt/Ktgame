@@ -6,6 +6,7 @@ import { normalizeQuizQuestion, quizText } from "./questions.js";
 import { quizRoleIds } from "./permissions.js";
 import { quizQuestionStatuses } from "../../../client/src/features/quiz/catalog.js";
 import { normalizeQuizRules } from "./settings.js";
+import { activeQuizCategories, normalizeQuizAmbience, quizQuestionReserve, requireQuizCoverage } from "./ambiences.js";
 
 const error = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const objectInput = input => { if (!input || typeof input !== "object" || Array.isArray(input)) error("Données invalides."); };
@@ -28,7 +29,10 @@ export function createQuizStore(filename) {
     CREATE TABLE IF NOT EXISTS quiz_rewards(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,tokens INTEGER NOT NULL,state TEXT NOT NULL,data TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS quiz_question_reports(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,question_id TEXT NOT NULL,data TEXT NOT NULL,UNIQUE(user_id,question_id));`);
   db.prepare("INSERT OR IGNORE INTO quiz_meta VALUES('schema_version','1')").run();
-  if (db.prepare("SELECT value FROM quiz_meta WHERE key='schema_version'").get().value !== "1") { db.close(); throw new Error("Version de base KT Quiz non prise en charge."); }
+  const schema = db.prepare("SELECT value FROM quiz_meta WHERE key='schema_version'").get().value;
+  if (schema !== "1") { db.close(); throw new Error("Version de base KT Quiz non prise en charge."); }
+  // Keep the existing tables and stored matches intact. Older releases can still read them.
+  db.exec("CREATE TABLE IF NOT EXISTS quiz_ambiences(id TEXT PRIMARY KEY, data TEXT NOT NULL)");
   db.prepare("INSERT OR IGNORE INTO quiz_meta VALUES('settings',?)").run(JSON.stringify({ enabled: false, maintenance: false, questionFormats: ["qcm", "boolean", "free", "order", "visual", "multiple"] }));
   const transaction = work => { db.exec("BEGIN IMMEDIATE"); try { const result = work(); db.exec("COMMIT"); return result; } catch (failure) { db.exec("ROLLBACK"); throw failure; } };
   const event = (actor, type, target, data = {}) => {
@@ -41,9 +45,72 @@ export function createQuizStore(filename) {
   const settings = () => { const current = JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='settings'").get().value); return { ...current, rewards: Array(16).fill(0), ...current, rules: normalizeQuizRules(current.rules ?? {}) }; };
   const room = code => { const row = db.prepare("SELECT data FROM quiz_rooms WHERE code=?").get(code); return row ? JSON.parse(row.data) : null; };
   const profile = id => JSON.parse(db.prepare("SELECT data FROM quiz_profiles WHERE user_id=?").get(id)?.data ?? '{"xp":0,"games":0,"wins":0,"themes":{}}');
+  const ambience = id => {
+    const row = db.prepare("SELECT data FROM quiz_ambiences WHERE id=?").get(id);
+    return row ? JSON.parse(row.data) : null;
+  };
+  const ambiences = () => db.prepare("SELECT data FROM quiz_ambiences ORDER BY rowid").all().map(row => JSON.parse(row.data));
+  const published = () => db.prepare("SELECT data FROM quiz_questions WHERE status='published'").all().map(row => JSON.parse(row.data));
+  function writeAmbience(row) {
+    db.prepare("INSERT INTO quiz_ambiences VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data").run(row.id, JSON.stringify(row));
+    return row;
+  }
   return {
     close: () => db.close(),
-    settings, categories, question, room, profile,
+    settings, categories, question, room, profile, ambience, ambiences,
+    seedAmbiences() {
+      return transaction(() => {
+        if (db.prepare("SELECT 1 FROM quiz_meta WHERE key='ambiences-seeded'").get()) return;
+        const library = published();
+        const catalog = categories();
+        const enabled = activeQuizCategories(catalog);
+        for (const [id, name, description, total, rounds, formats] of [
+          ["quick", "Pause express", "Un petit défi aux réponses automatiques.", 8, 2, ["qcm", "boolean", "multiple"]],
+          ["friends", "Soirée entre amis", "Tous les formats et des thèmes variés.", 20, 4, undefined],
+          ["challenge", "Grand défi", "Une finale qui compte double.", 24, 5, undefined]
+        ]) {
+          const themes = [...new Set(library.filter(row => enabled.has(row.categoryId) && (!formats || formats.includes(row.format))).map(row => row.categoryId))];
+          if (!themes.length) continue;
+          const count = library.filter(row => themes.includes(row.categoryId) && (!formats || formats.includes(row.format))).length;
+          const totalQuestions = Math.min(total, count);
+          const rules = { totalQuestions, rounds: Math.min(rounds, totalQuestions), inventorySize: 1 };
+          const options = { themes, formats, finale: id === "challenge", finaleMultiplier: id === "challenge" ? 2 : 1 };
+          writeAmbience({ id, revision: 1, ...normalizeQuizAmbience({ name, description, type: "classic", enabled: true, options, rules }, settings().rules, catalog) });
+        }
+        db.prepare("INSERT INTO quiz_meta VALUES('ambiences-seeded','1')").run();
+      });
+    },
+    saveAmbience(input, actor, id) {
+      const previous = id ? ambience(id) : null;
+      if (id && !previous) error("Ambiance introuvable.", 404);
+      if (previous && input.revision !== previous.revision) error("Cette ambiance a été modifiée. Actualise la liste.", 409);
+      const catalog = categories();
+      const row = normalizeQuizAmbience(input, settings().rules, catalog);
+      if (row.enabled) requireQuizCoverage(quizQuestionReserve(published(), catalog, row.options), row.rules.totalQuestions);
+      return transaction(() => {
+        const saved = writeAmbience({ ...row, id: id ?? randomUUID(), revision: (previous?.revision ?? 0) + 1 });
+        event(actor, "ambience.saved", saved.id);
+        return saved;
+      });
+    },
+    deleteAmbience(id, actor) {
+      return transaction(() => {
+        if (!db.prepare("DELETE FROM quiz_ambiences WHERE id=?").run(id).changes) error("Ambiance introuvable.", 404);
+        event(actor, "ambience.deleted", id);
+      });
+    },
+    setAmbienceAvailability(id, { revision, enabled }, actor) {
+      const current = ambience(id);
+      if (!current) error("Ambiance introuvable.", 404);
+      if (current.revision !== revision) error("Cette ambiance a été modifiée. Actualise la liste.", 409);
+      if (typeof enabled !== "boolean") error("État invalide.");
+      if (enabled) requireQuizCoverage(quizQuestionReserve(published(), categories(), current.options), current.rules.totalQuestions);
+      return transaction(() => {
+        const saved = writeAmbience({ ...current, enabled, revision: revision + 1 });
+        event(actor, "ambience.availability", id, { enabled });
+        return saved;
+      });
+    },
     meta: key => db.prepare("SELECT value FROM quiz_meta WHERE key=?").get(key)?.value,
     setMeta: (key, value) => db.prepare("INSERT INTO quiz_meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(key, value),
     rooms: () => db.prepare("SELECT data FROM quiz_rooms WHERE status IN ('waiting','playing')").all().map(row => JSON.parse(row.data)),
@@ -120,12 +187,12 @@ export function createQuizStore(filename) {
       const term = quizText(search, 200).toLocaleLowerCase("fr");
       return term ? rows.filter(row => row.prompt.toLocaleLowerCase("fr").includes(term)) : rows;
     },
-    saveQuestion(input, actor, id) {
+    saveQuestion(input, actor, id, validation) {
       objectInput(input);
       const previous = id ? question(id) : null;
       if (id && !previous) error("Question introuvable.", 404);
       if (previous && input.revision !== previous.revision) error("La question a changé. Recharge-la avant d'enregistrer.", 409);
-      const row = normalizeQuizQuestion(input, previous, actor), category = categories().find(category => category.id === row.categoryId);
+      const row = normalizeQuizQuestion(input, previous, actor, validation), category = categories().find(category => category.id === row.categoryId);
       if (row.categoryId && !category || row.status === "published" && !category?.enabled) error("Choisis une catégorie active pour publier.");
       row.revision = (previous?.revision ?? 0) + 1; row.updatedAt = new Date().toISOString();
       return transaction(() => { db.prepare("INSERT INTO quiz_questions VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,status=excluded.status,category_id=excluded.category_id,format=excluded.format,data=excluded.data,updated_at=excluded.updated_at").run(row.id, row.revision, row.status, row.categoryId || null, row.format, JSON.stringify(row), row.updatedAt); db.prepare("INSERT INTO quiz_question_versions VALUES(?,?,?,?)").run(row.id, row.revision, JSON.stringify(row), row.updatedAt); event(actor, "question.saved", row.id, { revision: row.revision, status: row.status }); return row; });

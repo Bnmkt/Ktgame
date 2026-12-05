@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import rateLimit from "express-rate-limit";
 import { quizCan, quizPermissions } from "./permissions.js";
-import { createQuizRoom, joinQuizRoom, startQuizRoom, advanceQuizRoom, quizRoomAction, quizRoomPresence, leaveQuizRoom, quizRoomView, quizFailure } from "./match.js";
+import { configureQuizRoom, createQuizRoom, joinQuizRoom, startQuizRoom, advanceQuizRoom, quizRoomAction, quizRoomPresence, leaveQuizRoom, quizRoomView, quizFailure } from "./match.js";
 
 export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess = () => ({ allowed: true }), accountAllowed = user => user?.active !== false, xpRules = () => ({ completionXp: 20, victoryXp: 25, completionParticipantXp: 10, victoryParticipantXp: 5 }), creditTokens = () => {}, now = Date.now, autoTick = true }) {
   const namespace = io?.of("/quiz"), watchers = new Map(), tickets = new Map();
@@ -10,7 +10,7 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
   const userFor = req => { const user = getUser(req.auth.id); if (!user || !accountAllowed(user)) quizFailure("Compte indisponible.", 403); return user; };
   function access(user, room, spectator = false) {
     if (!user || !accountAllowed(user)) quizFailure("Compte indisponible.", 403);
-    for (const key of ["game:kt-quiz", spectator ? "rooms:spectate" : room?.ownerId === user.id ? "rooms:create" : "rooms:join"]) {
+    for (const key of ["game:kt-quiz", spectator ? "rooms:spectate" : !room || room.ownerId === user.id ? "rooms:create" : "rooms:join"]) {
       const permission = featureAccess(user, key); if (!permission.allowed) quizFailure(permission.reason || "Cet accès est temporairement restreint.", 403);
     }
     if (room && !room.players.some(row => row.id === user.id) && room.options.visibility === "friends" && !getUser(room.ownerId)?.friends?.includes(user.id) && !quizCan(user, store.roles(user.id), "rooms:observe")) quizFailure("Ce salon est réservé aux amis de l’hôte.", 403);
@@ -23,7 +23,7 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
       try {
         if ((Number(user?.sessionVersion) || 0) !== socket.data.sessionVersion) quizFailure("Session expirée.", 401);
         access(user, room, socket.data.spectator);
-        socket.emit("quiz-room", quizRoomView(room, user.id, at));
+        socket.emit("quiz-room", quizRoomView(room, socket.data.spectator ? null : user.id, at));
       } catch { socket.emit("quiz-error", { error: "Ton accès au salon a changé." }); socket.disconnect(true); }
     }
   }
@@ -32,6 +32,11 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
     if (store.rooms().some(room => room.code !== except && room.players.some(player => player.id === user.id && !player.abandoned))) quizFailure("Quitte ton autre salon Quiz avant d’en rejoindre un nouveau.", 409);
   }
   function openSettings() { const settings = store.settings(); if (!settings.enabled || settings.maintenance) quizFailure("KT Quiz n’accueille pas de nouveaux salons pour le moment.", 503); return settings; }
+  function selectedAmbience(id) {
+    if (id === undefined) return null;
+    if (typeof id !== "string" || id.length > 80) quizFailure("Ambiance invalide.");
+    return store.ambience(id);
+  }
   function drainRewards() {
     for (const reward of store.pendingRewards()) {
       try { creditTokens(reward); store.rewardDelivered(reward.id); } catch (error) { console.error("Quiz reward pending:", reward.id, error.message); break; }
@@ -45,7 +50,7 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
     return { available: Boolean(settings.enabled && !settings.maintenance && allowed), canManage: permissions.includes("*") || permissions.includes("content:read") };
   }));
   app.use("/api/quiz/rooms", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); }, auth, (req, res, next) => ["POST", "PATCH", "DELETE"].includes(req.method) ? mutationLimit(req, res, next) : next());
-  app.use("/api/quiz/rooms", (req, res, next) => { if (req.method === "POST" && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) return res.status(400).json({ error: "Données invalides." }); next(); });
+  app.use("/api/quiz/rooms", (req, res, next) => { if (["POST", "PATCH"].includes(req.method) && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) return res.status(400).json({ error: "Données invalides." }); next(); });
   app.get("/api/quiz/profile", auth, wrap(req => store.profile(userFor(req).id)));
   app.get("/api/quiz/rooms", wrap(req => {
     const user = userFor(req);
@@ -54,12 +59,20 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
   app.post("/api/quiz/rooms", wrap((req, _res, at) => {
     const user = userFor(req), settings = openSettings(); access(user, null); eligible(user);
     if (store.rooms().length >= Number(process.env.QUIZ_MAX_ROOMS || 256)) quizFailure("Tous les salons Quiz sont occupés. Réessaie dans un instant.", 503);
-    const room = createQuizRoom({ user, input: req.body, settings, categories: store.categories(), now: at });
+    const room = createQuizRoom({ user, input: req.body, settings, categories: store.categories(), questions: store.questions({ status: "published" }), ambience: selectedAmbience(req.body.ambienceId), now: at });
     return quizRoomView(commit(room, at), user.id, at);
   }));
+  app.patch("/api/quiz/rooms/:code", wrap((req, _res, at) => {
+    const user = userFor(req), room = find(req.params.code); access(user, room);
+    const next = configureQuizRoom(room, { user, input: req.body, settings: openSettings(), categories: store.categories(),
+      questions: store.questions({ status: "published" }), ambience: selectedAmbience(req.body.ambienceId) });
+    return quizRoomView(commit(next, at), user.id, at);
+  }));
   app.get("/api/quiz/rooms/:code", wrap((req, _res, at) => {
-    const user = userFor(req), room = find(req.params.code); access(user, room, !room.players.some(row => row.id === user.id && !row.abandoned));
-    return quizRoomView(room, user.id, at);
+    const user = userFor(req), room = find(req.params.code);
+    const spectator = req.query.spectator === "1" || !room.players.some(row => row.id === user.id && !row.abandoned);
+    access(user, room, spectator);
+    return quizRoomView(room, spectator ? null : user.id, at);
   }));
   app.post("/api/quiz/rooms/:code/join", wrap((req, _res, at) => {
     const user = userFor(req), room = find(req.params.code); access(user, room); eligible(user, room.code);
@@ -67,7 +80,7 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
     return quizRoomView(commit(joinQuizRoom(room, user, at, context), at), user.id, at);
   }));
   app.post("/api/quiz/rooms/:code/stream", wrap((req, _res, at) => {
-    const user = userFor(req), room = find(req.params.code), spectator = !room.players.some(row => row.id === user.id && !row.abandoned);
+    const user = userFor(req), room = find(req.params.code), spectator = req.body.spectator === true || !room.players.some(row => row.id === user.id && !row.abandoned);
     access(user, room, spectator);
     for (const [key, value] of tickets) if (value.expires < at) tickets.delete(key);
     if (tickets.size >= 4096) quizFailure("Trop de connexions en attente.", 503);
@@ -94,7 +107,7 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
   }));
   app.post("/api/quiz/rooms/:code/leave", wrap((req, _res, at) => {
     const user = userFor(req), room = find(req.params.code);
-    commit(leaveQuizRoom(advanceQuizRoom(room, at, context), user.id, at), at); return { ok: true };
+    commit(leaveQuizRoom(advanceQuizRoom(room, at, context), user.id, at, context), at); return { ok: true };
   }));
   app.post("/api/quiz/rooms/:code/close", wrap((req, _res, at) => {
     const user = userFor(req), room = find(req.params.code), admin = quizCan(user, store.roles(user.id), "rooms:close");
@@ -125,7 +138,7 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
       const sockets = watchers.get(socket.data.code) ?? new Map(); sockets.set(socket.id, socket); watchers.set(socket.data.code, sockets);
       let room = find(socket.data.code);
       if (!socket.data.spectator) room = commit(quizRoomPresence(room, socket.data.userId, true, now()), now());
-      else socket.emit("quiz-room", quizRoomView(room, socket.data.userId, now()));
+      else socket.emit("quiz-room", quizRoomView(room, null, now()));
       socket.on("disconnect", () => {
         sockets.delete(socket.id); if (!sockets.size) watchers.delete(socket.data.code);
         if (socket.data.spectator || [...sockets.values()].some(other => other.data.userId === socket.data.userId && !other.data.spectator)) return;

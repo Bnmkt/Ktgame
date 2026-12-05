@@ -22,7 +22,7 @@ for (const id of ["admin", "player", "observer"]) { const row = { ...account, id
 async function freePort() { const server = createServer(); await new Promise(resolve => server.listen(0, "127.0.0.1", resolve)); const port = server.address().port; await new Promise(resolve => server.close(resolve)); return port; }
 const api = `http://127.0.0.1:${await freePort()}`, origin = `http://127.0.0.1:${await freePort()}`;
 const processes = [], errors = []; let browser, logs = "";
-const output = path.join(root, "docs/previews/quiz-experience-20261205", String(Date.now())); fs.mkdirSync(output, { recursive: true });
+const output = path.join(root, "docs/previews/quiz-ambiences-20261205", String(Date.now())); fs.mkdirSync(output, { recursive: true });
 function start(args, cwd, env) { const child = spawn(process.execPath, args, { cwd, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } }); child.stdout.on("data", chunk => logs += chunk); child.stderr.on("data", chunk => logs += chunk); processes.push(child); }
 const token = jwt.sign({ id: "admin", sessionVersion: 0 }, secret);
 async function request(route, method = "GET", body) { const response = await fetch(api + route, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) }); const data = await response.json(); assert.equal(response.status, 200, JSON.stringify(data)); return data; }
@@ -93,14 +93,40 @@ try {
   await creator.getByRole("heading", { name: "Préparer les prochaines parties" }).waitFor();
   assert.equal(await creator.getByRole("button", { name: "Permissions Quiz", exact: true }).count(), 0);
   await creatorContext.close();
+  await page.goto(origin + "/quiz/administration");
+  await page.getByRole("button", { name: "Ambiances", exact: true }).click();
+  await page.getByRole("button", { name: "Nouvelle ambiance", exact: true }).click();
+  const ambience = page.getByRole("dialog");
+  await ambience.getByLabel("Nom", { exact: true }).fill("Event des amis");
+  await ambience.getByLabel("Type", { exact: true }).selectOption("event");
+  await ambience.getByLabel("Disponible à la création des salons").check();
+  await ambience.getByLabel("Activer les pouvoirs", { exact: true }).uncheck();
+  await ambience.getByRole("button", { name: "Enregistrer l’ambiance" }).click();
+  await ambience.waitFor({ state: "hidden" });
+  let eventCard = page.locator(".quiz-ambience-list article").filter({ has: page.getByRole("heading", { name: "Event des amis", exact: true }) });
+  await eventCard.getByRole("button", { name: "Dupliquer" }).click();
+  await ambience.getByLabel("Nom", { exact: true }).fill("Copie Event");
+  await ambience.getByRole("button", { name: "Enregistrer l’ambiance" }).click();
+  await ambience.waitFor({ state: "hidden" });
+  const copied = page.locator(".quiz-ambience-list article").filter({ has: page.getByRole("heading", { name: "Copie Event", exact: true }) });
+  await copied.getByRole("button", { name: "Supprimer" }).click();
+  await ambience.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await copied.waitFor({ state: "hidden" });
+  await eventCard.getByRole("button", { name: "Modifier" }).click();
+  await ambience.getByLabel("Description").fill("Pour jouer entre amis.");
+  await ambience.getByRole("button", { name: "Enregistrer l’ambiance" }).click();
+  await ambience.waitFor({ state: "hidden" });
+  await page.screenshot({ path: path.join(output, "ambiences.png"), fullPage: true });
   await page.goto(origin + "/quiz");
   await page.getByRole("button", { name: "Créer un salon", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Créer une partie KT Quiz" });
-  await dialog.getByRole("button", { name: /Grand défi/ }).click();
+  assert.equal(await dialog.getByLabel("Nom du salon").inputValue(), "Salon de Admin");
+  await dialog.getByRole("button", { name: "16", exact: true }).click();
   assert.equal(await dialog.locator(".quiz-setup-seats i").count(), 16);
-  await dialog.getByRole("button", { name: /Surprends-moi/ }).click();
-  await dialog.getByRole("button", { name: /Soirée entre amis/ }).click();
-  await dialog.getByLabel("Nom du salon", { exact: true }).fill("Le Quiz des amis");
+  await dialog.getByLabel("Nom du salon").fill("Le Quiz des amis");
+  const next = () => dialog.getByRole("button", { name: "Continuer", exact: true }).click();
+  await next();
+  await dialog.getByRole("button", { name: /Event des amis/ }).waitFor();
   await dialog.screenshot({ path: path.join(output, "creator-desktop.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
@@ -109,26 +135,22 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await dialog.locator(".quiz-setup-stage").evaluate(node => getComputedStyle(node).animationName), "none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
-  for (const name of ["Vrai ou faux", "Réponse libre", "Remise en ordre", "Reconnaissance visuelle", "Réponses multiples"]) await dialog.getByLabel(name, { exact: true }).uncheck();
-  for (const name of ["Logique", "L’univers KTGA"]) await dialog.getByLabel(name, { exact: true }).uncheck();
-  await dialog.getByLabel("QCM classique", { exact: true }).uncheck();
-  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
+  await dialog.getByRole("button", { name: /Personnalisée/ }).click();
+  await next();
+  for (const name of ["Vrai ou faux", "Réponse libre", "Remise en ordre", "Reconnaissance visuelle", "Réponses multiples"]) await dialog.locator(".quiz-ambience-fields > fieldset").first().getByLabel(name, { exact: true }).uncheck();
+  for (const name of ["Logique", "L’univers KTGA"]) await dialog.getByRole("checkbox", { name: new RegExp(name) }).uncheck();
+  await dialog.locator(".quiz-ambience-fields > fieldset").first().getByLabel("QCM classique", { exact: true }).uncheck();
+  await next();
   await dialog.getByRole("alert").filter({ hasText: "Choisis au moins un format" }).waitFor();
-  await dialog.getByLabel("QCM classique", { exact: true }).check();
-  await dialog.screenshot({ path: path.join(output, "formats-mobile.png") });
-  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
-  await dialog.getByLabel("Questions", { exact: true }).fill("2");
-  await dialog.getByLabel("Manches", { exact: true }).fill("1");
+  await dialog.locator(".quiz-ambience-fields > fieldset").first().getByLabel("QCM classique", { exact: true }).check();
+  await dialog.getByLabel("Nombre de questions").fill("2");
+  await dialog.getByLabel("Nombre de manches").fill("1");
   await dialog.getByRole("button", { name: "Précédent", exact: true }).click();
-  assert.ok(await dialog.getByLabel("QCM classique", { exact: true }).isChecked());
-  assert.equal(await dialog.getByLabel("Logique", { exact: true }).isChecked(), false);
-  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
-  assert.equal(await dialog.getByLabel("Questions", { exact: true }).inputValue(), "2");
-  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
+  await next();
+  assert.equal(await dialog.getByLabel("Nombre de questions").inputValue(), "2");
+  await next();
   await dialog.screenshot({ path: path.join(output, "summary-mobile.png") });
   await page.setViewportSize({ width: 1366, height: 900 });
-  await dialog.screenshot({ path: path.join(output, "summary-desktop.png") });
   await dialog.getByRole("button", { name: "Créer la partie", exact: true }).click();
   await page.getByRole("heading", { name: "La partie se prépare" }).waitFor();
   const code = new URL(page.url()).pathname.split("/").at(-1);
@@ -136,7 +158,30 @@ try {
   assert.equal(room.name, "Le Quiz des amis"); assert.equal(room.options.totalQuestions, 2);
   assert.equal(room.options.rounds, 1); assert.deepEqual(room.options.formats, ["qcm"]);
   assert.deepEqual(room.options.themes, ["quiz-maths"]);
+  await page.getByRole("button", { name: "Configurer le salon", exact: true }).click();
+  const edit = page.getByRole("dialog", { name: "Configurer le salon" });
+  await edit.getByLabel("Nom du salon").fill("Salon mis à jour");
+  for (let i = 0; i < 3; i++) await edit.getByRole("button", { name: "Continuer", exact: true }).click();
+  await edit.getByRole("button", { name: "Enregistrer le salon" }).click();
+  await edit.waitFor({ state: "hidden" });
+  assert.equal((await request(`/api/quiz/rooms/${code}`)).name, "Salon mis à jour");
   await request(`/api/quiz/rooms/${code}/close`, "POST", {});
+  await page.goto(origin + "/quiz");
+  for (const width of [1920, 1440, 1280, 1024, 820, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.locator(".universe-switch").waitFor();
+    assert.ok(await page.locator(".casino-header-inner").evaluate((node, size) => {
+      const universe = node.querySelector(".universe-switch").getBoundingClientRect();
+      const brand = node.querySelector(".casino-brand").getBoundingClientRect();
+      const locale = node.querySelector(".locale-header").getBoundingClientRect();
+      return universe.right <= brand.left && locale.right <= size && node.scrollWidth <= node.clientWidth + 1;
+    }, width), `Header geometry at ${width}px`);
+    if (width === 1920) {
+      await page.locator(".casino-navigation > a").first().waitFor();
+      assert.equal(await page.locator(".casino-navigation > .casino-nav-more").count(), 0, "wide header keeps all destinations");
+    }
+    if ([1440, 820, 390].includes(width)) await page.locator(".casino-header").screenshot({ path: path.join(output, `header-${width}.png`) });
+  }
   assert.deepEqual(errors, []);
   fs.writeFileSync(path.join(output, "results.json"), JSON.stringify({ ok: true, output, blocker: "Ghostery", casinoDefault: true, hiddenWhenClosed: true, hiddenWhenRestricted: true, accountCompletionByIdAndPseudo: true, quizCreatorAdmin: true, guidedCreation: true, reducedMotion: true, mobile: true, errors }, null, 2));
   console.log(JSON.stringify({ ok: true, output }));

@@ -76,6 +76,57 @@ try {
     assert.ok(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1), `${name}: editor fits`);
     await dialog.getByRole("button", { name: "Annuler", exact: true }).click();
   }
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const image = fs.readFileSync(path.join(root, "client/public/mascotte_assets/ui/milo-welcome-360.webp"));
+  const uploaded = await fetch(api + "/api/quiz/admin/media", { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/webp", "X-File-Name": "Milo" }, body: image });
+  assert.equal(uploaded.status, 201);
+  const media = await uploaded.json();
+  await page.reload();
+  await page.getByRole("button", { name: "Bibliothèque", exact: true }).click();
+  for (const [format, label] of [["boolean", "Vrai ou faux"], ["free", "Réponse libre"], ["order", "Remise en ordre"], ["visual", "Reconnaissance visuelle"], ["multiple", "Réponses multiples"]]) {
+    const prompt = `Recette : ${label}`;
+    await page.getByRole("button", { name: "Nouvelle question", exact: true }).click();
+    await dialog.getByLabel("Format", { exact: true }).selectOption(format);
+    await dialog.getByLabel("Énoncé", { exact: true }).fill(prompt);
+    const preview = dialog.getByRole("complementary", { name: "Aperçu de la question" });
+    await preview.getByRole("heading", { name: prompt, exact: true }).waitFor();
+    if (format === "boolean") {
+      await dialog.getByLabel("Réponse officielle", { exact: true }).selectOption("false");
+      await preview.getByRole("button", { name: "Vrai", exact: true }).click();
+      assert.equal(await preview.getByRole("button", { name: "Vrai", exact: true }).getAttribute("aria-pressed"), "true");
+    } else if (format === "free") {
+      await dialog.getByLabel("Réponse officielle", { exact: true }).fill("Le mont Everest");
+      await dialog.getByRole("button", { name: "Ajouter une variante" }).click();
+      await dialog.getByLabel("Variante 1", { exact: true }).fill("Everest");
+      await preview.getByLabel("Ta réponse").fill("Everest");
+    } else {
+      for (const [index, text] of ["Alpha", "Bêta", "Gamma", "Delta"].entries()) await dialog.getByLabel(`Proposition ${index + 1}`, { exact: true }).fill(text);
+      if (format === "order") {
+        await dialog.getByRole("button", { name: "Monter l’élément 2", exact: true }).first().click();
+        await preview.getByRole("button", { name: "Confirmer cet ordre" }).click();
+      } else {
+        await dialog.getByLabel("Bonne réponse 1", { exact: true }).check();
+        if (format === "multiple") await dialog.getByLabel("Bonne réponse 2", { exact: true }).check();
+        if (format === "visual") {
+          await dialog.getByLabel("Image", { exact: true }).selectOption(media.id);
+          await preview.getByRole("img", { name: "Image de la question" }).waitFor();
+          await preview.getByRole("button", { name: /Alpha/ }).click();
+          await dialog.screenshot({ path: path.join(output, "question-preview.png") });
+        }
+      }
+    }
+    await dialog.getByLabel("Explication", { exact: true }).fill("Explication de recette");
+    await dialog.getByLabel("Source de vérification", { exact: true }).fill("Recette locale");
+    await dialog.getByLabel("Date de vérification", { exact: true }).fill("2026-12-05");
+    await dialog.getByRole("button", { name: "Publier", exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    const row = page.getByRole("row").filter({ hasText: prompt });
+    await row.getByRole("button", { name: "Modifier", exact: true }).click();
+    await dialog.getByLabel("Points", { exact: true }).fill("125");
+    await dialog.getByRole("button", { name: "Enregistrer et publier", exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await row.getByText("125 points", { exact: true }).waitFor();
+  }
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.getByRole("button", { name: "Permissions Quiz", exact: true }).click();
   await page.getByRole("combobox", { name: /Compte KTGA/ }).fill("contributor");
@@ -109,7 +160,7 @@ try {
   await page.getByRole("button", { name: /Entrer au Casino/ }).click();
   await until(() => new URL(page.url()).pathname === "/", "existing Casino route preserved");
   assert.deepEqual(errors, []);
-  fs.writeFileSync(path.join(output, "results.json"), JSON.stringify({ ok: true, output, blocker: blocker ? "Ghostery" : false, publication: true, revisions: 2, exports: true, rolesPersisted: true, viewports: [1366, 1920, 390], errors }, null, 2));
+  fs.writeFileSync(path.join(output, "results.json"), JSON.stringify({ ok: true, output, blocker: blocker ? "Ghostery" : false, publication: true, sixFormats: true, preview: true, revisions: 2, exports: true, rolesPersisted: true, viewports: [1366, 1920, 390], errors }, null, 2));
   console.log(JSON.stringify({ ok: true, output, blocker: Boolean(blocker), persisted: true }));
 } catch (error) {
   console.error(logs.slice(-2000));

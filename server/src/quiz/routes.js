@@ -4,6 +4,7 @@ import { quizCan, quizPermissions, quizRoleIds, quizAccountTerm } from "./permis
 import { quizFormats, quizVersion } from "../../../client/src/features/quiz/catalog.js";
 import { mediaUploadLimit } from "../services/media-library.js";
 import { normalizeQuizQuestion } from "./questions.js";
+import { activeQuizCategories, quizQuestionReserve } from "./ambiences.js";
 
 export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => [], store: loadStore, mediaLibrary, mediaLimit = () => 5, publicationAccess = () => ({ allowed: true }), roomsEnabled = false }) {
   const store = () => typeof loadStore === "function" ? loadStore() : loadStore;
@@ -33,17 +34,37 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
   });
   app.get("/api/quiz", wrap((_req, res) => {
     const settings = store().settings();
-    const categories = store().categories(), byId = new Map(categories.map(row => [row.id, row])), counts = new Map();
+    const categories = store().categories(), enabled = activeQuizCategories(categories), counts = new Map();
     for (const question of store().questions({ status: "published" })) {
-      let valid = true;
-      for (let id = question.categoryId; id; id = byId.get(id)?.parentId) if (!byId.get(id)?.enabled) { valid = false; break; }
-      if (!valid) continue;
+      if (!enabled.has(question.categoryId)) continue;
       const key = `${question.categoryId}:${question.format}`;
       counts.set(key, { categoryId: question.categoryId, format: question.format, count: (counts.get(key)?.count ?? 0) + 1 });
     }
     res.json({ version: quizVersion, enabled: settings.enabled, maintenance: settings.maintenance, formats: quizFormats,
-      categories: categories.filter(row => row.enabled), published: store().summary().published, coverage: [...counts.values()],
+      categories: categories.filter(row => enabled.has(row.id)), published: store().summary().published, coverage: [...counts.values()],
+      ambiences: store().ambiences().filter(row => row.enabled), rules: settings.rules,
       features: { library: true, rooms: roomsEnabled, ranked: false, leaderboards: false }, defaultRules: { totalQuestions: settings.rules.totalQuestions, rounds: settings.rules.rounds, durations: settings.rules.durations, preparationMs: settings.rules.preparationMs, correctionMs: settings.rules.correctionMs, draftMs: settings.rules.draftMs, themeSelectionMs: settings.rules.themeSelectionMs } });
+  }));
+  app.get("/api/quiz/admin/ambiences", auth, access("settings:manage"), wrap((_req, res) => {
+    const categories = store().categories();
+    const questions = store().questions({ status: "published" });
+    res.json(store().ambiences().map(row => ({ ...row, availableQuestions: quizQuestionReserve(questions, categories, row.options).length })));
+  }));
+  function saveAmbience(req, res, id) {
+    for (const power of Object.values(req.body.rules?.powers ?? {})) {
+      if (power?.mediaId) {
+        const image = mediaLibrary.get(power.mediaId);
+        if (!image || image.archived) return res.status(400).json({ error: "Illustration de pouvoir introuvable." });
+      }
+    }
+    res.status(id ? 200 : 201).json(store().saveAmbience(req.body, actor(req).id, id));
+  }
+  app.post("/api/quiz/admin/ambiences", auth, access("settings:manage"), wrap((req, res) => saveAmbience(req, res)));
+  app.put("/api/quiz/admin/ambiences/:id", auth, access("settings:manage"), wrap((req, res) => saveAmbience(req, res, req.params.id)));
+  app.patch("/api/quiz/admin/ambiences/:id/availability", auth, access("settings:manage"), wrap((req, res) => res.json(store().setAmbienceAvailability(req.params.id, req.body, actor(req).id))));
+  app.delete("/api/quiz/admin/ambiences/:id", auth, access("settings:manage"), wrap((req, res) => {
+    store().deleteAmbience(req.params.id, actor(req).id);
+    res.json({ ok: true });
   }));
   app.get("/api/quiz/me", auth, wrap((req, res) => {
     const user = actor(req);
@@ -91,14 +112,14 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
     if (req.body.status === "published" && !mayPublish(req, res)) return;
     const image = req.body.mediaId ? mediaLibrary.get(req.body.mediaId) : null;
     if (req.body.mediaId && (!image || image.archived)) return res.status(400).json({ error: "Image introuvable dans la médiathèque active." });
-    res.status(201).json(store().saveQuestion(req.body, actor(req).id));
+    res.status(201).json(store().saveQuestion(req.body, actor(req).id, undefined, { requireComplete: true }));
   }));
   app.patch("/api/quiz/admin/questions/:id", auth, access("content:write"), wrap((req, res) => {
     const existing = store().question(req.params.id);
     if ((req.body.status ?? existing?.status) === "published" && !mayPublish(req, res)) return;
     const mediaId = req.body.mediaId ?? existing?.mediaId, image = mediaId ? mediaLibrary.get(mediaId) : null;
     if (mediaId && (!image || image.archived)) return res.status(400).json({ error: "Image introuvable dans la médiathèque active." });
-    res.json(store().saveQuestion(req.body, actor(req).id, req.params.id));
+    res.json(store().saveQuestion(req.body, actor(req).id, req.params.id, { requireComplete: true }));
   }));
   app.get("/api/quiz/admin/media", auth, access("content:read"), wrap((_req, res) => res.json(mediaLibrary.list())));
   app.get("/api/quiz/admin/reports", auth, access("reports:manage"), wrap((_req, res) => res.json(store().reports())));

@@ -124,20 +124,22 @@ export function CasinoHeader({
   return (
     <header className="casino-header">
       <div className="casino-header-inner">
-        <a
-          className="casino-brand"
-          aria-label={siteName}
-          href={appPath("lobby")}
-          onClick={(event) => follow(event, "lobby")}
-        >
-          <CosmeticIcon
-            value="site"
-            source={siteIcon}
-            framed={siteIconFramed}
-          />{" "}
-          <span className="casino-brand-label">{siteName}</span>
-        </a>
-        {quizAvailable && <a className="universe-switch" href={appPath("universes")} title={localeText("Changer d’univers")} aria-label={localeText("Changer d’univers")} onClick={event => follow(event, "universes")}><Compass size={20}/></a>}
+        <div className="casino-header-branding">
+          {quizAvailable && <a className="universe-switch" href={appPath("universes")} title={localeText("Changer d’univers")} aria-label={localeText("Changer d’univers")} onClick={event => follow(event, "universes")}><Compass size={20}/></a>}
+          <a
+            className="casino-brand"
+            aria-label={siteName}
+            href={appPath("lobby")}
+            onClick={(event) => follow(event, "lobby")}
+          >
+            <CosmeticIcon
+              value="site"
+              source={siteIcon}
+              framed={siteIconFramed}
+            />{" "}
+            <span className="casino-brand-label">{siteName}</span>
+          </a>
+        </div>
         <nav
           ref={navigation}
           className="casino-navigation"

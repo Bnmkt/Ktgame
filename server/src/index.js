@@ -5251,6 +5251,7 @@ app.delete("/api/admin/users/:id", auth, requireAdmin, (req, res) => {
 registerGameImageRoutes({ app, auth, requireAdmin, games, directory: path.join(path.dirname(databaseFilename), "game-images") });
 const mediaLibrary = await registerMediaRoutes({ app, auth, requireAdmin, requireBackOffice, settings: platformSettings, directory: path.join(path.dirname(databaseFilename), "media-library") });
 await installQuizStarterContent(readQuizStore(), mediaLibrary, path.resolve(__dirname, "../../client/public"));
+readQuizStore().seedAmbiences();
 registerQuizRoutes({ app, auth, getUser, searchAccounts: query => searchQuizAccounts(readDb().users, query), store: readQuizStore, mediaLibrary, mediaLimit: () => platformSettings().mediaUploadMaxMb, publicationAccess: user => userFeatureAccess(user, "editor:publish"), roomsEnabled: true });
 const quizRuntime = createQuizRuntime({ app, io, auth, store: readQuizStore(), getUser,
   featureAccess: userFeatureAccess,

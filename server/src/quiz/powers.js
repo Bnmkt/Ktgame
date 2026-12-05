@@ -68,7 +68,7 @@ export function scoreQuizPowerQuestion({ question, players, effects, rules, norm
   return players.map(player => {
     if (player.abandoned || player.joinedAfterLock) return { playerId: player.id, ...calculateQuizScore({ points: question.points, accuracy: 0, elapsedMs: 0, normalDurationMs, totalBefore: player.score, allowNegative: rules.allowNegative }), seriesActive: false, seriesLength: 0, silenceNext: false };
     const effect = effects[player.id], full = player.accuracy === 1;
-    const seriesActive = full && (player.seriesActive || effect.powerId === "streak");
+    const seriesActive = full && rules.powersEnabled !== false && rules.powers.streak.enabled && (player.seriesActive || effect.powerId === "streak");
     const seriesLength = seriesActive ? (player.seriesActive ? player.seriesLength : 0) + 1 : 0;
     if (seriesActive) bonuses[player.id].push(seriesLength * rules.powers.streak.points);
     if (full && effect.powerId === "focus") bonuses[player.id].push(question.points * rules.powers.focus.ratio);

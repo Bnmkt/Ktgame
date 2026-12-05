@@ -146,3 +146,18 @@ test("public projections are detached from private state", () => {
   view.question.options[0].text = "Tampered"; view.results[0].answer.optionIds.push("b"); view.me.inventory.length = 0;
   assert.deepEqual(session, original);
 });
+
+
+test("accepted free-answer variants are validated at the collective deadline", () => {
+  const question = { format: "free", status: "published", authorId: "admin", id: "variants", prompt: "Sommet ?", solution: { reference: "Le mont Everest", variants: ["Everest"] } };
+  const players = [{ id: "a" }, { id: "b" }];
+  let session = createQuizQuestionSession({ question, players, hostId: "a", now: 1000, skipPreparation: true });
+  for (const id of ["a", "b"]) {
+    session = submitQuizQuestionAnswer(session, { playerId: id, sessionId: session.id, phaseNumber: session.phaseNumber, sequence: 1, answer: { text: id === "a" ? " EVEREST " : "Autre nom" } }, 1100);
+  }
+  assert.equal(quizQuestionSessionView(session, "b", 2000).question.solution, undefined);
+  const review = advanceQuizQuestionSession(session, session.until);
+  assert.equal(review.phase, "validation");
+  assert.equal(review.verdicts.a, true);
+  assert.equal(review.verdicts.b, null);
+});
