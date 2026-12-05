@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { Check, CircleAlert, Lock, Minus } from "lucide-react";
 import { quizFormats } from "./catalog.js";
 import { QuizRuleFields } from "./QuizSettings.jsx";
 import { quizQuestionCount } from "./room-setup.js";
@@ -13,23 +15,71 @@ export function newQuizAmbience(data) {
   return { name: "", description: "", type: "classic", enabled: false, rules, options: { formats, themes, victory: "score", themeChoice: "random", doubleMethod: "none", doubleEvery: 5, finale: false, finalePowers: true, finaleMultiplier: 1 } };
 }
 
+function QuestionChoice({ name, count, selected, unavailable = false, onToggle }) {
+  const id = useId();
+  const Icon = unavailable ? Lock : selected ? Check : Minus;
+  return <button type="button" className="quiz-question-choice" aria-pressed={selected}
+    aria-labelledby={`${id}-name`} aria-describedby={unavailable || count != null ? `${id}-details` : undefined}
+    disabled={unavailable && !selected} onClick={onToggle}>
+    <span className="quiz-question-choice-icon"><Icon size={16} aria-hidden="true"/></span>
+    <span className="quiz-question-choice-copy">
+      <strong id={`${id}-name`}>{name}</strong>
+      {(unavailable || count != null) && <small id={`${id}-details`}>{unavailable ? "Catégorie indisponible" : `${count} question${count === 1 ? "" : "s"} compatible${count === 1 ? "" : "s"}`}</small>}
+    </span>
+    <span className="quiz-question-choice-state" aria-hidden="true">{selected ? "Inclus" : unavailable ? "Fermé" : "Exclu"}</span>
+  </button>;
+}
+
+function ChoiceGroup({ title, selected, available, onChange, children }) {
+  const heading = useId();
+  const allIncluded = available.every(id => selected.includes(id));
+  return <section className="quiz-choice-group" aria-labelledby={heading}>
+    <div className="quiz-choice-heading">
+      <h3 id={heading}>{title} <small>{selected.filter(id => available.includes(id)).length}/{available.length}</small></h3>
+      <div className="quiz-choice-actions">
+        <button type="button" className="secondary" aria-label={`Tout inclure · ${title}`} disabled={allIncluded} onClick={() => onChange([...new Set([...selected, ...available])])}>Tout inclure</button>
+        <button type="button" className="secondary" aria-label={`Tout exclure · ${title}`} disabled={!selected.length} onClick={() => onChange([])}>Tout exclure</button>
+      </div>
+    </div>
+    <div className="quiz-choice-grid">{children}</div>
+  </section>;
+}
+
 export function QuizAmbienceFields({ value, onChange, data, media, player = false }) {
   const { rules, options } = value;
+  const availableThemes = data.categories.filter(row => row.enabled !== false).map(row => row.id);
+  const formatIds = quizFormats.map(row => row.id);
   const count = quizQuestionCount(data, options.formats, options.themes);
+  const shortfall = Math.max(0, rules.totalQuestions - count);
+  const canPlay = !shortfall;
+  const ReserveIcon = canPlay ? Check : CircleAlert;
   const changeRule = (key, next) => onChange({ ...value, rules: { ...rules, [key]: next } });
   const changeOption = (key, next) => onChange({ ...value, options: { ...options, [key]: next } });
-  function toggle(key, id, checked) {
-    changeOption(key, checked ? [...options[key], id] : options[key].filter(item => item !== id));
+  function toggle(key, id) {
+    const selected = options[key];
+    changeOption(key, selected.includes(id) ? selected.filter(item => item !== id) : [...selected, id]);
   }
   return <div className="quiz-ambience-fields">
-    <fieldset><legend>Questions et catégories</legend>
-      <div className="quiz-format-choices">{quizFormats.map(row => <label key={row.id}><input type="checkbox" checked={options.formats.includes(row.id)} onChange={event => toggle("formats", row.id, event.target.checked)}/>{row.name}</label>)}</div>
-      <div className="quiz-ambience-categories">{data.categories.map(row => <label key={row.id}>
-        <input type="checkbox" checked={options.themes.includes(row.id)} disabled={row.enabled === false && !options.themes.includes(row.id)} onChange={event => toggle("themes", row.id, event.target.checked)}/>
-        <span>{row.parentId ? `${data.categories.find(parent => parent.id === row.parentId)?.name ?? "Sous-catégorie"} / ` : ""}{row.name}</span>
-        <small>{row.enabled === false ? "Désactivée" : `${quizQuestionCount(data, options.formats, [row.id])} disponibles`}</small>
-      </label>)}</div>
-      <p role="status">{count} question(s) compatible(s) pour {rules.totalQuestions} prévue(s). {count < rules.totalQuestions ? "Ajoute des catégories ou réduis le nombre de questions." : "La réserve est suffisante."}</p>
+    <fieldset className="quiz-question-selection"><legend>Questions et catégories</legend>
+      <ChoiceGroup title="Formats de réponse" selected={options.formats} available={formatIds} onChange={next => changeOption("formats", next)}>
+        {quizFormats.map(row => <QuestionChoice key={row.id} name={row.name} selected={options.formats.includes(row.id)} onToggle={() => toggle("formats", row.id)}/>)}
+      </ChoiceGroup>
+      <ChoiceGroup title="Catégories" selected={options.themes} available={availableThemes} onChange={next => changeOption("themes", next)}>
+        {data.categories.map(row => <QuestionChoice key={row.id}
+          name={row.parentId ? `${data.categories.find(parent => parent.id === row.parentId)?.name ?? "Sous-catégorie"} / ${row.name}` : row.name}
+          count={quizQuestionCount(data, options.formats, [row.id])}
+          selected={options.themes.includes(row.id)} unavailable={row.enabled === false}
+          onToggle={() => toggle("themes", row.id)}/>)}
+      </ChoiceGroup>
+      <div className={`quiz-question-reserve ${canPlay ? "quiz-question-reserve-ready" : ""}`} role="status">
+        <ReserveIcon size={20} aria-hidden="true"/>
+        <div>
+          <strong>{count} question{count === 1 ? "" : "s"} compatible{count === 1 ? "" : "s"} · {rules.totalQuestions} requise{rules.totalQuestions === 1 ? "" : "s"}</strong>
+          <small>{canPlay ? "La réserve est suffisante." : !options.formats.length || !options.themes.length
+            ? "Inclus au moins un format et une catégorie."
+            : `Il manque ${shortfall} question${shortfall === 1 ? "" : "s"}. Inclus plus de formats ou de catégories, ou réduis la taille de la partie.`}</small>
+        </div>
+      </div>
     </fieldset>
     <fieldset><legend>Déroulement et score</legend>
       <div className="quiz-form-grid">

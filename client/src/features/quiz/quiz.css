@@ -60,9 +60,43 @@
 .quiz-ambience-fields > fieldset { border: 1px solid #d5b85944; border-radius: 9px; min-width: 0; padding: 14px; }
 .quiz-ambience-fields .quiz-format-choices label, .quiz-ambience-fields .quiz-setting-toggle { display: flex; align-items: center; gap: 8px; }
 .quiz-ambience-fields input:not([type=checkbox]), .quiz-ambience-fields select { width: 100%; min-width: 0; }
-.quiz-ambience-categories { display: grid; gap: 8px; margin-top: 18px; }
-.quiz-ambience-categories label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-.quiz-ambience-categories small { color: var(--site-muted, #c0c6b0); }
+.quiz-question-selection { display: grid; gap: 18px; }
+.quiz-choice-group { display: grid; gap: 9px; min-width: 0; }
+.quiz-choice-heading, .quiz-choice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quiz-choice-heading { justify-content: space-between; }
+.quiz-choice-heading h3 { margin: 0; font-size: .95rem; }
+.quiz-choice-heading h3 small { margin-inline-start: 4px; color: var(--site-muted, #c0c6b0); font-variant-numeric: tabular-nums; }
+.quiz-choice-actions button.secondary { min-height: 36px; padding: 5px 9px; font-size: .75rem; }
+.quiz-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.quiz-choice-grid button.quiz-question-choice {
+  --choice-ink: #ffced1;
+  --choice-surface: #301e22;
+  --choice-edge: #91565d;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px;
+  border: 1px solid var(--choice-edge);
+  border-radius: 9px;
+  background: var(--choice-surface);
+  color: var(--choice-ink);
+  box-shadow: none;
+  text-align: start;
+}
+.quiz-choice-grid button.quiz-question-choice[aria-pressed="true"] { --choice-ink: #c1f3d9; --choice-surface: #183728; --choice-edge: #558c71; }
+.quiz-choice-grid button.quiz-question-choice:disabled { --choice-ink: #c8cbd0; --choice-surface: #282c32; --choice-edge: #59636b; opacity: 1; cursor: not-allowed; }
+.quiz-choice-grid button.quiz-question-choice:not(:disabled):hover { border-color: var(--choice-ink); }
+.quiz-choice-grid button.quiz-question-choice:focus-visible { outline: 2px solid #f1d788; outline-offset: 2px; }
+.quiz-question-choice-icon { display: grid; place-items: center; width: 25px; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .1); }
+.quiz-question-choice-copy, .quiz-question-reserve > div { display: grid; gap: 3px; min-width: 0; }
+.quiz-question-choice-copy strong { font-size: .85rem; line-height: 1.25; overflow-wrap: anywhere; }
+.quiz-question-choice-copy small, .quiz-question-choice-state, .quiz-question-reserve small { font-size: .75rem; line-height: 1.35; }
+.quiz-question-choice-state { font-weight: 700; }
+.quiz-question-reserve { display: flex; gap: 9px; align-items: center; padding: 10px 12px; border-radius: 9px; color: #ffded0; background: #422b22; }
+.quiz-question-reserve-ready { color: #c1f3d9; background: #183728; }
+.quiz-question-reserve > svg { flex: 0 0 auto; }
 .quiz-question-workbench.casino-dialog { width: min(1250px, 96vw); max-width: 1250px; }
 .quiz-question-workbench-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .quiz-question-fields { display: grid; gap: 14px; min-width: 0; }
@@ -77,4 +111,4 @@
 .quiz-question-preview h3 { margin-top: 0; }
 .quiz-question-preview .quiz-play-surface .quiz-question-prompt { font-size: clamp(17px, 2.1vw, 28px); }
 @media (max-width: 850px) { .quiz-question-workbench-layout { grid-template-columns: minmax(0, 1fr); } .quiz-question-preview { position: static; } }
-@media (max-width: 480px) { .quiz-ambience-categories label { grid-template-columns: auto minmax(0, 1fr); } .quiz-ambience-categories small { grid-column: 2; } .quiz-question-fields .quiz-option-editor { gap: 4px; } .quiz-question-fields .quiz-option-editor button { padding: 5px 7px; } }
+@media (max-width: 480px) { .quiz-question-fields .quiz-option-editor { gap: 4px; } .quiz-question-fields .quiz-option-editor button { padding: 5px 7px; } }
