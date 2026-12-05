@@ -1,6 +1,7 @@
 import {
   Dice5,
   Compass,
+  BrainCircuit,
   Landmark,
   LogOut,
   Menu,
@@ -32,6 +33,9 @@ export function CasinoHeader({
   roomCode,
   eventSlug,
   tribunalAvailable = false,
+  quizAvailable = false,
+  managementView = "admin",
+  canManage = user.admin || user.editor,
   onNavigate,
   onLogout,
   children,
@@ -46,6 +50,7 @@ export function CasinoHeader({
     restrictions.includes(feature) ||
     (feature !== "shop" && softBanLimited(user, feature));
   const destinations = [
+    ...(view.startsWith("quiz") ? [["quiz", "KT Quiz", BrainCircuit]] : []),
     ["lobby", "Casino", Landmark],
     ...(!limited("shop") ? [["shop", "Boutique", ShoppingBag]] : []),
     ["leaderboard", "Classements", Trophy],
@@ -75,7 +80,7 @@ export function CasinoHeader({
     onNavigate(destination);
   }
   const mainDestinations = destinations.filter(([key]) =>
-    ["lobby", "shop", "leaderboard", "profile"].includes(key),
+    [view.startsWith("quiz") ? "quiz" : "lobby", "shop", "leaderboard", "profile"].includes(key),
   );
   const moreActive = !mainDestinations.some(([key]) => key === view);
   const navigationKey = destinations
@@ -132,7 +137,7 @@ export function CasinoHeader({
           />{" "}
           <span className="casino-brand-label">{siteName}</span>
         </a>
-        <a className="universe-switch" href={appPath("universes")} title={localeText("Changer d’univers")} aria-label={localeText("Changer d’univers")} onClick={event => follow(event, "universes")}><Compass size={20}/></a>
+        {quizAvailable && <a className="universe-switch" href={appPath("universes")} title={localeText("Changer d’univers")} aria-label={localeText("Changer d’univers")} onClick={event => follow(event, "universes")}><Compass size={20}/></a>}
         <nav
           ref={navigation}
           className="casino-navigation"
@@ -212,8 +217,8 @@ export function CasinoHeader({
         >
           <nav aria-label={localeText("Toutes les destinations")}>
             {destinations.map(link)}
-            {(user.admin || user.editor) &&
-              link(["admin", user.admin ? "Administration" : "Studio", Shield])}
+            {canManage &&
+              link([managementView, managementView === "quiz-admin" ? "Administration Quiz" : user.admin ? "Administration" : "Studio", Shield])}
           </nav>
           <div className="casino-mobile-menu-footer">
             <LanguagePicker />

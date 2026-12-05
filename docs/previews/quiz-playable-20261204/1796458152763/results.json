@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "output": "D:\\dev\\dicegame\\docs\\previews\\quiz-playable-20261204\\1796458152763",
+  "blocker": "Ghostery",
+  "realBrowsers": 2,
+  "questions": 2,
+  "reconnection": true,
+  "fullscreen": true,
+  "walletAfter": 10100,
+  "profile": {
+    "xp": 90,
+    "games": 1,
+    "wins": 1,
+    "themes": {
+      "quiz-maths": 90
+    }
+  },
+  "errors": []
+}

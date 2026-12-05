@@ -12,3 +12,12 @@ export function quizCan(actor, roles, capability) {
   return allowed.includes("*") || allowed.includes(capability);
 }
 export const quizRoleIds = Object.keys(permissions);
+
+export const quizAccountTerm = value => String(value ?? "").trim().normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase("fr");
+export function searchQuizAccounts(users, query) {
+  const term = quizAccountTerm(query);
+  if (term.length < 2 || term.length > 80) return [];
+  return users.filter(user => !user.guest && user.active !== false && [user.id, user.pseudo].some(value => quizAccountTerm(value).includes(term)))
+    .sort((a, b) => Number([b.id, b.pseudo].some(value => quizAccountTerm(value) === term)) - Number([a.id, a.pseudo].some(value => quizAccountTerm(value) === term)) || String(a.pseudo).localeCompare(String(b.pseudo), "fr"))
+    .slice(0, 12).map(({ id, pseudo, admin }) => ({ id, pseudo, administrator: Boolean(admin) }));
+}

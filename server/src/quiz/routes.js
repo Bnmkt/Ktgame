@@ -1,11 +1,11 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
-import { quizCan, quizPermissions, quizRoleIds } from "./permissions.js";
+import { quizCan, quizPermissions, quizRoleIds, quizAccountTerm } from "./permissions.js";
 import { quizFormats, quizVersion } from "../../../client/src/features/quiz/catalog.js";
 import { mediaUploadLimit } from "../services/media-library.js";
 import { normalizeQuizQuestion } from "./questions.js";
 
-export function registerQuizRoutes({ app, auth, getUser, store: loadStore, mediaLibrary, mediaLimit = () => 5, publicationAccess = () => ({ allowed: true }), roomsEnabled = false }) {
+export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => [], store: loadStore, mediaLibrary, mediaLimit = () => 5, publicationAccess = () => ({ allowed: true }), roomsEnabled = false }) {
   const store = () => typeof loadStore === "function" ? loadStore() : loadStore;
   const actor = req => getUser(req.auth?.id);
   const wrap = handler => (req, res, next) => Promise.resolve().then(() => handler(req, res)).catch(error => {
@@ -33,9 +33,17 @@ export function registerQuizRoutes({ app, auth, getUser, store: loadStore, media
   });
   app.get("/api/quiz", wrap((_req, res) => {
     const settings = store().settings();
+    const categories = store().categories(), byId = new Map(categories.map(row => [row.id, row])), counts = new Map();
+    for (const question of store().questions({ status: "published" })) {
+      let valid = true;
+      for (let id = question.categoryId; id; id = byId.get(id)?.parentId) if (!byId.get(id)?.enabled) { valid = false; break; }
+      if (!valid) continue;
+      const key = `${question.categoryId}:${question.format}`;
+      counts.set(key, { categoryId: question.categoryId, format: question.format, count: (counts.get(key)?.count ?? 0) + 1 });
+    }
     res.json({ version: quizVersion, enabled: settings.enabled, maintenance: settings.maintenance, formats: quizFormats,
-      categories: store().categories().filter(row => row.enabled), published: store().summary().published,
-      features: { library: true, rooms: roomsEnabled, ranked: false, leaderboards: false }, defaultRules: { totalQuestions: settings.rules.totalQuestions, rounds: settings.rules.rounds } });
+      categories: categories.filter(row => row.enabled), published: store().summary().published, coverage: [...counts.values()],
+      features: { library: true, rooms: roomsEnabled, ranked: false, leaderboards: false }, defaultRules: { totalQuestions: settings.rules.totalQuestions, rounds: settings.rules.rounds, durations: settings.rules.durations, preparationMs: settings.rules.preparationMs, correctionMs: settings.rules.correctionMs, draftMs: settings.rules.draftMs, themeSelectionMs: settings.rules.themeSelectionMs } });
   }));
   app.get("/api/quiz/me", auth, wrap((req, res) => {
     const user = actor(req);
@@ -53,9 +61,15 @@ export function registerQuizRoutes({ app, auth, getUser, store: loadStore, media
     }
     res.json(store().updateSettings(req.body, actor(req).id));
   }));
-  app.get("/api/quiz/admin/roles", auth, access("roles:manage"), wrap((_req, res) => res.json(store().roleAssignments())));
+  app.get("/api/quiz/admin/accounts", auth, access("roles:manage"), wrap((req, res) => res.json(searchAccounts(typeof req.query.q === "string" ? req.query.q : "").map(row => ({ ...row, roles: store().roles(row.id) })))));
+  app.get("/api/quiz/admin/roles", auth, access("roles:manage"), wrap((_req, res) => res.json(store().roleAssignments().map(row => ({ ...row, pseudo: getUser(row.userId)?.pseudo ?? row.userId })))));
   app.put("/api/quiz/admin/roles/:id", auth, access("roles:manage"), wrap((req, res) => {
-    const target = getUser(req.params.id);
+    let target = getUser(req.params.id);
+    if (!target) {
+      const matches = searchAccounts(req.params.id).filter(row => quizAccountTerm(row.pseudo) === quizAccountTerm(req.params.id));
+      if (matches.length > 1) return res.status(409).json({ error: "Plusieurs comptes portent ce pseudo. Choisis leur identifiant dans les suggestions." });
+      target = matches.length === 1 ? getUser(matches[0].id) : null;
+    }
     if (!target || target.guest || target.active === false) return res.status(404).json({ error: "Compte permanent actif introuvable." });
     if (!Array.isArray(req.body.roles) || req.body.roles.some(role => !quizRoleIds.includes(role))) return res.status(400).json({ error: "Rôle Quiz invalide." });
     res.json({ userId: target.id, roles: store().setRoles(target.id, req.body.roles, actor(req).id) });

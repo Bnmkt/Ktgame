@@ -1,0 +1,35 @@
+{
+  "targetedTests": {
+    "passed": 49,
+    "failed": 0,
+    "serverQuiz": 38,
+    "clientNavigationAndHeader": 11
+  },
+  "build": {
+    "client": true,
+    "ssr": true
+  },
+  "experience": {
+    "result": "results.json",
+    "blocker": "Ghostery",
+    "desktop": true,
+    "mobile": true,
+    "reducedMotion": true
+  },
+  "playable": {
+    "result": "../../quiz-playable-20261204/1796458152763/results.json",
+    "blocker": "Ghostery",
+    "realContexts": 2,
+    "walletOnce": true
+  },
+  "content": {
+    "result": "../../quiz-content-20261204/1796458312164/results.json",
+    "publication": true,
+    "revision": true,
+    "exports": true,
+    "rolesPersisted": true,
+    "settingsPersisted": true,
+    "blocker": false,
+    "note": "This additional persistence run omitted the blocker after its upstream list download timed out. The experience and playable runs above used Ghostery."
+  }
+}

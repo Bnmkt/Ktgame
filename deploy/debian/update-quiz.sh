@@ -165,7 +165,7 @@ changed=true
 node <<'JS'
 const fs=require('node:fs');
 const file='/etc/ktga/server.env', text=fs.readFileSync(file,'utf8');
-fs.writeFileSync(file,/^QUIZ_STARTER_CONTENT=.*$/m.test(text)?text.replace(/^QUIZ_STARTER_CONTENT=.*$/m,'QUIZ_STARTER_CONTENT=1'):`${text.trimEnd()}\nQUIZ_STARTER_CONTENT=1\n`);
+if(!/^QUIZ_STARTER_CONTENT=.*$/m.test(text)) fs.writeFileSync(file,`${text.trimEnd()}\nQUIZ_STARTER_CONTENT=1\n`);
 JS
 for file in "${files[@]}"; do
   source="$stage/workspace/$file"
@@ -196,7 +196,7 @@ const stage=process.argv[2];
  if(!script || !html.includes(script)) throw Error('Public HTML still points to the previous build');
  for(const url of ['https://api.ktga.me/api/health','https://www.ktga.me/quiz',new URL(script,'https://www.ktga.me').href]) if(!(await fetch(url,{signal:AbortSignal.timeout(15000)})).ok) throw Error(`Publication check failed: ${url}`);
  const info=await (await fetch('https://api.ktga.me/api/quiz',{signal:AbortSignal.timeout(15000)})).json();
- if(!info.enabled||!info.features?.rooms||info.published<20) throw Error('Quiz opening verification failed');
+ if(!info.features?.rooms||!Array.isArray(info.coverage)) throw Error('Quiz service verification failed');
  const manifest=JSON.parse(fs.readFileSync(path.join(stage,'source-manifest.json')));
  fs.writeFileSync('/opt/ktga/.quiz-release.json',JSON.stringify({commit:manifest.commit,publishedAt:new Date().toISOString(),entry:script})+'\n',{mode:0o644});
  console.log(`Verified public entry: ${script}`);

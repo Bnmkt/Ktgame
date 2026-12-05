@@ -9,7 +9,7 @@ import { createQuizStore } from "../src/quiz/store.js";
 import { createQuizRuntime } from "../src/quiz/runtime.js";
 const { io } = createRequire(new URL("../../client/package.json", import.meta.url))("socket.io-client");
 
-async function fixture(count = 2, format = "qcm") {
+async function fixture(count = 2, format = "qcm", runtimeOptions = {}) {
   const store = createQuizStore(":memory:"), app = express(); app.use(express.json());
   let now = 1000;
   const users = Object.fromEntries(Array.from({ length: count + 1 }, (_, index) => [`p${index}`, { id: `p${index}`, pseudo: `Player ${index}`, active: true, sessionVersion: 0 }]));
@@ -18,7 +18,7 @@ async function fixture(count = 2, format = "qcm") {
   store.updateSettings({ enabled: true, rules: { totalQuestions: 1, rounds: 1, preparationMs: 1000, draftMs: 1000, correctionMs: 1000, durations: { qcm: 5000, free: 5000 } } }, "admin");
   const auth = (req, res, next) => { if (!users[req.get("x-user")]) return res.status(401).json({ error: "Auth" }); req.auth = { id: req.get("x-user") }; next(); };
   const server = createServer(app), sockets = new Server(server); const paid = [];
-  const runtime = createQuizRuntime({ app, io: sockets, auth, store, getUser: id => users[id], now: () => now, autoTick: false, creditTokens: award => paid.push(award.id) });
+  const runtime = createQuizRuntime({ app, io: sockets, auth, store, getUser: id => users[id], now: () => now, autoTick: false, creditTokens: award => paid.push(award.id), ...runtimeOptions });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve)); const url = `http://127.0.0.1:${server.address().port}`, clients = [];
   const request = async (id, route, body) => {
     const response = await fetch(url + "/api/quiz" + route, { method: body === undefined ? "GET" : "POST", headers: { "x-user": id, "Content-Type": "application/json" }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
@@ -33,6 +33,24 @@ async function fixture(count = 2, format = "qcm") {
   return { store, users, request, connect, paid, close, tick: at => { now = at; runtime.tick(); }, time: at => { now = at; }, category };
 }
 const action = (f, id, code, payload) => f.request(id, `/rooms/${code}/actions`, { requestId: randomUUID(), ...payload });
+
+test("universe availability follows opening, maintenance and individual access without granting Casino editors Quiz administration", async () => {
+  const f = await fixture(2, "qcm", { featureAccess: (user, feature) => ({ allowed: user.id !== "p1" || feature !== "game:kt-quiz" }) });
+  try {
+    f.users.p0.admin = true; f.users.p2.editor = true;
+    assert.deepEqual((await f.request("p0", "/access")).data, { available: true, canManage: true });
+    assert.deepEqual((await f.request("p1", "/access")).data, { available: false, canManage: false });
+    assert.deepEqual((await f.request("p2", "/access")).data, { available: true, canManage: false });
+    assert.equal((await f.request("p1", "/rooms", {})).status, 403);
+    f.store.updateSettings({ enabled: false }, "admin");
+    assert.deepEqual((await f.request("p0", "/access")).data, { available: false, canManage: true });
+    f.store.updateSettings({ enabled: true, maintenance: true }, "admin");
+    assert.equal((await f.request("p0", "/access")).data.available, false);
+    f.store.updateSettings({ maintenance: false }, "admin"); f.users.p2.active = false;
+    assert.equal((await f.request("p2", "/access")).data.available, false);
+    assert.equal((await f.request("unknown", "/access")).status, 401);
+  } finally { await f.close(); }
+});
 
 test("sixteen real WebSocket clients finish a game with private views, stable scoring and exactly-once progression", async () => {
   const f = await fixture(16);

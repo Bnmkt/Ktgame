@@ -18,6 +18,7 @@ import { JoinTable } from "./components/navigation/JoinTable.jsx";
 import { useCasinoRoute } from "./navigation/useCasinoRoute.js";
 import { RankedCoordinator } from "./features/games/RankedPlay.jsx";
 import { appPath } from "./navigation/routes.js";
+import { useQuizAccess } from "./features/quiz/useQuizAccess.js";
 import { AchievementToasts, NotificationCenter } from "./components/feedback/Feedback.jsx";
 import { Auth } from "./pages/AuthPage.jsx";
 import { PublicGamesOverview, PublicGamesPage } from "./pages/PublicGamesPage.jsx";
@@ -85,13 +86,10 @@ export default function App() {
   const [roomCode, setRoomCode] = useState(null);
   const [route, goTo] = useCasinoRoute();
   const view = route.view;
+  const quizAccess = useQuizAccess(user, view);
   useEffect(() => {
-    if (!user || view !== "lobby" || isDiscordActivityLocation()) return;
-    let active = true;
-    try { if (sessionStorage.getItem("ktga-universe")) return; } catch { return; }
-    api("/api/quiz").then(info => { if (active && info.enabled && !info.maintenance && info.features?.rooms) goTo("universes", "", { replace: true }); }).catch(() => {});
-    return () => { active = false; };
-  }, [user?.id, view, goTo]);
+    if (user && quizAccess.ready && !quizAccess.available && ["universes", "quiz"].includes(view)) goTo("lobby", "", { replace: true });
+  }, [user?.id, view, quizAccess.ready, quizAccess.available, goTo]);
   useBugReportLocation(route, user);
   useSiteActivity(user, route, accountReady);
   useAudienceMeasurement(user, route, (accountReady || Boolean(user)) && !accountRecovery);
@@ -413,6 +411,10 @@ export default function App() {
     settings={publicSettings}
     discordResult={discordResult}
   />{view === "lobby" && !accountRecovery && <><PublicGamesOverview games={publicGames} siteName={publicSettings.siteName} featuredGameId={publicSettings.featuredGameId} compact /><PublicCasinoInfo games={publicGames} siteName={publicSettings.siteName}/></>}</>;
+  const quizContext = view.startsWith("quiz");
+  const managementView = quizContext ? "quiz-admin" : "admin";
+  const canManage = quizContext ? quizAccess.canManage : user.admin || user.editor;
+  const managementLabel = quizContext ? localeText("Administration Quiz") : user.admin ? localeText("Administration") : localeText("Studio");
   const accountRestrictions = user.minor?.restrictions ?? [];
   const blockedView = view === "shop" && accountRestrictions.includes("shop") || view === "event" && (accountRestrictions.includes("community-events") || softBanLimited(user, "community-events"));
   return (
@@ -420,15 +422,16 @@ export default function App() {
       {cosmeticStyles && <style>{cosmeticStyles}</style>}
       {discordResult && !discordResult.mfaRequired && <Dialog onClose={() => setDiscordResult(null)} labelledBy="account-link-result"><h2 id="account-link-result">Discord</h2><p>{discordResult.error ? localeText(discordResult.error.message) : discordResult.linked ? localeText("Compte Discord associé.") : localeText("Connexion Discord réussie.")}</p><button type="button" onClick={() => setDiscordResult(null)}>{localeText("Fermer")}</button></Dialog>}
       <AchievementToasts notifications={notifications} onClose={(id) => setNotifications((list) => list.filter((notification) => notification.id !== id))} />
-      <CasinoHeader user={user} siteName={publicSettings.siteName} siteIcon={siteMarkSource(publicSettings)} siteIconFramed={publicSettings.siteIconFramed !== false} view={view} roomCode={roomCode} eventSlug={communityEventSlug} tribunalAvailable={tribunalAvailable} onNavigate={navigate} onLogout={logout}>
-      <DailyBonusButton user={user} setUser={setUser} settings={publicSettings} onAchievements={notifyAchievements} onFeedback={setBonusFeedback} /><div className="identity-pill"><DisplayName user={user} />{user.guest && <small>{localeText("Invité")}</small>}{(user.admin || user.editor) && <a href={appPath("admin")} className={`secondary icon-toggle casino-management-link ${view === "admin" ? "active" : ""}`} title={user.admin ? localeText("Administration") : localeText("Studio")} aria-label={user.admin ? localeText("Administration") : localeText("Studio")} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate("admin"); } }}><Shield size={18} /></a>}</div>{!user.guest && <button type="button" className={`secondary icon-toggle conversation-toggle ${socialOpen ? "active" : ""} ${conversationUnread ? "conversation-toggle-unread" : ""}`} title={conversationUnread ? localeText("Social · {value0} messages non lus", { value0: conversationUnread }) : localeText("Social")} aria-label={conversationUnread ? localeText("Ouvrir Social, {value0} messages non lus", { value0: conversationUnread }) : localeText("Ouvrir Social")} aria-expanded={socialOpen} onClick={() => { setSocialOpen((value) => !value); setNotificationsOpen(false); }}><Users size={18} />{conversationUnread > 0 && <span className="conversation-toggle-count" aria-hidden="true">{conversationUnread > 99 ? "99+" : conversationUnread}</span>}</button>}{!user.guest && <NotificationCenter items={inboxNotifications} open={notificationsOpen} onToggle={() => { setNotificationsOpen((value) => !value); setSocialOpen(false); }} onDelete={deleteInboxNotification} onClear={clearInboxNotifications} onAction={actOnInboxNotification} />}
+      <CasinoHeader user={user} siteName={publicSettings.siteName} siteIcon={siteMarkSource(publicSettings)} siteIconFramed={publicSettings.siteIconFramed !== false} view={view} roomCode={roomCode} eventSlug={communityEventSlug} tribunalAvailable={tribunalAvailable} quizAvailable={quizAccess.available} managementView={managementView} canManage={canManage} onNavigate={navigate} onLogout={logout}>
+      <DailyBonusButton user={user} setUser={setUser} settings={publicSettings} onAchievements={notifyAchievements} onFeedback={setBonusFeedback} /><div className="identity-pill"><DisplayName user={user} />{user.guest && <small>{localeText("Invité")}</small>}{canManage && <a href={appPath(managementView)} className={`secondary icon-toggle casino-management-link ${view === managementView ? "active" : ""}`} title={managementLabel} aria-label={managementLabel} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate(managementView); } }}><Shield size={18} /></a>}</div>{!user.guest && <button type="button" className={`secondary icon-toggle conversation-toggle ${socialOpen ? "active" : ""} ${conversationUnread ? "conversation-toggle-unread" : ""}`} title={conversationUnread ? localeText("Social · {value0} messages non lus", { value0: conversationUnread }) : localeText("Social")} aria-label={conversationUnread ? localeText("Ouvrir Social, {value0} messages non lus", { value0: conversationUnread }) : localeText("Ouvrir Social")} aria-expanded={socialOpen} onClick={() => { setSocialOpen((value) => !value); setNotificationsOpen(false); }}><Users size={18} />{conversationUnread > 0 && <span className="conversation-toggle-count" aria-hidden="true">{conversationUnread > 99 ? "99+" : conversationUnread}</span>}</button>}{!user.guest && <NotificationCenter items={inboxNotifications} open={notificationsOpen} onToggle={() => { setNotificationsOpen((value) => !value); setSocialOpen(false); }} onDelete={deleteInboxNotification} onClear={clearInboxNotifications} onAction={actOnInboxNotification} />}
       </CasinoHeader>
       {bonusFeedback && <div className={`casino-bonus-feedback ${bonusFeedback.error ? "error" : "daily-bonus-feedback"}`} role={bonusFeedback.error ? "alert" : "status"}><Coins size={18} /><span>{bonusFeedback.message}</span><button type="button" className="secondary icon-toggle" aria-label={localeText("Fermer le message du bonus")} onClick={() => setBonusFeedback(null)}><X size={16} /></button></div>}
       {!user.guest && <RankedCoordinator key={user.id} user={user} onOpenRoom={openCasinoRoom}/>}
       <Suspense fallback={<main className="app-shell"><section className="panel route-loading" role="status">{localeText("Chargement de l’interface…")}</section></main>}>
         {["quiz-room", "quiz-observer"].includes(view) && <QuizRoom key={`${view}:${route.id}`} code={route.id} user={user} spectator={view === "quiz-observer"} onUserUpdate={setUser} onNavigate={(destination, id) => goTo(destination, id)}/>}
-        {view === "universes" && <UniverseSelector onNavigate={navigate}/>}
-        {["quiz", "quiz-admin"].includes(view) && <QuizPages user={user} view={view} onNavigate={(destination, id) => goTo(destination, id)}/>}
+        {["universes", "quiz"].includes(view) && !quizAccess.ready && <main className="app-shell" role="status">{localeText("Chargement…")}</main>}
+        {view === "universes" && quizAccess.available && <UniverseSelector onNavigate={navigate}/>}
+        {(view === "quiz-admin" || view === "quiz" && quizAccess.available) && <QuizPages user={user} view={view} onNavigate={(destination, id) => goTo(destination, id)}/>}
         {roomCode && <div hidden={view !== "room" || route.id !== roomCode}><Room key={roomCode} code={roomCode} user={user} setUser={setUser} onBack={returnToCasino} onClosed={handleRoomClosed} onExcluded={handleExclusion} onAchievements={notifyAchievements} /></div>}
         {view === "room" && route.id !== roomCode && <JoinTable key={route.id} code={route.id} user={user} onJoined={openCasinoRoom} onBack={() => goTo("lobby")} />}
         {view === "spectator" && <SpectatorPage key={route.id} code={route.id} user={user} onBack={() => goTo("lobby")} onClosed={handleRoomClosed} onJoin={openCasinoRoom} />}

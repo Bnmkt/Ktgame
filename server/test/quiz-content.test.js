@@ -6,7 +6,7 @@ import path from "node:path";
 import express from "express";
 import { createQuizStore } from "../src/quiz/store.js";
 import { normalizeQuizQuestion, publicQuizQuestion } from "../src/quiz/questions.js";
-import { quizCan, quizPermissions } from "../src/quiz/permissions.js";
+import { quizCan, quizPermissions, searchQuizAccounts } from "../src/quiz/permissions.js";
 import { registerQuizRoutes } from "../src/quiz/routes.js";
 
 const published = (format = "qcm", extra = {}) => ({
@@ -114,6 +114,9 @@ test("actual HTTP permissions, exports, publication and malformed requests stay 
     const category = await request("creator", "/admin/categories", "POST", { name: "Sciences" }); assert.equal(category.status, 201);
     const row = published("qcm", { categoryId: category.data.id, prompt: "=Question" });
     const saved = await request("creator", "/admin/questions", "POST", row); assert.equal(saved.status, 201, JSON.stringify(saved.data));
+    const catalog = (await request(null, "")).data;
+    assert.deepEqual(catalog.coverage, [{ categoryId: category.data.id, format: "qcm", count: 1 }]);
+    assert.equal(JSON.stringify(catalog).includes("solution"), false);
     assert.equal((await request("creator", `/admin/questions/${saved.data.id}`, "PATCH", { revision: 0, prompt: "Conflict" })).status, 409);
     users.creator.publicationBlocked = true;
     const restricted = await request("creator", `/admin/questions/${saved.data.id}`, "PATCH", { revision: 1, prompt: "Publication contournée" });
@@ -132,5 +135,41 @@ test("actual HTTP permissions, exports, publication and malformed requests stay 
     assert.equal((await request("admin", "/admin/roles/player", "PUT", { roles: ["creator"] })).status, 200);
     assert.equal((await request("player", "/admin")).status, 200);
     assert.equal(users.player.editor, false); assert.equal(users.player.admin, false);
+  } finally { await new Promise(resolve => server.close(resolve)); store.close(); }
+});
+
+
+test("account completion accepts IDs and accented pseudos, restricts disclosure and resolves permissions unambiguously", async () => {
+  const store = createQuizStore(":memory:"), app = express(); app.use(express.json());
+  const users = [
+    { id: "admin", pseudo: "Admin", admin: true, active: true },
+    { id: "account-123", pseudo: "Joueur Étoile", active: true, email: "private@example.test", passwordHash: "private-password" },
+    { id: "account-456", pseudo: "Invité", guest: true },
+    { id: "account-789", pseudo: "Inactif", active: false },
+    { id: "reader", pseudo: "Lecteur", active: true },
+    { id: "same-1", pseudo: "Doublon", active: true }, { id: "same-2", pseudo: "Doublon", active: true }
+  ];
+  const getUser = id => users.find(row => row.id === id);
+  const auth = (req, res, next) => { if (!getUser(req.get("x-user"))) return res.sendStatus(401); req.auth = { id: req.get("x-user") }; next(); };
+  registerQuizRoutes({ app, auth, getUser, searchAccounts: query => searchQuizAccounts(users, query), store, mediaLibrary: { list: () => [] } });
+  const server = app.listen(0, "127.0.0.1"); await new Promise(resolve => server.once("listening", resolve));
+  async function request(user, route, body) {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/quiz${route}`, { method: body ? "PUT" : "GET", headers: { "x-user": user, "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    return { status: response.status, text: await response.text() };
+  }
+  try {
+    assert.equal((await request("reader", "/admin/accounts?q=account")).status, 403);
+    assert.equal((await request("none", "/admin/accounts?q=account")).status, 401);
+    assert.deepEqual(JSON.parse((await request("admin", "/admin/accounts?q=e")).text), []);
+    const matches = JSON.parse((await request("admin", "/admin/accounts?q=etoile")).text);
+    assert.deepEqual(matches, [{ id: "account-123", pseudo: "Joueur Étoile", administrator: false, roles: [] }]);
+    const byId = JSON.parse((await request("admin", "/admin/accounts?q=account")).text);
+    assert.deepEqual(byId.map(row => row.id), ["account-123"]);
+    assert.equal((await request("admin", "/admin/roles/Joueur%20%C3%89toile", { roles: ["creator"] })).status, 200);
+    assert.deepEqual(store.roles("account-123"), ["creator"]);
+    assert.equal((await request("admin", "/admin/roles/Doublon", { roles: ["administrator"] })).status, 409);
+    assert.deepEqual(store.roles("same-1"), []); assert.deepEqual(store.roles("same-2"), []);
+    assert.equal((await request("admin", "/admin/roles/account-123", { roles: [] })).status, 200);
+    assert.deepEqual(store.roles("account-123"), []);
   } finally { await new Promise(resolve => server.close(resolve)); store.close(); }
 });

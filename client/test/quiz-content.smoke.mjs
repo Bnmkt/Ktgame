@@ -12,13 +12,15 @@ import jwt from "../../server/node_modules/jsonwebtoken/index.js";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const external = createRequire(path.join(process.env.KTGA_BROWSER_TOOLS, "package.json"));
 const { chromium } = external("playwright"), { PlaywrightBlocker } = external("@ghostery/adblocker-playwright");
-const blocker = await PlaywrightBlocker.fromPrebuiltAdsAndTracking(fetch);
+const blocker = process.env.KTGA_SKIP_BLOCKER === "1" ? null : await PlaywrightBlocker.fromPrebuiltAdsAndTracking(fetch);
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "ktga-quiz-content-"));
 const secret = "isolated-quiz-content-browser-secret";
 const db = new DatabaseSync(path.join(temporary, "main.sqlite"));
 db.exec("CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL); INSERT INTO meta VALUES('legacy-json-migrated','true'); CREATE TABLE users(id TEXT PRIMARY KEY,data TEXT NOT NULL,pseudo TEXT NOT NULL,email TEXT,guest INTEGER NOT NULL DEFAULT 0)");
 const account = { id: "admin", pseudo: "Admin", email: "admin@example.test", active: true, admin: true, emailVerifiedAt: new Date().toISOString(), tokens: 10000, createdAt: new Date().toISOString(), profile: { birthDate: "1990-01-01" } };
-db.prepare("INSERT INTO users VALUES(?,?,?,?,0)").run(account.id, JSON.stringify(account), account.pseudo, account.email); db.close();
+db.prepare("INSERT INTO users VALUES(?,?,?,?,0)").run(account.id, JSON.stringify(account), account.pseudo, account.email);
+const contributor = { ...account, id: "contributor", pseudo: "Contributeur", admin: false, email: "contributor@example.test" };
+db.prepare("INSERT INTO users VALUES(?,?,?,?,0)").run(contributor.id, JSON.stringify(contributor), contributor.pseudo, contributor.email); db.close();
 async function freePort() { const server = createServer(); await new Promise(resolve => server.listen(0, "127.0.0.1", resolve)); const port = server.address().port; await new Promise(resolve => server.close(resolve)); return port; }
 const api = `http://127.0.0.1:${await freePort()}`, origin = `http://127.0.0.1:${await freePort()}`;
 const processes = [], errors = []; let browser, logs = "";
@@ -34,12 +36,9 @@ try {
   browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--enable-unsafe-swiftshader"] });
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   await context.addInitScript(value => { localStorage.setItem("ktgame-token", value); localStorage.setItem("ktga-privacy-choice", JSON.stringify({ version: "2026-09-27", chosenAt: Date.now(), enabled: false })); }, token);
-  const page = await context.newPage(); page.on("pageerror", error => errors.push(error.message)); await blocker.enableBlockingInPage(page);
-  await page.goto(origin + "/univers");
-  await page.getByRole("heading", { name: "Choisis ton univers" }).waitFor();
-  assert.ok(await page.locator(".quiz-universe-card").count() === 2);
-  await page.getByRole("button", { name: /Découvrir KT Quiz/ }).click();
-  await page.getByRole("button", { name: "Administration Quiz", exact: true }).click();
+  const page = await context.newPage(); page.on("pageerror", error => errors.push(error.message)); await blocker?.enableBlockingInPage(page);
+  await page.goto(origin + "/quiz/administration");
+  await page.getByRole("heading", { name: "Préparer les prochaines parties" }).waitFor();
   await page.getByRole("button", { name: "Catégories", exact: true }).click();
   await page.getByLabel("Nom", { exact: true }).fill("Sciences");
   await page.getByRole("button", { name: "Créer la catégorie", exact: true }).click();
@@ -62,13 +61,14 @@ try {
   await dialog.getByRole("button", { name: "Enregistrer et publier", exact: true }).click();
   await dialog.waitFor({ state: "hidden" });
   await page.reload();
+  await page.getByRole("button", { name: "Bibliothèque", exact: true }).click();
   await page.getByText(/150 points/).waitFor();
   const exported = await request("/api/quiz/admin/questions/export");
   assert.equal(exported.questions.length, 1); assert.equal(exported.questions[0].revision, 2);
   assert.deepEqual(exported.questions[0].solution, { optionIds: ["a"] });
   for (const [name, viewport] of [["desktop", { width: 1366, height: 768 }], ["large", { width: 1920, height: 1080 }], ["mobile", { width: 390, height: 844 }]]) {
     await page.setViewportSize(viewport);
-    assert.ok(await page.locator(".quiz-surface").isVisible(), `${name}: library visible with Ghostery`);
+    assert.ok(await page.locator(".quiz-surface").isVisible(), `${name}: library visible`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${name}: no horizontal overflow`);
     await page.screenshot({ path: path.join(output, `bibliotheque-${name}.png`), fullPage: true });
     await page.getByRole("button", { name: "Modifier", exact: true }).click();
@@ -78,13 +78,15 @@ try {
   }
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.getByRole("button", { name: "Permissions Quiz", exact: true }).click();
-  await page.getByLabel("Identifiant du compte KTGA", { exact: true }).fill("admin");
-  await page.getByLabel("Créateur de contenu", { exact: true }).check();
+  await page.getByRole("combobox", { name: /Compte KTGA/ }).fill("contributor");
+  await page.getByRole("option", { name: /Contributeur.*contributor/ }).click();
+  await page.getByRole("checkbox", { name: /Créateur de contenu/ }).check();
   await page.getByRole("button", { name: "Enregistrer les permissions", exact: true }).click();
   await page.getByText("Permissions Quiz enregistrées.", { exact: true }).waitFor();
   await page.reload(); await page.getByRole("button", { name: "Permissions Quiz", exact: true }).click();
-  await page.getByLabel("Identifiant du compte KTGA", { exact: true }).fill("admin");
-  assert.ok(await page.getByLabel("Créateur de contenu", { exact: true }).isChecked());
+  await page.getByRole("combobox", { name: /Compte KTGA/ }).fill("contributor");
+  await page.getByRole("option", { name: /Contributeur.*contributor/ }).click();
+  assert.ok(await page.getByRole("checkbox", { name: /Créateur de contenu/ }).isChecked());
   await page.getByRole("button", { name: "Paramètres", exact: true }).click();
   await page.getByLabel("Nombre de questions", { exact: true }).fill("24");
   await page.getByText("Quinze pouvoirs", { exact: true }).click();
@@ -101,13 +103,14 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "mobile: settings fit");
   await page.screenshot({ path: path.join(output, "reglages-mobile.png"), fullPage: true });
   await page.setViewportSize({ width: 1366, height: 768 });
+  await request("/api/quiz/admin/settings", "PATCH", { enabled: true });
   await page.goto(origin + "/univers"); await page.getByRole("heading", { name: "Choisis ton univers" }).waitFor();
   await page.screenshot({ path: path.join(output, "univers-desktop.png"), fullPage: true });
   await page.getByRole("button", { name: /Entrer au Casino/ }).click();
   await until(() => new URL(page.url()).pathname === "/", "existing Casino route preserved");
   assert.deepEqual(errors, []);
-  fs.writeFileSync(path.join(output, "results.json"), JSON.stringify({ ok: true, output, blocker: "Ghostery", publication: true, revisions: 2, exports: true, rolesPersisted: true, viewports: [1366, 1920, 390], errors }, null, 2));
-  console.log(JSON.stringify({ ok: true, output, blocker: true, persisted: true }));
+  fs.writeFileSync(path.join(output, "results.json"), JSON.stringify({ ok: true, output, blocker: blocker ? "Ghostery" : false, publication: true, revisions: 2, exports: true, rolesPersisted: true, viewports: [1366, 1920, 390], errors }, null, 2));
+  console.log(JSON.stringify({ ok: true, output, blocker: Boolean(blocker), persisted: true }));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import rateLimit from "express-rate-limit";
-import { quizCan } from "./permissions.js";
+import { quizCan, quizPermissions } from "./permissions.js";
 import { createQuizRoom, joinQuizRoom, startQuizRoom, advanceQuizRoom, quizRoomAction, quizRoomPresence, leaveQuizRoom, quizRoomView, quizFailure } from "./match.js";
 
 export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess = () => ({ allowed: true }), accountAllowed = user => user?.active !== false, xpRules = () => ({ completionXp: 20, victoryXp: 25, completionParticipantXp: 10, victoryParticipantXp: 5 }), creditTokens = () => {}, now = Date.now, autoTick = true }) {
@@ -38,6 +38,12 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
     }
   }
   const mutationLimit = rateLimit({ windowMs: 1000, limit: 12, keyGenerator: req => req.auth.id, standardHeaders: "draft-7", legacyHeaders: false });
+  app.get("/api/quiz/access", auth, wrap(req => {
+    const user = getUser(req.auth.id), settings = store.settings();
+    const permissions = quizPermissions(user, store.roles(user?.id ?? ""));
+    const allowed = Boolean(user && accountAllowed(user) && featureAccess(user, "game:kt-quiz").allowed && (featureAccess(user, "rooms:create").allowed || featureAccess(user, "rooms:join").allowed));
+    return { available: Boolean(settings.enabled && !settings.maintenance && allowed), canManage: permissions.includes("*") || permissions.includes("content:read") };
+  }));
   app.use("/api/quiz/rooms", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); }, auth, (req, res, next) => ["POST", "PATCH", "DELETE"].includes(req.method) ? mutationLimit(req, res, next) : next());
   app.use("/api/quiz/rooms", (req, res, next) => { if (req.method === "POST" && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) return res.status(400).json({ error: "Données invalides." }); next(); });
   app.get("/api/quiz/profile", auth, wrap(req => store.profile(userFor(req).id)));
