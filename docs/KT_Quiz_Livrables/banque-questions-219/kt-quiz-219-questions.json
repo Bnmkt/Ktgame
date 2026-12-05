@@ -1,0 +1,7063 @@
+{
+  "version": "0.1.0",
+  "categories": [
+    {
+      "id": "quiz-logique",
+      "name": "Logique"
+    },
+    {
+      "id": "quiz-maths",
+      "name": "Mathématiques"
+    },
+    {
+      "id": "culture-generale",
+      "name": "Culture générale"
+    },
+    {
+      "id": "jeux-video",
+      "name": "Gaming"
+    },
+    {
+      "id": "sport",
+      "name": "Sport"
+    },
+    {
+      "id": "musique",
+      "name": "Culture musicale"
+    },
+    {
+      "id": "films-series",
+      "name": "Films et séries"
+    },
+    {
+      "id": "anime-manga",
+      "name": "Anime et manga"
+    }
+  ],
+  "questions": [
+    {
+      "referenceId": "quiz-logique-001",
+      "categoryId": "quiz-logique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel nombre prolonge la suite 2, 6, 12, 20, 30, si chaque terme est le produit de deux entiers consécutifs ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "36"
+        },
+        {
+          "id": "b",
+          "text": "42"
+        },
+        {
+          "id": "c",
+          "text": "48"
+        },
+        {
+          "id": "d",
+          "text": "40"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Le terme suivant est 6 × 7.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-002",
+      "categoryId": "quiz-logique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Lina est plus grande que Nils. Malo est plus petit que Nils. Qui est le plus grand ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nils"
+        },
+        {
+          "id": "b",
+          "text": "Lina"
+        },
+        {
+          "id": "c",
+          "text": "Impossible à savoir"
+        },
+        {
+          "id": "d",
+          "text": "Malo"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "L’ordre décroissant est Lina, Nils, Malo.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-003",
+      "categoryId": "quiz-logique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Trois boîtes portent les étiquettes « pommes », « poires » et « mélange ». Toutes sont fausses. Dans quelle boîte tirer un seul fruit pour tout réétiqueter ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mélange"
+        },
+        {
+          "id": "b",
+          "text": "N’importe laquelle"
+        },
+        {
+          "id": "c",
+          "text": "Pommes"
+        },
+        {
+          "id": "d",
+          "text": "Poires"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "La boîte « mélange » ne contient qu’une sorte de fruit. Les deux autres s’identifient par élimination.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-004",
+      "categoryId": "quiz-logique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quatre amis se serrent chacun la main une seule fois. Combien de poignées de main au total ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "12"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "d",
+          "text": "8"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Il y a six paires distinctes.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-005",
+      "categoryId": "quiz-logique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "On remplit une mare de nénuphars. La surface couverte double chaque jour et la mare est pleine au 30e jour. Quand était-elle à moitié pleine ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le 20e jour"
+        },
+        {
+          "id": "b",
+          "text": "Le 28e jour"
+        },
+        {
+          "id": "c",
+          "text": "Le 29e jour"
+        },
+        {
+          "id": "d",
+          "text": "Le 15e jour"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Un seul doublement fait passer de la moitié au tout.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-006",
+      "categoryId": "quiz-logique",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Si tous les losanges du sac sont bleus et que la pièce tirée est un losange, elle est forcément bleue.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "La règle s’applique à chaque losange du sac.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-007",
+      "categoryId": "quiz-logique",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Si tous les griffons sont ailés et que certains animaux ailés sont bleus, il existe forcément un griffon bleu.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Les animaux ailés bleus peuvent tous être d’une autre espèce.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-008",
+      "categoryId": "quiz-logique",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Si le lendemain d’avant-hier est mardi, aujourd’hui est mercredi.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Le lendemain d’avant-hier est hier.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-009",
+      "categoryId": "quiz-logique",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Trois interrupteurs sont éteints. On actionne deux fois le premier et une fois le deuxième. Quel interrupteur est allumé ?",
+      "options": [],
+      "solution": {
+        "reference": "Le deuxième"
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Le premier revient à son état initial. Seul le deuxième change d’état.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-010",
+      "categoryId": "quiz-logique",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Une course a commencé. Tu doubles la personne en deuxième position. À quelle place arrives-tu ?",
+      "options": [],
+      "solution": {
+        "reference": "Deuxième"
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Tu prends la place de la personne dépassée.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-011",
+      "categoryId": "quiz-logique",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel nombre manque dans 1, 1, 2, 3, 5, 8, si l’on additionne toujours les deux derniers termes ?",
+      "options": [],
+      "solution": {
+        "reference": "13"
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "5 + 8 = 13.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-012",
+      "categoryId": "quiz-logique",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Range les personnes de la première à la dernière place. Aya est devant Zoé, Zoé devant Sam, et Éli derrière Sam.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zoé"
+        },
+        {
+          "id": "b",
+          "text": "Aya"
+        },
+        {
+          "id": "c",
+          "text": "Éli"
+        },
+        {
+          "id": "d",
+          "text": "Sam"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "a",
+          "d",
+          "c"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Les trois contraintes forment une seule chaîne.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-013",
+      "categoryId": "quiz-logique",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Classe les étapes d’envoi de cette lettre, sachant que le timbre est collé sur l’enveloppe déjà fermée.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Déposer l’enveloppe dans la boîte"
+        },
+        {
+          "id": "b",
+          "text": "Coller le timbre"
+        },
+        {
+          "id": "c",
+          "text": "Écrire la lettre"
+        },
+        {
+          "id": "d",
+          "text": "Mettre la lettre dans l’enveloppe et la fermer"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "d",
+          "b",
+          "a"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Dans ce scénario, chaque étape prépare la suivante.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-014",
+      "categoryId": "quiz-logique",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quels jours peut-on choisir pour que « après-demain » tombe un jour de week-end, défini ici comme samedi ou dimanche ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jeudi"
+        },
+        {
+          "id": "b",
+          "text": "Samedi"
+        },
+        {
+          "id": "c",
+          "text": "Vendredi"
+        },
+        {
+          "id": "d",
+          "text": "Dimanche"
+        },
+        {
+          "id": "e",
+          "text": "Mercredi"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "c"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Jeudi mène à samedi et vendredi mène à dimanche.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-015",
+      "categoryId": "quiz-logique",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "On dispose de trois pièces de 1 €, 2 € et 5 €. Quelles sommes peut-on former en utilisant chaque pièce au plus une fois ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6 €"
+        },
+        {
+          "id": "b",
+          "text": "4 €"
+        },
+        {
+          "id": "c",
+          "text": "7 €"
+        },
+        {
+          "id": "d",
+          "text": "3 €"
+        },
+        {
+          "id": "e",
+          "text": "9 €"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "a",
+          "c"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "3 = 1 + 2, 6 = 1 + 5 et 7 = 2 + 5.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-016",
+      "categoryId": "quiz-logique",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans un tournoi, Amir a battu Béa et Béa a battu Chloé. Que peut-on affirmer avec certitude ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amir a gagné au moins un match"
+        },
+        {
+          "id": "b",
+          "text": "Amir a battu Chloé"
+        },
+        {
+          "id": "c",
+          "text": "Chloé a perdu au moins un match"
+        },
+        {
+          "id": "d",
+          "text": "Béa a gagné les deux matchs"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "c"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Seuls les deux résultats annoncés sont connus.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-017",
+      "categoryId": "quiz-logique",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "La suite alterne deux formes. Quelle forme doit occuper la dernière case ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Losange"
+        },
+        {
+          "id": "b",
+          "text": "Triangle"
+        },
+        {
+          "id": "c",
+          "text": "Cercle"
+        },
+        {
+          "id": "d",
+          "text": "Carré"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "La suite est cercle, triangle, cercle, triangle, cercle, triangle.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/formes.png"
+    },
+    {
+      "referenceId": "quiz-logique-018",
+      "categoryId": "quiz-logique",
+      "format": "visual",
+      "answerMode": "free",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le nombre minimal de déplacements d’une case du point violet au point vert, sans passer par un mur ni se déplacer en diagonale ?",
+      "options": [],
+      "solution": {
+        "reference": "7"
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Un trajet longe le couloir supérieur, puis descend à droite.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/labyrinthe.png"
+    },
+    {
+      "referenceId": "quiz-logique-019",
+      "categoryId": "quiz-logique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Une seule des trois affirmations est vraie. A dit « B ment », B dit « C ment » et C dit « A et B mentent ». Qui dit vrai ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A"
+        },
+        {
+          "id": "b",
+          "text": "C"
+        },
+        {
+          "id": "c",
+          "text": "Personne"
+        },
+        {
+          "id": "d",
+          "text": "B"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "B peut dire vrai car C ment. A ment alors aussi, puisque B dit vrai. Les cas où A ou C dit vrai contredisent au moins une des affirmations.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-logique-020",
+      "categoryId": "quiz-logique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "On a au moins quatre chaussettes dans un tiroir, toutes noires, grises ou bleues. Combien faut-il en tirer au minimum sans regarder pour garantir une paire de même couleur ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "5"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Énigme originale, déduction détaillée dans l’explication.",
+      "explanation": "Les trois premiers tirages peuvent donner trois couleurs différentes. Le quatrième répète forcément une couleur.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-001",
+      "categoryId": "quiz-maths",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Combien font 17 × 6 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "92"
+        },
+        {
+          "id": "b",
+          "text": "112"
+        },
+        {
+          "id": "c",
+          "text": "96"
+        },
+        {
+          "id": "d",
+          "text": "102"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "10 × 6 + 7 × 6 = 102.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-002",
+      "categoryId": "quiz-maths",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le prix final d’un article à 80 € après une réduction de 15 % ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "74 €"
+        },
+        {
+          "id": "b",
+          "text": "72 €"
+        },
+        {
+          "id": "c",
+          "text": "65 €"
+        },
+        {
+          "id": "d",
+          "text": "68 €"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "80 × 0,15 = 12. On soustrait 12 à 80.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-003",
+      "categoryId": "quiz-maths",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quel est le plus petit multiple strictement positif commun à 12 et 18 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "24"
+        },
+        {
+          "id": "b",
+          "text": "54"
+        },
+        {
+          "id": "c",
+          "text": "36"
+        },
+        {
+          "id": "d",
+          "text": "72"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "12 = 2² × 3 et 18 = 2 × 3². Le PPCM vaut 2² × 3².",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-004",
+      "categoryId": "quiz-maths",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quelle est la moitié de 3/4 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1/8"
+        },
+        {
+          "id": "b",
+          "text": "1/4"
+        },
+        {
+          "id": "c",
+          "text": "3/2"
+        },
+        {
+          "id": "d",
+          "text": "3/8"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "On multiplie 3/4 par 1/2.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-005",
+      "categoryId": "quiz-maths",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Le carré de −5 est égal à 25.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "Le produit de deux nombres négatifs est positif.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-006",
+      "categoryId": "quiz-maths",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Une hausse de 20 % suivie d’une baisse de 20 % ramène au prix initial.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "1,20 × 0,80 = 0,96. Le résultat est 4 % sous le prix initial.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-007",
+      "categoryId": "quiz-maths",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Résous 3x + 7 = 28. Quelle est la valeur de x ?",
+      "options": [],
+      "solution": {
+        "reference": "7"
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "28 − 7 = 21, puis 21 ÷ 3 = 7.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-008",
+      "categoryId": "quiz-maths",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelle est la médiane de 3, 4, 8, 10 et 20 ?",
+      "options": [],
+      "solution": {
+        "reference": "8"
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "La troisième valeur d’une liste triée de cinq nombres est la médiane.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-009",
+      "categoryId": "quiz-maths",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelle est la racine carrée de 144 ?",
+      "options": [],
+      "solution": {
+        "reference": "12"
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "12 × 12 = 144.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-010",
+      "categoryId": "quiz-maths",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces nombres du plus petit au plus grand.",
+      "options": [
+        {
+          "id": "a",
+          "text": "0,3"
+        },
+        {
+          "id": "b",
+          "text": "−0,5"
+        },
+        {
+          "id": "c",
+          "text": "−1,2"
+        },
+        {
+          "id": "d",
+          "text": "0"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "b",
+          "d",
+          "a"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "Les deux nombres négatifs précèdent zéro. −1,2 est le plus petit.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-011",
+      "categoryId": "quiz-maths",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Range ces fractions de la plus petite à la plus grande.",
+      "options": [
+        {
+          "id": "a",
+          "text": "2/3"
+        },
+        {
+          "id": "b",
+          "text": "1/2"
+        },
+        {
+          "id": "c",
+          "text": "1/3"
+        },
+        {
+          "id": "d",
+          "text": "1/6"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "c",
+          "b",
+          "a"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "Au dénominateur 6, leurs numérateurs sont 1, 2, 3 et 4.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-012",
+      "categoryId": "quiz-maths",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quels nombres sont premiers ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "31"
+        },
+        {
+          "id": "b",
+          "text": "37"
+        },
+        {
+          "id": "c",
+          "text": "39"
+        },
+        {
+          "id": "d",
+          "text": "29"
+        },
+        {
+          "id": "e",
+          "text": "33"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "a",
+          "b"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "33 et 39 sont divisibles par 3.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-013",
+      "categoryId": "quiz-maths",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelles expressions valent exactement 0,75 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6/8"
+        },
+        {
+          "id": "b",
+          "text": "0,075"
+        },
+        {
+          "id": "c",
+          "text": "75 %"
+        },
+        {
+          "id": "d",
+          "text": "3/4"
+        },
+        {
+          "id": "e",
+          "text": "4/5"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "c",
+          "a"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "3 ÷ 4 = 6 ÷ 8 = 0,75 et 75 % = 0,75.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "quiz-maths-014",
+      "categoryId": "quiz-maths",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quelle est l’aire de la surface verte ? Chaque carreau représente 1 cm².",
+      "options": [
+        {
+          "id": "a",
+          "text": "7 cm²"
+        },
+        {
+          "id": "b",
+          "text": "8 cm²"
+        },
+        {
+          "id": "c",
+          "text": "9 cm²"
+        },
+        {
+          "id": "d",
+          "text": "12 cm²"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "La figure contient cinq carreaux en haut, trois au milieu et un en bas.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/aire.png"
+    },
+    {
+      "referenceId": "quiz-maths-015",
+      "categoryId": "quiz-maths",
+      "format": "visual",
+      "answerMode": "free",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel type de triangle est dessiné ?",
+      "options": [],
+      "solution": {
+        "reference": "Triangle rectangle"
+      },
+      "source": "Calcul reproduit dans l’explication.",
+      "explanation": "Le petit carré indique un angle droit.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/triangle.png"
+    },
+    {
+      "referenceId": "culture-generale-001",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quelle est la capitale du Canada ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vancouver"
+        },
+        {
+          "id": "b",
+          "text": "Montréal"
+        },
+        {
+          "id": "c",
+          "text": "Ottawa"
+        },
+        {
+          "id": "d",
+          "text": "Toronto"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Gouvernement du Canada, La capitale du Canada",
+      "explanation": "Ottawa est la capitale fédérale du Canada.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-002",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel animal terrestre vivant a le cou le plus long ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La girafe"
+        },
+        {
+          "id": "b",
+          "text": "Le lama"
+        },
+        {
+          "id": "c",
+          "text": "L’autruche"
+        },
+        {
+          "id": "d",
+          "text": "Le dromadaire"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Encyclopædia Britannica, Giraffe",
+      "explanation": "Le cou de la girafe lui permet d’atteindre le feuillage haut.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-003",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Qui a peint Guernica ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Joan Miró"
+        },
+        {
+          "id": "b",
+          "text": "Pablo Picasso"
+        },
+        {
+          "id": "c",
+          "text": "Diego Velázquez"
+        },
+        {
+          "id": "d",
+          "text": "Salvador Dalí"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Museo Reina Sofía, Guernica",
+      "explanation": "Picasso a peint Guernica en 1937.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-004",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel organe fabrique l’insuline ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le rein"
+        },
+        {
+          "id": "b",
+          "text": "Le pancréas"
+        },
+        {
+          "id": "c",
+          "text": "La rate"
+        },
+        {
+          "id": "d",
+          "text": "Le foie"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Inserm, Diabète",
+      "explanation": "Les cellules bêta du pancréas sécrètent l’insuline.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-005",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans l’Antiquité, quelle ville abritait le phare de l’île de Pharos ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Carthage"
+        },
+        {
+          "id": "b",
+          "text": "Tyr"
+        },
+        {
+          "id": "c",
+          "text": "Alexandrie"
+        },
+        {
+          "id": "d",
+          "text": "Athènes"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Encyclopædia Britannica, Lighthouse of Alexandria",
+      "explanation": "Le phare se trouvait près du port d’Alexandrie, en Égypte.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-006",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quelle couleur obtient-on en mélangeant une peinture bleue et une peinture jaune ordinaires ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Violet"
+        },
+        {
+          "id": "b",
+          "text": "Rose"
+        },
+        {
+          "id": "c",
+          "text": "Vert"
+        },
+        {
+          "id": "d",
+          "text": "Orange"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Synthèse soustractive des pigments",
+      "explanation": "Ces deux pigments absorbent une partie de la lumière et donnent habituellement du vert.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-007",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel scientifique a formulé les lois du mouvement planétaire qui portent son nom ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Edmond Halley"
+        },
+        {
+          "id": "b",
+          "text": "Galilée"
+        },
+        {
+          "id": "c",
+          "text": "Johannes Kepler"
+        },
+        {
+          "id": "d",
+          "text": "Nicolas Copernic"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "NASA Science, Orbits and Kepler’s Laws",
+      "explanation": "Les trois lois de Kepler décrivent les orbites planétaires.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-008",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quel gaz compose la plus grande part de l’air sec terrestre ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L’argon"
+        },
+        {
+          "id": "b",
+          "text": "Le dioxyde de carbone"
+        },
+        {
+          "id": "c",
+          "text": "Le dioxygène"
+        },
+        {
+          "id": "d",
+          "text": "Le diazote"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "NOAA, composition de l’atmosphère terrestre",
+      "explanation": "Le diazote représente environ 78 % de l’air sec.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-009",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelle langue est la langue officielle du Brésil ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le français"
+        },
+        {
+          "id": "b",
+          "text": "L’espagnol"
+        },
+        {
+          "id": "c",
+          "text": "L’italien"
+        },
+        {
+          "id": "d",
+          "text": "Le portugais"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Constitution du Brésil, article 13",
+      "explanation": "La Constitution brésilienne désigne le portugais comme langue officielle.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-010",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans quelle ville peut-on visiter le musée du Prado ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Séville"
+        },
+        {
+          "id": "b",
+          "text": "Madrid"
+        },
+        {
+          "id": "c",
+          "text": "Barcelone"
+        },
+        {
+          "id": "d",
+          "text": "Valence"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Museo Nacional del Prado, informations de visite",
+      "explanation": "Le musée national du Prado se trouve à Madrid.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-011",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Dans quel pays se trouve la ville historique de Samarcande ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ouzbékistan"
+        },
+        {
+          "id": "b",
+          "text": "Kazakhstan"
+        },
+        {
+          "id": "c",
+          "text": "Tadjikistan"
+        },
+        {
+          "id": "d",
+          "text": "Kirghizistan"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "UNESCO, Samarkand – Crossroad of Cultures",
+      "explanation": "Samarcande est une ville d’Ouzbékistan située sur les anciennes routes de la soie.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-012",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le roman dont le narrateur rencontre un enfant venu de l’astéroïde B 612 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Les Voyages de Gulliver"
+        },
+        {
+          "id": "b",
+          "text": "L’Île au trésor"
+        },
+        {
+          "id": "c",
+          "text": "Le Petit Prince"
+        },
+        {
+          "id": "d",
+          "text": "Voyage au centre de la Terre"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Antoine de Saint-Exupéry, Le Petit Prince",
+      "explanation": "L’astéroïde B 612 est la planète du Petit Prince.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-013",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel élément chimique a pour symbole Fe ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le fluor"
+        },
+        {
+          "id": "b",
+          "text": "Le fermium"
+        },
+        {
+          "id": "c",
+          "text": "Le francium"
+        },
+        {
+          "id": "d",
+          "text": "Le fer"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "IUPAC, tableau périodique",
+      "explanation": "Fe vient du latin ferrum.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-014",
+      "categoryId": "culture-generale",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans quel pays se trouve la ville de Bruges ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "France"
+        },
+        {
+          "id": "b",
+          "text": "Pays-Bas"
+        },
+        {
+          "id": "c",
+          "text": "Luxembourg"
+        },
+        {
+          "id": "d",
+          "text": "Belgique"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "UNESCO, Centre historique de Bruges",
+      "explanation": "Bruges se trouve en Flandre occidentale, en Belgique.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-015",
+      "categoryId": "culture-generale",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Le Nil se jette dans la mer Méditerranée.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Encyclopædia Britannica, Nile River",
+      "explanation": "Son delta se trouve au nord de l’Égypte.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-016",
+      "categoryId": "culture-generale",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "La baleine bleue est un poisson.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "NOAA Fisheries, Blue Whale",
+      "explanation": "C’est un mammifère qui respire de l’air et allaite ses petits.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-017",
+      "categoryId": "culture-generale",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Le mont Kilimandjaro se trouve au Kenya.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "UNESCO, Parc national du Kilimandjaro",
+      "explanation": "Le massif est en Tanzanie, près de la frontière kényane.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-018",
+      "categoryId": "culture-generale",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Le diamant et le graphite sont tous deux constitués de carbone.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Royal Society of Chemistry, Carbon",
+      "explanation": "Leurs atomes de carbone sont arrangés différemment.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-019",
+      "categoryId": "culture-generale",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "La planète Vénus est plus proche du Soleil que la Terre.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "https://science.nasa.gov/solar-system/planets/",
+      "explanation": "Vénus est la deuxième planète et la Terre la troisième.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-020",
+      "categoryId": "culture-generale",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel océan se trouve entre l’Europe et l’Amérique du Nord ?",
+      "options": [],
+      "solution": {
+        "reference": "Atlantique"
+      },
+      "source": "NOAA, carte des océans",
+      "explanation": "L’Atlantique sépare ces deux ensembles continentaux.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-021",
+      "categoryId": "culture-generale",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel métal est liquide à 20 °C sous une atmosphère normale ?",
+      "options": [],
+      "solution": {
+        "reference": "Mercure"
+      },
+      "source": "Royal Society of Chemistry, Mercury",
+      "explanation": "Le mercure fond à environ −39 °C.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-022",
+      "categoryId": "culture-generale",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel pays a offert la statue de la Liberté aux États-Unis ?",
+      "options": [],
+      "solution": {
+        "reference": "France"
+      },
+      "source": "National Park Service, Statue of Liberty",
+      "explanation": "La statue a été offerte par la France et inaugurée en 1886.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-023",
+      "categoryId": "culture-generale",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Comment s’appelle la plus grande lune de Saturne ?",
+      "options": [],
+      "solution": {
+        "reference": "Titan"
+      },
+      "source": "https://science.nasa.gov/mission/voyager/fact-sheet/",
+      "explanation": "Titan est le plus grand satellite naturel de Saturne.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-024",
+      "categoryId": "culture-generale",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel écrivain signe Les Misérables ?",
+      "options": [],
+      "solution": {
+        "reference": "Victor Hugo"
+      },
+      "source": "Bibliothèque nationale de France, Les Misérables",
+      "explanation": "Victor Hugo publie le roman en 1862.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-025",
+      "categoryId": "culture-generale",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel pays a Tokyo pour capitale ?",
+      "options": [],
+      "solution": {
+        "reference": "Japon"
+      },
+      "source": "Ministère japonais des Affaires étrangères, Japan Fact Sheet",
+      "explanation": "Tokyo est le siège du gouvernement japonais.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-026",
+      "categoryId": "culture-generale",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Range ces planètes de la plus proche du Soleil à la plus éloignée.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mercure"
+        },
+        {
+          "id": "b",
+          "text": "Jupiter"
+        },
+        {
+          "id": "c",
+          "text": "Mars"
+        },
+        {
+          "id": "d",
+          "text": "Terre"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "d",
+          "c",
+          "b"
+        ]
+      },
+      "source": "https://science.nasa.gov/solar-system/planets/",
+      "explanation": "Leur rang est respectivement 1, 3, 4 et 5.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-027",
+      "categoryId": "culture-generale",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces événements du plus ancien au plus récent.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Début de la Révolution française"
+        },
+        {
+          "id": "b",
+          "text": "Premier vol habité dans l’espace"
+        },
+        {
+          "id": "c",
+          "text": "Premiers pas sur la Lune"
+        },
+        {
+          "id": "d",
+          "text": "Inauguration de la tour Eiffel"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "d",
+          "b",
+          "c"
+        ]
+      },
+      "source": "Archives nationales, tour Eiffel et NASA History",
+      "explanation": "Les années sont 1789, 1889, 1961 et 1969.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-028",
+      "categoryId": "culture-generale",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Range ces étapes d’un papillon de la ponte à l’adulte.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Papillon adulte"
+        },
+        {
+          "id": "b",
+          "text": "Œuf"
+        },
+        {
+          "id": "c",
+          "text": "Chenille"
+        },
+        {
+          "id": "d",
+          "text": "Chrysalide"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "c",
+          "d",
+          "a"
+        ]
+      },
+      "source": "Muséum national d’Histoire naturelle, cycle des papillons",
+      "explanation": "Ces quatre étapes constituent sa métamorphose complète.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-029",
+      "categoryId": "culture-generale",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces préfixes métriques du plus petit facteur au plus grand.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Déci"
+        },
+        {
+          "id": "b",
+          "text": "Milli"
+        },
+        {
+          "id": "c",
+          "text": "Kilo"
+        },
+        {
+          "id": "d",
+          "text": "Centi"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "d",
+          "a",
+          "c"
+        ]
+      },
+      "source": "BIPM, Brochure sur le SI",
+      "explanation": "Ils valent respectivement 10⁻³, 10⁻², 10⁻¹ et 10³.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-030",
+      "categoryId": "culture-generale",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelles villes sont des capitales nationales ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lisbonne"
+        },
+        {
+          "id": "b",
+          "text": "Milan"
+        },
+        {
+          "id": "c",
+          "text": "Genève"
+        },
+        {
+          "id": "d",
+          "text": "Dublin"
+        },
+        {
+          "id": "e",
+          "text": "Helsinki"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "d",
+          "e"
+        ]
+      },
+      "source": "Union européenne, profils des pays, et gouvernement suisse",
+      "explanation": "La capitale suisse est Berne et celle de l’Italie est Rome.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-031",
+      "categoryId": "culture-generale",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels animaux sont des mammifères ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le manchot"
+        },
+        {
+          "id": "b",
+          "text": "La chauve-souris"
+        },
+        {
+          "id": "c",
+          "text": "L’ornithorynque"
+        },
+        {
+          "id": "d",
+          "text": "Le crocodile"
+        },
+        {
+          "id": "e",
+          "text": "Le dauphin"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "e",
+          "b"
+        ]
+      },
+      "source": "Encyclopædia Britannica, Mammal",
+      "explanation": "L’ornithorynque pond des œufs, mais fait partie des mammifères.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-032",
+      "categoryId": "culture-generale",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelles planètes sont classées parmi les planètes telluriques ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jupiter"
+        },
+        {
+          "id": "b",
+          "text": "Vénus"
+        },
+        {
+          "id": "c",
+          "text": "Mars"
+        },
+        {
+          "id": "d",
+          "text": "Mercure"
+        },
+        {
+          "id": "e",
+          "text": "Uranus"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "b",
+          "c"
+        ]
+      },
+      "source": "https://science.nasa.gov/solar-system/solar-system-facts/",
+      "explanation": "Les quatre planètes telluriques sont Mercure, Vénus, la Terre et Mars.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-033",
+      "categoryId": "culture-generale",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quelles langues sont officielles au niveau fédéral en Belgique ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Néerlandais"
+        },
+        {
+          "id": "b",
+          "text": "Français"
+        },
+        {
+          "id": "c",
+          "text": "Luxembourgeois"
+        },
+        {
+          "id": "d",
+          "text": "Allemand"
+        },
+        {
+          "id": "e",
+          "text": "Anglais"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "a",
+          "d"
+        ]
+      },
+      "source": "Belgium.be, Les langues officielles",
+      "explanation": "Les trois langues officielles sont le français, le néerlandais et l’allemand.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-034",
+      "categoryId": "culture-generale",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Parmi ces œuvres, lesquelles ont été écrites par Jules Verne ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le Tour du monde en quatre-vingts jours"
+        },
+        {
+          "id": "b",
+          "text": "L’Odyssée"
+        },
+        {
+          "id": "c",
+          "text": "L’Île au trésor"
+        },
+        {
+          "id": "d",
+          "text": "Vingt Mille Lieues sous les mers"
+        },
+        {
+          "id": "e",
+          "text": "Robinson Crusoé"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "a"
+        ]
+      },
+      "source": "Bibliothèque nationale de France, Jules Verne",
+      "explanation": "Les deux romans font partie des Voyages extraordinaires.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "culture-generale-035",
+      "categoryId": "culture-generale",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "À quel pays appartient ce drapeau ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Belgique"
+        },
+        {
+          "id": "b",
+          "text": "Espagne"
+        },
+        {
+          "id": "c",
+          "text": "Allemagne"
+        },
+        {
+          "id": "d",
+          "text": "Roumanie"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Belgium.be, Le drapeau belge",
+      "explanation": "Le drapeau belge présente, depuis la hampe, le noir, le jaune et le rouge.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/drapeau-belgique.png"
+    },
+    {
+      "referenceId": "culture-generale-036",
+      "categoryId": "culture-generale",
+      "format": "visual",
+      "answerMode": "free",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Le dessin montre les poumons et un muscle surligné juste dessous. Quel muscle est-ce ?",
+      "options": [],
+      "solution": {
+        "reference": "Diaphragme"
+      },
+      "source": "Encyclopædia Britannica, Diaphragm",
+      "explanation": "Le diaphragme sépare la poitrine de l’abdomen et participe à la respiration.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/diaphragme.png"
+    },
+    {
+      "referenceId": "jeux-video-001",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans The Legend of Zelda: Breath of the Wild, qui contrôles-tu principalement ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ganondorf"
+        },
+        {
+          "id": "b",
+          "text": "Impa"
+        },
+        {
+          "id": "c",
+          "text": "Zelda"
+        },
+        {
+          "id": "d",
+          "text": "Link"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Nintendo, The Legend of Zelda: Breath of the Wild",
+      "explanation": "Link se réveille après un long sommeil et explore Hyrule.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-002",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans quel univers joue-t-on principalement Samus Aran ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Metroid"
+        },
+        {
+          "id": "b",
+          "text": "Pikmin"
+        },
+        {
+          "id": "c",
+          "text": "Star Fox"
+        },
+        {
+          "id": "d",
+          "text": "F-Zero"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "https://www.nintendo.com/en-gb/Games/Explore-Games/Characters-hub/Nintendo-Characters-Hub-106313.html",
+      "explanation": "Samus Aran est la chasseuse de primes de la série Metroid.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-003",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans Minecraft, quelle créature verte s’approche souvent avant d’exploser ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le villageois"
+        },
+        {
+          "id": "b",
+          "text": "Le squelette"
+        },
+        {
+          "id": "c",
+          "text": "L’Enderman"
+        },
+        {
+          "id": "d",
+          "text": "Le Creeper"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Mojang Studios, Minecraft",
+      "explanation": "Le Creeper explose à proximité du joueur.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-004",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Qui accompagne Kratos dans God of War, le jeu sorti en 2018 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Atreus"
+        },
+        {
+          "id": "b",
+          "text": "Thrud"
+        },
+        {
+          "id": "c",
+          "text": "Deimos"
+        },
+        {
+          "id": "d",
+          "text": "Mimir"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Santa Monica Studio, God of War",
+      "explanation": "Atreus est le fils de Kratos et accompagne son père durant leur voyage.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-005",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans Mario Kart, quel objet lâché sur la piste peut faire déraper un pilote qui roule dessus ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un champignon"
+        },
+        {
+          "id": "b",
+          "text": "Une pièce"
+        },
+        {
+          "id": "c",
+          "text": "Une banane"
+        },
+        {
+          "id": "d",
+          "text": "Une étoile"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Nintendo, Mario Kart 8 Deluxe",
+      "explanation": "La banane s’utilise comme obstacle sur la piste.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-006",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Portal, quel objet sert à créer les ouvertures qui relient deux surfaces ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le générateur de portails"
+        },
+        {
+          "id": "b",
+          "text": "La clé à molette"
+        },
+        {
+          "id": "c",
+          "text": "Le pistolet antigravité"
+        },
+        {
+          "id": "d",
+          "text": "Le grappin"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Valve, Portal",
+      "explanation": "Le générateur crée deux portails reliés entre eux sur des surfaces compatibles.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-007",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Horizon Zero Dawn, comment s’appelle l’héroïne ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kena"
+        },
+        {
+          "id": "b",
+          "text": "Ellie"
+        },
+        {
+          "id": "c",
+          "text": "Aloy"
+        },
+        {
+          "id": "d",
+          "text": "Jill"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Guerrilla, Horizon Zero Dawn",
+      "explanation": "Aloy cherche à comprendre son passé et l’origine des machines.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-008",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Hollow Knight, quel royaume souterrain explore-t-on ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Norfair"
+        },
+        {
+          "id": "b",
+          "text": "Hyrule"
+        },
+        {
+          "id": "c",
+          "text": "Lordran"
+        },
+        {
+          "id": "d",
+          "text": "Hallownest"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Team Cherry, Hollow Knight",
+      "explanation": "Le Chevalier descend dans les ruines de Hallownest.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-009",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Stardew Valley, de qui le personnage hérite-t-il d’une ferme ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "De son grand-père"
+        },
+        {
+          "id": "b",
+          "text": "De sa tante"
+        },
+        {
+          "id": "c",
+          "text": "De son frère"
+        },
+        {
+          "id": "d",
+          "text": "Du maire"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "ConcernedApe, Stardew Valley",
+      "explanation": "Le grand-père lègue sa ferme au personnage.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-010",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "À quelle famille de jeux appartient l’univers de Monkey Island ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Combat en arène"
+        },
+        {
+          "id": "b",
+          "text": "Course d’arcade"
+        },
+        {
+          "id": "c",
+          "text": "Aventure point-and-click"
+        },
+        {
+          "id": "d",
+          "text": "Gestion sportive"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Lucasfilm Games, The Secret of Monkey Island",
+      "explanation": "Les jeux demandent notamment de dialoguer et de combiner des objets pour résoudre des énigmes.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-011",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Hades, qui tente de s’échapper des Enfers dans le premier jeu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zagreus"
+        },
+        {
+          "id": "b",
+          "text": "Hermès"
+        },
+        {
+          "id": "c",
+          "text": "Orphée"
+        },
+        {
+          "id": "d",
+          "text": "Achille"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Supergiant Games, Hades",
+      "explanation": "Zagreus est le protagoniste du premier Hades.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-012",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Super Mario Odyssey, comment s’appelle le compagnon en forme de casquette ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Toad"
+        },
+        {
+          "id": "b",
+          "text": "F.L.U.D.D."
+        },
+        {
+          "id": "c",
+          "text": "Cappy"
+        },
+        {
+          "id": "d",
+          "text": "Yoshi"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Nintendo, Super Mario Odyssey",
+      "explanation": "Cappy permet à Mario de prendre le contrôle de certaines créatures et de certains objets.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-013",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel jeu fait traverser des labyrinthes à un personnage jaune poursuivi par quatre fantômes ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pac-Man"
+        },
+        {
+          "id": "b",
+          "text": "Dig Dug"
+        },
+        {
+          "id": "c",
+          "text": "Frogger"
+        },
+        {
+          "id": "d",
+          "text": "Galaga"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Bandai Namco, PAC-MAN",
+      "explanation": "Pac-Man mange des pac-gommes tout en évitant les fantômes.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-014",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans le premier Resident Evil, où se déroule une grande partie de l’exploration ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un paquebot"
+        },
+        {
+          "id": "b",
+          "text": "Une gare"
+        },
+        {
+          "id": "c",
+          "text": "Un manoir"
+        },
+        {
+          "id": "d",
+          "text": "Un métro"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Capcom, Resident Evil",
+      "explanation": "L’équipe S.T.A.R.S. trouve refuge dans un manoir près de Raccoon City.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-015",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans The Elder Scrolls V: Skyrim, quel pouvoir vocal emploie le personnage ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Les arts du sabre"
+        },
+        {
+          "id": "b",
+          "text": "Les invocations de Persona"
+        },
+        {
+          "id": "c",
+          "text": "Les cris draconiques"
+        },
+        {
+          "id": "d",
+          "text": "Les signes de sorceleur"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Bethesda Game Studios, The Elder Scrolls V: Skyrim",
+      "explanation": "Le Dovahkiin découvre les mots de pouvoir du Thu’um.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-016",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quel duo a donné son nom à une série PlayStation où l’un est un Lombax et l’autre un robot ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sly et Bentley"
+        },
+        {
+          "id": "b",
+          "text": "Banjo et Kazooie"
+        },
+        {
+          "id": "c",
+          "text": "Ratchet et Clank"
+        },
+        {
+          "id": "d",
+          "text": "Jak et Daxter"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Insomniac Games, Ratchet & Clank",
+      "explanation": "Ratchet est un Lombax et Clank est un robot.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-017",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Animal Crossing: New Horizons, quel personnage accueille les joueurs et organise la vie sur l’île ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tom Nook"
+        },
+        {
+          "id": "b",
+          "text": "Rounard"
+        },
+        {
+          "id": "c",
+          "text": "Gulliver"
+        },
+        {
+          "id": "d",
+          "text": "Kéké Laglisse"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Nintendo, Animal Crossing: New Horizons",
+      "explanation": "Tom Nook gère notamment le bureau des résidents au début du jeu.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-018",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel accessoire sert à attraper des Pokémon sauvages dans Pokémon Rouge et Bleu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Une canne à pêche"
+        },
+        {
+          "id": "b",
+          "text": "Une Poké Ball"
+        },
+        {
+          "id": "c",
+          "text": "Un Cherch’Objet"
+        },
+        {
+          "id": "d",
+          "text": "Un Pokédex"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Game Freak, Pokémon Rouge et Bleu",
+      "explanation": "Une Poké Ball sert à capturer les Pokémon sauvages.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-019",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel jeu d’arcade de 1978 demande de repousser des extraterrestres qui descendent par rangées ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Space Invaders"
+        },
+        {
+          "id": "b",
+          "text": "Centipede"
+        },
+        {
+          "id": "c",
+          "text": "Defender"
+        },
+        {
+          "id": "d",
+          "text": "Asteroids"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Taito, Space Invaders",
+      "explanation": "Dans Space Invaders, les vagues d’aliens avancent de haut en bas.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-020",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Apex Legends, comment appelle-t-on les personnages jouables ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Les Champions"
+        },
+        {
+          "id": "b",
+          "text": "Les Opérateurs"
+        },
+        {
+          "id": "c",
+          "text": "Les Gardiens"
+        },
+        {
+          "id": "d",
+          "text": "Les Légendes"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Respawn Entertainment, Apex Legends",
+      "explanation": "Les Légendes ont chacune des capacités distinctes.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-021",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quel jeu de rythme met en scène un rappeur à tête de chien qui reproduit les phrases d’un professeur d’oignon ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guitar Hero"
+        },
+        {
+          "id": "b",
+          "text": "Rhythm Heaven"
+        },
+        {
+          "id": "c",
+          "text": "PaRappa the Rapper"
+        },
+        {
+          "id": "d",
+          "text": "Elite Beat Agents"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "NanaOn-Sha, PaRappa the Rapper",
+      "explanation": "Le premier niveau met PaRappa face à Chop Chop Master Onion.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-022",
+      "categoryId": "jeux-video",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Undertale, quel menu permet notamment d’épargner un adversaire ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Item"
+        },
+        {
+          "id": "b",
+          "text": "Mercy"
+        },
+        {
+          "id": "c",
+          "text": "Fight"
+        },
+        {
+          "id": "d",
+          "text": "Stat"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Toby Fox, Undertale",
+      "explanation": "Mercy contient l’action qui permet d’épargner un adversaire.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-023",
+      "categoryId": "jeux-video",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans The Legend of Zelda: Majora’s Mask, la Lune menace de s’écraser sur Termina.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Nintendo, The Legend of Zelda: Majora’s Mask",
+      "explanation": "Link doit empêcher la Lune de percuter Termina.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-024",
+      "categoryId": "jeux-video",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Le personnage de Sonic peut collecter des anneaux dorés.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Sega, Sonic the Hedgehog",
+      "explanation": "Les anneaux sont des objets récurrents de la série.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-025",
+      "categoryId": "jeux-video",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Among Us, tous les membres de l’équipage jouent des imposteurs.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Innersloth, Among Us",
+      "explanation": "Les imposteurs constituent un rôle distinct des coéquipiers.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-026",
+      "categoryId": "jeux-video",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Rocket League, on joue au football avec des voitures.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Psyonix, Rocket League",
+      "explanation": "Les véhicules propulsés doivent envoyer un ballon dans le but adverse.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-027",
+      "categoryId": "jeux-video",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans World of Warcraft, Alliance et Horde sont deux factions opposées.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Blizzard Entertainment, World of Warcraft",
+      "explanation": "Elles structurent une grande partie du monde et de son histoire.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-028",
+      "categoryId": "jeux-video",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans The Witcher 3: Wild Hunt, Geralt cherche notamment Ciri.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "CD Projekt Red, The Witcher 3: Wild Hunt",
+      "explanation": "La recherche de Ciri est au cœur de la quête principale.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-029",
+      "categoryId": "jeux-video",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Dans le premier DOOM de 1993, le joueur incarne un plombier.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "id Software, DOOM",
+      "explanation": "Le protagoniste est un marine de l’espace.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-030",
+      "categoryId": "jeux-video",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel plombier porte principalement du vert et est le frère de Mario ?",
+      "options": [],
+      "solution": {
+        "reference": "Luigi"
+      },
+      "source": "Nintendo, série Super Mario",
+      "explanation": "Luigi est le frère de Mario.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-031",
+      "categoryId": "jeux-video",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel fruit jaune est associé au personnage de Donkey Kong ?",
+      "options": [],
+      "solution": {
+        "reference": "Banane"
+      },
+      "source": "Nintendo, Donkey Kong Country",
+      "explanation": "La banane est un objet emblématique de ses jeux.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-032",
+      "categoryId": "jeux-video",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le prénom du héros principal de Red Dead Redemption 2 ?",
+      "options": [],
+      "solution": {
+        "reference": "Arthur"
+      },
+      "source": "Rockstar Games, Red Dead Redemption 2",
+      "explanation": "Le joueur incarne Arthur Morgan durant le récit principal.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-033",
+      "categoryId": "jeux-video",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel satellite de la Terre héberge une base dans Moon, carte Zombies de Call of Duty: Black Ops ?",
+      "options": [],
+      "solution": {
+        "reference": "Lune"
+      },
+      "source": "Treyarch, Call of Duty: Black Ops: Moon",
+      "explanation": "L’essentiel de la carte se déroule dans une base lunaire.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-034",
+      "categoryId": "jeux-video",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel Pokémon est le partenaire principal du personnage dans Pokémon Jaune ?",
+      "options": [],
+      "solution": {
+        "reference": "Pikachu"
+      },
+      "source": "Game Freak, Pokémon Jaune",
+      "explanation": "Pikachu accompagne le Dresseur dès le début de la version Jaune.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-035",
+      "categoryId": "jeux-video",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le prénom de l’héroïne de Tomb Raider ?",
+      "options": [],
+      "solution": {
+        "reference": "Lara"
+      },
+      "source": "Core Design, Tomb Raider",
+      "explanation": "L’héroïne est l’archéologue et aventurière Lara Croft.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-036",
+      "categoryId": "jeux-video",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Comment s’appelle en français le village de départ de Pokémon Rouge et Bleu ?",
+      "options": [],
+      "solution": {
+        "reference": "Bourg Palette"
+      },
+      "source": "Game Freak, Pokémon Rouge et Bleu",
+      "explanation": "C’est le village du joueur et du professeur Chen.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-037",
+      "categoryId": "jeux-video",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces consoles Nintendo par première commercialisation, de la plus ancienne à la plus récente.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Super Nintendo"
+        },
+        {
+          "id": "b",
+          "text": "Wii"
+        },
+        {
+          "id": "c",
+          "text": "Nintendo GameCube"
+        },
+        {
+          "id": "d",
+          "text": "Nintendo 64"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "d",
+          "c",
+          "b"
+        ]
+      },
+      "source": "https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Nintendo-History-625945.html",
+      "explanation": "Leurs premières sorties ont lieu en 1990, 1996, 2001 et 2006.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-038",
+      "categoryId": "jeux-video",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces consoles PlayStation par première commercialisation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "PlayStation"
+        },
+        {
+          "id": "b",
+          "text": "PlayStation 2"
+        },
+        {
+          "id": "c",
+          "text": "PlayStation 4"
+        },
+        {
+          "id": "d",
+          "text": "PlayStation 3"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "b",
+          "d",
+          "c"
+        ]
+      },
+      "source": "Sony Interactive Entertainment, historique PlayStation",
+      "explanation": "Leurs premières sorties ont lieu en 1994, 2000, 2006 et 2013.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-039",
+      "categoryId": "jeux-video",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces jeux principaux Halo du premier sorti au dernier sorti.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Halo 4"
+        },
+        {
+          "id": "b",
+          "text": "Halo 2"
+        },
+        {
+          "id": "c",
+          "text": "Halo 3"
+        },
+        {
+          "id": "d",
+          "text": "Halo: Combat Evolved"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "b",
+          "c",
+          "a"
+        ]
+      },
+      "source": "Xbox Game Studios, Halo",
+      "explanation": "Les quatre jeux sortent en 2001, 2004, 2007 et 2012.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-040",
+      "categoryId": "jeux-video",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Classe ces jeux The Elder Scrolls par première sortie.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Morrowind"
+        },
+        {
+          "id": "b",
+          "text": "Skyrim"
+        },
+        {
+          "id": "c",
+          "text": "Daggerfall"
+        },
+        {
+          "id": "d",
+          "text": "Oblivion"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "a",
+          "d",
+          "b"
+        ]
+      },
+      "source": "Bethesda, The Elder Scrolls",
+      "explanation": "Ils sortent respectivement en 1996, 2002, 2006 et 2011.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-041",
+      "categoryId": "jeux-video",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces consoles portables Nintendo par première sortie.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nintendo 3DS"
+        },
+        {
+          "id": "b",
+          "text": "Game Boy"
+        },
+        {
+          "id": "c",
+          "text": "Nintendo DS"
+        },
+        {
+          "id": "d",
+          "text": "Game Boy Advance"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "d",
+          "c",
+          "a"
+        ]
+      },
+      "source": "https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Nintendo-History-625945.html",
+      "explanation": "Leurs premières sorties ont lieu en 1989, 2001, 2004 et 2011.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-042",
+      "categoryId": "jeux-video",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quels personnages appartiennent à la série Super Mario ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luigi"
+        },
+        {
+          "id": "b",
+          "text": "Kratos"
+        },
+        {
+          "id": "c",
+          "text": "Princesse Peach"
+        },
+        {
+          "id": "d",
+          "text": "Bowser"
+        },
+        {
+          "id": "e",
+          "text": "Lara Croft"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "c",
+          "d"
+        ]
+      },
+      "source": "Nintendo, série Super Mario",
+      "explanation": "Luigi, Peach et Bowser font partie de l’univers de Mario.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-043",
+      "categoryId": "jeux-video",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelles créatures peut-on rencontrer dans le Nether de Minecraft sans y amener soi-même des créatures ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Panda"
+        },
+        {
+          "id": "b",
+          "text": "Dauphin"
+        },
+        {
+          "id": "c",
+          "text": "Piglin"
+        },
+        {
+          "id": "d",
+          "text": "Ghast"
+        },
+        {
+          "id": "e",
+          "text": "Blaze"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "c",
+          "e"
+        ]
+      },
+      "source": "Mojang Studios, Minecraft",
+      "explanation": "Le Nether abrite naturellement les ghasts, les piglins et les blazes.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-044",
+      "categoryId": "jeux-video",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels jeux appartiennent à la série The Legend of Zelda ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Twilight Princess"
+        },
+        {
+          "id": "b",
+          "text": "Super Metroid"
+        },
+        {
+          "id": "c",
+          "text": "Link’s Awakening"
+        },
+        {
+          "id": "d",
+          "text": "Paper Mario"
+        },
+        {
+          "id": "e",
+          "text": "Skyward Sword"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "e",
+          "c",
+          "a"
+        ]
+      },
+      "source": "Nintendo, The Legend of Zelda",
+      "explanation": "Ces trois titres sont des aventures de la série Zelda.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-045",
+      "categoryId": "jeux-video",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Lesquels sont des jeux de stratégie en temps réel ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gran Turismo 2"
+        },
+        {
+          "id": "b",
+          "text": "StarCraft"
+        },
+        {
+          "id": "c",
+          "text": "Warcraft III"
+        },
+        {
+          "id": "d",
+          "text": "Age of Empires II"
+        },
+        {
+          "id": "e",
+          "text": "Tekken 3"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      "source": "Blizzard Entertainment et Ensemble Studios, jeux cités",
+      "explanation": "On y gère des unités et produit des actions sans attendre un tour.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-046",
+      "categoryId": "jeux-video",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels personnages sont jouables dans le premier Super Smash Bros. sur Nintendo 64 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kirby"
+        },
+        {
+          "id": "b",
+          "text": "Samus"
+        },
+        {
+          "id": "c",
+          "text": "Solid Snake"
+        },
+        {
+          "id": "d",
+          "text": "Fox"
+        },
+        {
+          "id": "e",
+          "text": "Sonic"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "source": "Nintendo, Super Smash Bros. et Super Smash Bros. Brawl",
+      "explanation": "Sonic et Snake entrent dans la série plus tard, avec Super Smash Bros. Brawl.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-047",
+      "categoryId": "jeux-video",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels jeux ont été développés par Valve ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Portal"
+        },
+        {
+          "id": "b",
+          "text": "BioShock"
+        },
+        {
+          "id": "c",
+          "text": "Left 4 Dead"
+        },
+        {
+          "id": "d",
+          "text": "Half-Life 2"
+        },
+        {
+          "id": "e",
+          "text": "Dishonored"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "d",
+          "c"
+        ]
+      },
+      "source": "Valve, catalogue Steam",
+      "explanation": "Valve a développé les trois premiers titres listés.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-048",
+      "categoryId": "jeux-video",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quels titres sont signés par le studio Supergiant Games ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bastion"
+        },
+        {
+          "id": "b",
+          "text": "Celeste"
+        },
+        {
+          "id": "c",
+          "text": "Hades"
+        },
+        {
+          "id": "d",
+          "text": "Dead Cells"
+        },
+        {
+          "id": "e",
+          "text": "Transistor"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "e",
+          "c"
+        ]
+      },
+      "source": "Supergiant Games, catalogue",
+      "explanation": "Bastion, Transistor et Hades sont trois créations du studio.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "jeux-video-049",
+      "categoryId": "jeux-video",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel genre correspond le mieux à ce schéma où le personnage doit sauter d’un rebord à l’autre ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jeu de course"
+        },
+        {
+          "id": "b",
+          "text": "Jeu de plateformes"
+        },
+        {
+          "id": "c",
+          "text": "Jeu de rythme"
+        },
+        {
+          "id": "d",
+          "text": "Jeu de cartes"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Schéma original du lot, illustration d’une convention de jeu.",
+      "explanation": "Les sauts entre des surfaces séparées définissent la mécanique montrée.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/plateformes.png"
+    },
+    {
+      "referenceId": "jeux-video-050",
+      "categoryId": "jeux-video",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Sur ce schéma abstrait de jeu à la première personne, à quoi sert le symbole au centre de l’image ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "À afficher le score"
+        },
+        {
+          "id": "b",
+          "text": "À viser"
+        },
+        {
+          "id": "c",
+          "text": "À montrer la carte du niveau"
+        },
+        {
+          "id": "d",
+          "text": "À mettre en pause"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Schéma original du lot, illustration d’une convention de jeu.",
+      "explanation": "Le réticule indique la direction de visée à l’écran.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/reticule.png"
+    },
+    {
+      "referenceId": "sport-001",
+      "categoryId": "sport",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Qui a remporté la Coupe du monde masculine de football de 1998 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "France"
+        },
+        {
+          "id": "b",
+          "text": "Brésil"
+        },
+        {
+          "id": "c",
+          "text": "Croatie"
+        },
+        {
+          "id": "d",
+          "text": "Italie"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "https://www.fifa.com/es/articles/todos-los-mundiales-de-la-historia-campeones-sedes-y-mejores-jugadores",
+      "explanation": "La France a battu le Brésil 3–0 en finale.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-002",
+      "categoryId": "sport",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans quelle ville les premiers Jeux olympiques d’été modernes se sont-ils tenus en 1896 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Londres"
+        },
+        {
+          "id": "b",
+          "text": "Rome"
+        },
+        {
+          "id": "c",
+          "text": "Paris"
+        },
+        {
+          "id": "d",
+          "text": "Athènes"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "https://stillmed.olympics.com/media/Documents/Olympic-Games/Factsheets/The-Games-of-the-Olympiad.pdf",
+      "explanation": "Athènes a accueilli la première édition moderne.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-003",
+      "categoryId": "sport",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel sport se joue avec un volant ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Badminton"
+        },
+        {
+          "id": "b",
+          "text": "Tennis"
+        },
+        {
+          "id": "c",
+          "text": "Tennis de table"
+        },
+        {
+          "id": "d",
+          "text": "Squash"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Badminton World Federation, Laws of Badminton",
+      "explanation": "Au badminton, on frappe un volant avec une raquette.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-004",
+      "categoryId": "sport",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Combien de points vaut normalement un lancer franc réussi au basket ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "4"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "FIBA, Official Basketball Rules",
+      "explanation": "Un lancer franc réussi compte pour un point.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-005",
+      "categoryId": "sport",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelle distance correspond au marathon sur route ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "45,000 km"
+        },
+        {
+          "id": "b",
+          "text": "40,000 km"
+        },
+        {
+          "id": "c",
+          "text": "42,195 km"
+        },
+        {
+          "id": "d",
+          "text": "41,250 km"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "https://worldathletics.org/disciplines/road-running-event/marathon",
+      "explanation": "La distance officielle est de 42 195 mètres.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-006",
+      "categoryId": "sport",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Sur quelle surface se dispute le tournoi de Wimbledon ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moquette"
+        },
+        {
+          "id": "b",
+          "text": "Gazon"
+        },
+        {
+          "id": "c",
+          "text": "Terre battue"
+        },
+        {
+          "id": "d",
+          "text": "Béton"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "All England Lawn Tennis Club, The Championships",
+      "explanation": "Wimbledon se joue sur gazon.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-007",
+      "categoryId": "sport",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Dans quel sport un « ippon » met-il fin à un combat ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lutte gréco-romaine"
+        },
+        {
+          "id": "b",
+          "text": "Boxe anglaise"
+        },
+        {
+          "id": "c",
+          "text": "Judo"
+        },
+        {
+          "id": "d",
+          "text": "Escrime"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Fédération internationale de judo, règles sportives",
+      "explanation": "Marquer un ippon donne la victoire en judo.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-008",
+      "categoryId": "sport",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Un match de tennis peut se jouer en simple ou en double.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Fédération internationale de tennis, Rules of Tennis",
+      "explanation": "Le simple oppose deux personnes, le double deux équipes de deux.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-009",
+      "categoryId": "sport",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Le cycliste en tête du classement général du Tour de France porte le maillot à pois.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Tour de France, les maillots distinctifs",
+      "explanation": "Le leader du classement général porte le jaune. Le maillot à pois distingue le classement de la montagne.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-010",
+      "categoryId": "sport",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Le relais 4 × 100 m en athlétisme mobilise quatre coureurs par équipe.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "World Athletics, règles des relais",
+      "explanation": "Chaque relayeur effectue une portion de 100 mètres et transmet le témoin.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-011",
+      "categoryId": "sport",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel sport associe les termes mêlée, essai et transformation ?",
+      "options": [],
+      "solution": {
+        "reference": "Rugby"
+      },
+      "source": "World Rugby, Lois du Jeu",
+      "explanation": "Ces termes font partie du vocabulaire des règles du rugby.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-012",
+      "categoryId": "sport",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel pays a remporté la première Coupe du monde masculine de football en 1930 ?",
+      "options": [],
+      "solution": {
+        "reference": "Uruguay"
+      },
+      "source": "https://www.fifa.com/en/tournaments/mens/worldcup/uruguay-1930",
+      "explanation": "L’Uruguay, pays hôte, a battu l’Argentine en finale.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-013",
+      "categoryId": "sport",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans quelle ville ont eu lieu les Jeux olympiques d’été de 1992 ?",
+      "options": [],
+      "solution": {
+        "reference": "Barcelone"
+      },
+      "source": "https://stillmed.olympics.com/media/Documents/Olympic-Games/Factsheets/The-Games-of-the-Olympiad.pdf",
+      "explanation": "Barcelone a accueilli l’édition estivale de 1992.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-014",
+      "categoryId": "sport",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Classe les distances de course du plus court au plus long.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 500 m"
+        },
+        {
+          "id": "b",
+          "text": "400 m"
+        },
+        {
+          "id": "c",
+          "text": "5 000 m"
+        },
+        {
+          "id": "d",
+          "text": "100 m"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "b",
+          "a",
+          "c"
+        ]
+      },
+      "source": "World Athletics, disciplines de piste",
+      "explanation": "Les longueurs indiquées permettent de les comparer directement.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-015",
+      "categoryId": "sport",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces Jeux olympiques d’été par année, des plus anciens aux plus récents.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sydney"
+        },
+        {
+          "id": "b",
+          "text": "Barcelone"
+        },
+        {
+          "id": "c",
+          "text": "Montréal"
+        },
+        {
+          "id": "d",
+          "text": "Athènes, édition de 2004"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "b",
+          "a",
+          "d"
+        ]
+      },
+      "source": "https://stillmed.olympics.com/media/Documents/Olympic-Games/Factsheets/The-Games-of-the-Olympiad.pdf",
+      "explanation": "Les quatre éditions datent de 1976, 1992, 2000 et 2004.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-016",
+      "categoryId": "sport",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Range les nages dans l’ordre du 200 m quatre nages individuel.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dos"
+        },
+        {
+          "id": "b",
+          "text": "Papillon"
+        },
+        {
+          "id": "c",
+          "text": "Nage libre"
+        },
+        {
+          "id": "d",
+          "text": "Brasse"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "a",
+          "d",
+          "c"
+        ]
+      },
+      "source": "World Aquatics, Competition Regulations",
+      "explanation": "En individuel, le papillon ouvre la course. Le relais quatre nages suit un autre ordre.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-017",
+      "categoryId": "sport",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelles disciplines constituent le triathlon classique ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Course à pied"
+        },
+        {
+          "id": "b",
+          "text": "Natation"
+        },
+        {
+          "id": "c",
+          "text": "Aviron"
+        },
+        {
+          "id": "d",
+          "text": "Cyclisme"
+        },
+        {
+          "id": "e",
+          "text": "Ski de fond"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "d",
+          "a"
+        ]
+      },
+      "source": "World Triathlon, Competition Rules",
+      "explanation": "Le triathlon enchaîne la natation, le cyclisme puis la course à pied.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-018",
+      "categoryId": "sport",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelles armes sont utilisées en escrime sportive ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lance"
+        },
+        {
+          "id": "b",
+          "text": "Rapière"
+        },
+        {
+          "id": "c",
+          "text": "Épée"
+        },
+        {
+          "id": "d",
+          "text": "Fleuret"
+        },
+        {
+          "id": "e",
+          "text": "Sabre"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "c",
+          "e"
+        ]
+      },
+      "source": "Fédération internationale d’escrime, règlement technique",
+      "explanation": "L’escrime olympique comprend ces trois armes.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-019",
+      "categoryId": "sport",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quels tournois font partie du Grand Chelem de tennis ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Indian Wells"
+        },
+        {
+          "id": "b",
+          "text": "Coupe Davis"
+        },
+        {
+          "id": "c",
+          "text": "Open d’Australie"
+        },
+        {
+          "id": "d",
+          "text": "Roland-Garros"
+        },
+        {
+          "id": "e",
+          "text": "Wimbledon"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "e",
+          "c"
+        ]
+      },
+      "source": "Fédération internationale de tennis, Grand Slam",
+      "explanation": "Le quatrième tournoi du Grand Chelem est l’US Open.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "sport-020",
+      "categoryId": "sport",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel sport utilise une piste avec plusieurs cercles concentriques comme celle dessinée ici ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hockey sur glace"
+        },
+        {
+          "id": "b",
+          "text": "Patinage de vitesse"
+        },
+        {
+          "id": "c",
+          "text": "Curling"
+        },
+        {
+          "id": "d",
+          "text": "Bobsleigh"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "World Curling, The Rules of Curling",
+      "explanation": "La cible du curling s’appelle la maison. Les pierres sont lancées vers son centre.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/curling.png"
+    },
+    {
+      "referenceId": "musique-001",
+      "categoryId": "musique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel groupe a enregistré Bohemian Rhapsody ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Rolling Stones"
+        },
+        {
+          "id": "b",
+          "text": "Led Zeppelin"
+        },
+        {
+          "id": "c",
+          "text": "Queen"
+        },
+        {
+          "id": "d",
+          "text": "The Beatles"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Queen, A Night at the Opera",
+      "explanation": "La chanson figure sur l’album A Night at the Opera.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-002",
+      "categoryId": "musique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Qui a composé les concertos connus sous le titre Les Quatre Saisons ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Georg Friedrich Haendel"
+        },
+        {
+          "id": "b",
+          "text": "Joseph Haydn"
+        },
+        {
+          "id": "c",
+          "text": "Jean-Sébastien Bach"
+        },
+        {
+          "id": "d",
+          "text": "Antonio Vivaldi"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Antonio Vivaldi, Il cimento dell’armonia e dell’inventione",
+      "explanation": "Ces quatre concertos pour violon évoquent chacun une saison.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-003",
+      "categoryId": "musique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel instrument est associé aux touches blanches et noires et à des marteaux qui frappent des cordes ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L’orgue"
+        },
+        {
+          "id": "b",
+          "text": "L’accordéon"
+        },
+        {
+          "id": "c",
+          "text": "Le clavecin"
+        },
+        {
+          "id": "d",
+          "text": "Le piano"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Encyclopædia Britannica, Piano",
+      "explanation": "Sur un piano acoustique, les touches actionnent des marteaux.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-004",
+      "categoryId": "musique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel chanteur est la voix principale de Get Lucky de Daft Punk ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Weeknd"
+        },
+        {
+          "id": "b",
+          "text": "Justin Timberlake"
+        },
+        {
+          "id": "c",
+          "text": "Bruno Mars"
+        },
+        {
+          "id": "d",
+          "text": "Pharrell Williams"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Daft Punk, Random Access Memories, crédits",
+      "explanation": "Pharrell chante sur le morceau, qui compte aussi Nile Rodgers à la guitare.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-005",
+      "categoryId": "musique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quel instrument à vent utilise une anche double ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La clarinette"
+        },
+        {
+          "id": "b",
+          "text": "Le saxophone alto"
+        },
+        {
+          "id": "c",
+          "text": "La flûte traversière"
+        },
+        {
+          "id": "d",
+          "text": "Le hautbois"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Philharmonie de Paris, hautbois",
+      "explanation": "Le hautbois fait vibrer deux lamelles d’anche l’une contre l’autre.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-006",
+      "categoryId": "musique",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel groupe a sorti l’album Abbey Road ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Queen"
+        },
+        {
+          "id": "b",
+          "text": "The Who"
+        },
+        {
+          "id": "c",
+          "text": "The Beatles"
+        },
+        {
+          "id": "d",
+          "text": "Pink Floyd"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "The Beatles, discographie officielle",
+      "explanation": "Abbey Road est un album des Beatles sorti en 1969.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-007",
+      "categoryId": "musique",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Un duo réunit deux interprètes.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "CNRTL, Duo",
+      "explanation": "Le terme « duo » désigne deux interprètes ou une œuvre écrite pour deux parties.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-008",
+      "categoryId": "musique",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "La Marseillaise a été écrite par Victor Hugo.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Élysée, La Marseillaise de Rouget de Lisle",
+      "explanation": "Le Chant de guerre pour l’armée du Rhin est attribué à Rouget de Lisle.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-009",
+      "categoryId": "musique",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel compositeur a signé l’opéra La Flûte enchantée ? Donne son nom de famille.",
+      "options": [],
+      "solution": {
+        "reference": "Mozart"
+      },
+      "source": "Mozarteum, Die Zauberflöte",
+      "explanation": "Wolfgang Amadeus Mozart a composé Die Zauberflöte, créé en 1791.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-010",
+      "categoryId": "musique",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel groupe a enregistré Smells Like Teen Spirit ?",
+      "options": [],
+      "solution": {
+        "reference": "Nirvana"
+      },
+      "source": "Nirvana, Nevermind",
+      "explanation": "Le morceau ouvre l’album Nevermind.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-011",
+      "categoryId": "musique",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelle note complète l’accord parfait de do majeur : do, mi et… ?",
+      "options": [],
+      "solution": {
+        "reference": "Sol"
+      },
+      "source": "Théorie musicale, triade de do majeur",
+      "explanation": "L’accord parfait de do majeur comprend do, mi et sol.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-012",
+      "categoryId": "musique",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces notes de la plus grave à la plus aiguë dans une même octave, en partant de do.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mi"
+        },
+        {
+          "id": "b",
+          "text": "Si"
+        },
+        {
+          "id": "c",
+          "text": "Do"
+        },
+        {
+          "id": "d",
+          "text": "Sol"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "a",
+          "d",
+          "b"
+        ]
+      },
+      "source": "Théorie musicale, gamme de do majeur",
+      "explanation": "Dans la gamme de do, l’ordre est do, ré, mi, fa, sol, la, si.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-013",
+      "categoryId": "musique",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Classe ces albums des plus anciens aux plus récents.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Abbey Road"
+        },
+        {
+          "id": "b",
+          "text": "Nevermind"
+        },
+        {
+          "id": "c",
+          "text": "Thriller"
+        },
+        {
+          "id": "d",
+          "text": "Random Access Memories"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "c",
+          "b",
+          "d"
+        ]
+      },
+      "source": "Discographies des Beatles, Michael Jackson, Nirvana et Daft Punk",
+      "explanation": "Les années de sortie sont 1969, 1982, 1991 et 2013.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-014",
+      "categoryId": "musique",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels instruments appartiennent aux cordes frottées dans l’orchestre classique ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trombone"
+        },
+        {
+          "id": "b",
+          "text": "Alto"
+        },
+        {
+          "id": "c",
+          "text": "Violoncelle"
+        },
+        {
+          "id": "d",
+          "text": "Violon"
+        },
+        {
+          "id": "e",
+          "text": "Harpe"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "b",
+          "c"
+        ]
+      },
+      "source": "Philharmonie de Paris, familles d’instruments",
+      "explanation": "Ces trois instruments sont habituellement joués à l’archet.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-015",
+      "categoryId": "musique",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quelles œuvres ont été composées par Beethoven ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Les Quatre Saisons"
+        },
+        {
+          "id": "b",
+          "text": "Sonate au clair de lune"
+        },
+        {
+          "id": "c",
+          "text": "Le Lac des cygnes"
+        },
+        {
+          "id": "d",
+          "text": "La Flûte enchantée"
+        },
+        {
+          "id": "e",
+          "text": "Neuvième Symphonie"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "e"
+        ]
+      },
+      "source": "Beethoven-Haus Bonn, catalogue des œuvres",
+      "explanation": "La sonate op. 27 n° 2 et la symphonie op. 125 sont de Beethoven.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "musique-016",
+      "categoryId": "musique",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Combien de temps vaut cette figure de note dans une mesure à 4/4 où la noire vaut un temps ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "2"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Théorie musicale, durée des notes",
+      "explanation": "Une blanche sans point vaut deux noires.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/blanche.png"
+    },
+    {
+      "referenceId": "films-series-001",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans Retour vers le futur, quel modèle de voiture sert de machine à voyager dans le temps ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pontiac Firebird"
+        },
+        {
+          "id": "b",
+          "text": "Ford Mustang"
+        },
+        {
+          "id": "c",
+          "text": "Lotus Esprit"
+        },
+        {
+          "id": "d",
+          "text": "DeLorean DMC-12"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Universal Pictures, Retour vers le futur",
+      "explanation": "Doc Brown installe son dispositif temporel dans une DeLorean.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-002",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel acteur incarne Jack Dawson dans Titanic ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Leonardo DiCaprio"
+        },
+        {
+          "id": "b",
+          "text": "Brad Pitt"
+        },
+        {
+          "id": "c",
+          "text": "Matt Damon"
+        },
+        {
+          "id": "d",
+          "text": "Ben Affleck"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "20th Century Fox, Titanic, générique",
+      "explanation": "Leonardo DiCaprio joue Jack aux côtés de Kate Winslet.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-003",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Le Seigneur des anneaux, où Frodon doit-il détruire l’Anneau unique ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La Moria"
+        },
+        {
+          "id": "b",
+          "text": "La forêt de Fangorn"
+        },
+        {
+          "id": "c",
+          "text": "La montagne du Destin"
+        },
+        {
+          "id": "d",
+          "text": "Le gouffre de Helm"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "New Line Cinema, Le Retour du roi",
+      "explanation": "L’Anneau doit être jeté dans le feu où il a été forgé.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-004",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Matrix, quelle pilule Neo choisit-il pour découvrir ce qui se cache derrière la simulation ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La blanche"
+        },
+        {
+          "id": "b",
+          "text": "La bleue"
+        },
+        {
+          "id": "c",
+          "text": "La rouge"
+        },
+        {
+          "id": "d",
+          "text": "La verte"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Warner Bros., Matrix",
+      "explanation": "Morpheus lui propose la pilule rouge ou la bleue.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-005",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans Le Roi Lion de 1994, qui est le père de Simba ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rafiki"
+        },
+        {
+          "id": "b",
+          "text": "Mufasa"
+        },
+        {
+          "id": "c",
+          "text": "Zazu"
+        },
+        {
+          "id": "d",
+          "text": "Scar"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Walt Disney Pictures, Le Roi Lion",
+      "explanation": "Mufasa règne sur la Terre des Lions au début du film.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-006",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Le Fabuleux Destin d’Amélie Poulain, quelle actrice tient le rôle d’Amélie ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Juliette Binoche"
+        },
+        {
+          "id": "b",
+          "text": "Audrey Tautou"
+        },
+        {
+          "id": "c",
+          "text": "Marion Cotillard"
+        },
+        {
+          "id": "d",
+          "text": "Virginie Efira"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Unifrance, Le Fabuleux Destin d’Amélie Poulain",
+      "explanation": "Audrey Tautou joue le personnage principal du film de Jean-Pierre Jeunet.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-007",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel acteur joue Driss dans Intouchables ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kad Merad"
+        },
+        {
+          "id": "b",
+          "text": "Gad Elmaleh"
+        },
+        {
+          "id": "c",
+          "text": "François Cluzet"
+        },
+        {
+          "id": "d",
+          "text": "Omar Sy"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Unifrance, Intouchables",
+      "explanation": "Omar Sy interprète Driss et François Cluzet joue Philippe.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-008",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans Les Dents de la mer, quel animal menace une station balnéaire ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un crocodile"
+        },
+        {
+          "id": "b",
+          "text": "Une murène"
+        },
+        {
+          "id": "c",
+          "text": "Un orque"
+        },
+        {
+          "id": "d",
+          "text": "Un requin"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Universal Pictures, Jaws",
+      "explanation": "Le film de Steven Spielberg raconte la traque d’un grand requin blanc.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-009",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Le Parrain de 1972, quel acteur joue Vito Corleone ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Al Pacino"
+        },
+        {
+          "id": "b",
+          "text": "James Caan"
+        },
+        {
+          "id": "c",
+          "text": "Robert De Niro"
+        },
+        {
+          "id": "d",
+          "text": "Marlon Brando"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Paramount Pictures, The Godfather",
+      "explanation": "Marlon Brando joue Vito. Dans le deuxième film, Robert De Niro incarne Vito plus jeune.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-010",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel réalisateur a signé Inception ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "James Cameron"
+        },
+        {
+          "id": "b",
+          "text": "Christopher Nolan"
+        },
+        {
+          "id": "c",
+          "text": "Denis Villeneuve"
+        },
+        {
+          "id": "d",
+          "text": "David Fincher"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Warner Bros., Inception",
+      "explanation": "Christopher Nolan a écrit et réalisé le film.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-011",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel film met en scène un requiem composé par Mozart sous le regard de Salieri dans une version romancée de leur rivalité ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le Pianiste"
+        },
+        {
+          "id": "b",
+          "text": "Shine"
+        },
+        {
+          "id": "c",
+          "text": "Amadeus"
+        },
+        {
+          "id": "d",
+          "text": "Tous les matins du monde"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Orion Pictures, Amadeus",
+      "explanation": "Le film de Miloš Forman propose une fiction sur la relation entre Mozart et Salieri.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-012",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quel film de Bong Joon-ho a remporté l’Oscar du meilleur film en 2020 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Okja"
+        },
+        {
+          "id": "b",
+          "text": "Memories of Murder"
+        },
+        {
+          "id": "c",
+          "text": "Snowpiercer"
+        },
+        {
+          "id": "d",
+          "text": "Parasite"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "https://www.oscars.org/oscars/ceremonies/2020",
+      "explanation": "Parasite a remporté le prix du meilleur film lors de la 92e cérémonie.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-013",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Stranger Things, dans quelle ville fictive se déroule principalement la première saison ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Riverdale"
+        },
+        {
+          "id": "b",
+          "text": "Sunnydale"
+        },
+        {
+          "id": "c",
+          "text": "Twin Peaks"
+        },
+        {
+          "id": "d",
+          "text": "Hawkins"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "https://www.netflix.com/tudum/videos/season-1-recap-stranger-things",
+      "explanation": "Hawkins est la petite ville de l’Indiana où commence la série.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-014",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans The Office, version américaine, comment s’appelle l’entreprise qui vend du papier ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Waystar Royco"
+        },
+        {
+          "id": "b",
+          "text": "Los Pollos Hermanos"
+        },
+        {
+          "id": "c",
+          "text": "Dunder Mifflin"
+        },
+        {
+          "id": "d",
+          "text": "Sterling Cooper"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "NBC, The Office",
+      "explanation": "Le personnel de la succursale de Scranton travaille pour Dunder Mifflin.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-015",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Friends, comment s’appelle le café où les six amis se retrouvent souvent ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Monk’s Café"
+        },
+        {
+          "id": "b",
+          "text": "Central Perk"
+        },
+        {
+          "id": "c",
+          "text": "Luke’s Diner"
+        },
+        {
+          "id": "d",
+          "text": "MacLaren’s Pub"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "NBC, Friends",
+      "explanation": "Central Perk est le café récurrent de la série.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-016",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Le Jeu de la dame, à quel jeu Beth Harmon excelle-t-elle ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le backgammon"
+        },
+        {
+          "id": "b",
+          "text": "Les échecs"
+        },
+        {
+          "id": "c",
+          "text": "Le bridge"
+        },
+        {
+          "id": "d",
+          "text": "Le go"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Netflix, The Queen’s Gambit",
+      "explanation": "Beth Harmon devient une joueuse d’échecs prodige.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-017",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans quelle ville se déroule principalement la série allemande Dark ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Berlin"
+        },
+        {
+          "id": "b",
+          "text": "Hambourg"
+        },
+        {
+          "id": "c",
+          "text": "Bonn"
+        },
+        {
+          "id": "d",
+          "text": "Winden"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Netflix, Dark",
+      "explanation": "Winden est une ville fictive au cœur du récit.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-018",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Kaamelott, quel acteur joue le roi Arthur ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thomas Cousseau"
+        },
+        {
+          "id": "b",
+          "text": "Alexandre Astier"
+        },
+        {
+          "id": "c",
+          "text": "Franck Pitiot"
+        },
+        {
+          "id": "d",
+          "text": "Lionnel Astier"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "M6, Kaamelott, générique",
+      "explanation": "Alexandre Astier interprète aussi le rôle principal de la série qu’il a créée.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-019",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Dans Le Bureau des légendes, quel service emploie les agents suivis par la série ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La DGSI"
+        },
+        {
+          "id": "b",
+          "text": "La DGSE"
+        },
+        {
+          "id": "c",
+          "text": "Europol"
+        },
+        {
+          "id": "d",
+          "text": "Le FBI"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "Canal+, Le Bureau des légendes",
+      "explanation": "La série est centrée sur des agents du renseignement extérieur français.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-020",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans la série Lupin, quel livre inspire Assane Diop ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le Comte de Monte-Cristo"
+        },
+        {
+          "id": "b",
+          "text": "Les Trois Mousquetaires"
+        },
+        {
+          "id": "c",
+          "text": "Arsène Lupin, gentleman-cambrioleur"
+        },
+        {
+          "id": "d",
+          "text": "Le Fantôme de l’Opéra"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Netflix, Lupin",
+      "explanation": "Assane s’inspire du personnage de Maurice Leblanc.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-021",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans la série The Mandalorian, comment s’appelle le personnage connu du public comme « Bébé Yoda » ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Boba Fett"
+        },
+        {
+          "id": "b",
+          "text": "Ezra Bridger"
+        },
+        {
+          "id": "c",
+          "text": "Grogu"
+        },
+        {
+          "id": "d",
+          "text": "Yaddle"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Lucasfilm, The Mandalorian, chapitre 13",
+      "explanation": "Le nom de l’enfant est révélé dans le chapitre 13.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-022",
+      "categoryId": "films-series",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel film d’animation se déroule principalement dans l’esprit d’une enfant prénommée Riley ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vice-versa"
+        },
+        {
+          "id": "b",
+          "text": "En avant"
+        },
+        {
+          "id": "c",
+          "text": "Soul"
+        },
+        {
+          "id": "d",
+          "text": "Luca"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Pixar, Inside Out",
+      "explanation": "Les émotions de Riley sont personnifiées dans Vice-versa.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-023",
+      "categoryId": "films-series",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans Jurassic Park de 1993, le parc présente des dinosaures recréés à partir d’ADN.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Universal Pictures, Jurassic Park",
+      "explanation": "C’est le principe présenté aux visiteurs du parc.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-024",
+      "categoryId": "films-series",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Toy Story de 1995, Buzz l’Éclair est un cow-boy en peluche.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Pixar, Toy Story",
+      "explanation": "Buzz est une figurine de ranger de l’espace. Woody est le cow-boy.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-025",
+      "categoryId": "films-series",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Breaking Bad, Walter White enseigne la chimie au début de la série.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "AMC, Breaking Bad",
+      "explanation": "Il est professeur de chimie dans un lycée d’Albuquerque.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-026",
+      "categoryId": "films-series",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Les Simpson, Moe tient la centrale nucléaire de Springfield.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Fox, Les Simpson",
+      "explanation": "Moe tient une taverne. M. Burns possède la centrale nucléaire.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-027",
+      "categoryId": "films-series",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Le Monde de Nemo, Marin part à la recherche de son fils.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Pixar, Finding Nemo",
+      "explanation": "Nemo est capturé et Marin traverse l’océan avec Dory pour le retrouver.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-028",
+      "categoryId": "films-series",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Le premier long métrage Shrek est sorti avant le premier film La Reine des neiges.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "DreamWorks Animation et Walt Disney Animation Studios",
+      "explanation": "Shrek sort en 2001 et La Reine des neiges en 2013.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-029",
+      "categoryId": "films-series",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Le Voyage de Chihiro a reçu l’Oscar du meilleur film d’animation.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "https://www.oscars.org/oscars/ceremonies/2003",
+      "explanation": "Le film a remporté ce prix lors de la cérémonie de 2003.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-030",
+      "categoryId": "films-series",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Interstellar, le robot qui accompagne notamment Cooper s’appelle WALL-E.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Paramount Pictures, Interstellar, et Pixar, WALL-E",
+      "explanation": "Le robot d’Interstellar s’appelle TARS. WALL-E est un autre personnage de cinéma.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-031",
+      "categoryId": "films-series",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel est le prénom de la sœur d’Elsa dans La Reine des neiges ?",
+      "options": [],
+      "solution": {
+        "reference": "Anna"
+      },
+      "source": "Walt Disney Animation Studios, Frozen",
+      "explanation": "Anna et Elsa sont les deux sœurs au centre du film.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-032",
+      "categoryId": "films-series",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel animal est Rémy dans Ratatouille ?",
+      "options": [],
+      "solution": {
+        "reference": "Rat"
+      },
+      "source": "Pixar, Ratatouille",
+      "explanation": "Rémy est un rat qui rêve de devenir cuisinier à Paris.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-033",
+      "categoryId": "films-series",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le prénom de Sully, l’ancien marine qui pilote un avatar dans le premier film Avatar ?",
+      "options": [],
+      "solution": {
+        "reference": "Jake"
+      },
+      "source": "20th Century Fox, Avatar",
+      "explanation": "Jake Sully rejoint le programme Avatar sur Pandora.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-034",
+      "categoryId": "films-series",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel était le nom de Gollum avant qu’il soit connu sous ce surnom ?",
+      "options": [],
+      "solution": {
+        "reference": "Sméagol"
+      },
+      "source": "New Line Cinema, Le Seigneur des anneaux",
+      "explanation": "Sméagol devient Gollum sous l’influence de l’Anneau.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-035",
+      "categoryId": "films-series",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Sous quel nom de super-héros le jeune Miles Morales combat-il dans Spider-Man: New Generation ?",
+      "options": [],
+      "solution": {
+        "reference": "Spider-Man"
+      },
+      "source": "Sony Pictures Animation, Spider-Man: Into the Spider-Verse",
+      "explanation": "Miles Morales devient Spider-Man dans son univers.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-036",
+      "categoryId": "films-series",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le prénom du docteur qui accompagne souvent Sherlock dans la série BBC Sherlock ?",
+      "options": [],
+      "solution": {
+        "reference": "John"
+      },
+      "source": "BBC, Sherlock",
+      "explanation": "Le docteur John Watson accompagne Sherlock Holmes.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-037",
+      "categoryId": "films-series",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Squid Game, quel numéro porte le protagoniste Seong Gi-hun pendant la première saison ?",
+      "options": [],
+      "solution": {
+        "reference": "456"
+      },
+      "source": "Netflix, Squid Game",
+      "explanation": "Gi-hun est le joueur 456.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-038",
+      "categoryId": "films-series",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le prénom du garçon qui se lie d’amitié avec E.T. ?",
+      "options": [],
+      "solution": {
+        "reference": "Elliott"
+      },
+      "source": "Universal Pictures, E.T. l’extra-terrestre",
+      "explanation": "Elliott cache l’extraterrestre et l’aide à rentrer chez lui.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-039",
+      "categoryId": "films-series",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces épisodes de Star Wars par date de sortie, du premier au dernier.",
+      "options": [
+        {
+          "id": "a",
+          "text": "L’Empire contre-attaque"
+        },
+        {
+          "id": "b",
+          "text": "Le Retour du Jedi"
+        },
+        {
+          "id": "c",
+          "text": "La Menace fantôme"
+        },
+        {
+          "id": "d",
+          "text": "Un nouvel espoir"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "source": "Lucasfilm, Star Wars",
+      "explanation": "Leurs premières sorties ont eu lieu en 1977, 1980, 1983 et 1999.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-040",
+      "categoryId": "films-series",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe les trois films de la trilogie Le Seigneur des anneaux par sortie.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Les Deux Tours"
+        },
+        {
+          "id": "b",
+          "text": "Le Retour du roi"
+        },
+        {
+          "id": "c",
+          "text": "La Communauté de l’anneau"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "a",
+          "b"
+        ]
+      },
+      "source": "New Line Cinema, The Lord of the Rings",
+      "explanation": "Les films de Peter Jackson sortent en 2001, 2002 et 2003.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-041",
+      "categoryId": "films-series",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Classe ces séries par année de première diffusion.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Friends"
+        },
+        {
+          "id": "b",
+          "text": "Lost"
+        },
+        {
+          "id": "c",
+          "text": "Breaking Bad"
+        },
+        {
+          "id": "d",
+          "text": "Twin Peaks"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "source": "ABC, NBC et AMC, fiches des séries",
+      "explanation": "Les séries commencent respectivement en 1990, 1994, 2004 et 2008.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-042",
+      "categoryId": "films-series",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Classe ces films Pixar par année de sortie.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Toy Story"
+        },
+        {
+          "id": "b",
+          "text": "Ratatouille"
+        },
+        {
+          "id": "c",
+          "text": "Le Monde de Nemo"
+        },
+        {
+          "id": "d",
+          "text": "Vice-versa"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "c",
+          "b",
+          "d"
+        ]
+      },
+      "source": "Pixar, catalogue des longs métrages",
+      "explanation": "Les dates sont 1995, 2003, 2007 et 2015.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-043",
+      "categoryId": "films-series",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Classe ces films de Christopher Nolan par première sortie.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inception"
+        },
+        {
+          "id": "b",
+          "text": "Batman Begins"
+        },
+        {
+          "id": "c",
+          "text": "Dunkerque"
+        },
+        {
+          "id": "d",
+          "text": "Memento"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "b",
+          "a",
+          "c"
+        ]
+      },
+      "source": "Génériques et fiches des films",
+      "explanation": "Les premières sorties ont lieu en 2000, 2005, 2010 et 2017.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-044",
+      "categoryId": "films-series",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels films ont été réalisés par Steven Spielberg ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "E.T. l’extra-terrestre"
+        },
+        {
+          "id": "b",
+          "text": "Gladiator"
+        },
+        {
+          "id": "c",
+          "text": "Jurassic Park"
+        },
+        {
+          "id": "d",
+          "text": "Les Dents de la mer"
+        },
+        {
+          "id": "e",
+          "text": "Avatar"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "d",
+          "a"
+        ]
+      },
+      "source": "Génériques des films cités",
+      "explanation": "Les trois premiers sont de Spielberg. Avatar est de James Cameron et Gladiator de Ridley Scott.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-045",
+      "categoryId": "films-series",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels personnages font partie des six amis principaux de Friends ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Elaine"
+        },
+        {
+          "id": "b",
+          "text": "Chandler"
+        },
+        {
+          "id": "c",
+          "text": "Barney"
+        },
+        {
+          "id": "d",
+          "text": "Phoebe"
+        },
+        {
+          "id": "e",
+          "text": "Monica"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "e",
+          "b",
+          "d"
+        ]
+      },
+      "source": "NBC, Friends",
+      "explanation": "Barney appartient à How I Met Your Mother, Elaine à Seinfeld.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-046",
+      "categoryId": "films-series",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Lesquelles sont des séries dérivées de l’univers télévisuel de Star Wars ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Witcher"
+        },
+        {
+          "id": "b",
+          "text": "Andor"
+        },
+        {
+          "id": "c",
+          "text": "The Expanse"
+        },
+        {
+          "id": "d",
+          "text": "Obi-Wan Kenobi"
+        },
+        {
+          "id": "e",
+          "text": "The Mandalorian"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "e",
+          "b",
+          "d"
+        ]
+      },
+      "source": "Lucasfilm, Star Wars, fiches des séries",
+      "explanation": "Les trois premières appartiennent à l’univers Star Wars.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-047",
+      "categoryId": "films-series",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels films ont reçu l’Oscar du meilleur film ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L’Empire contre-attaque"
+        },
+        {
+          "id": "b",
+          "text": "Titanic"
+        },
+        {
+          "id": "c",
+          "text": "Toy Story"
+        },
+        {
+          "id": "d",
+          "text": "Parasite"
+        },
+        {
+          "id": "e",
+          "text": "Le Retour du roi"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b",
+          "e",
+          "d"
+        ]
+      },
+      "source": "Academy of Motion Picture Arts and Sciences, base des Oscars",
+      "explanation": "Ils remportent respectivement le prix aux cérémonies de 1998, 2004 et 2020.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-048",
+      "categoryId": "films-series",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Lesquelles sont des séries tournées principalement en français ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kaamelott"
+        },
+        {
+          "id": "b",
+          "text": "La Casa de Papel"
+        },
+        {
+          "id": "c",
+          "text": "Le Bureau des légendes"
+        },
+        {
+          "id": "d",
+          "text": "Lupin"
+        },
+        {
+          "id": "e",
+          "text": "Dark"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d",
+          "a",
+          "c"
+        ]
+      },
+      "source": "Netflix, M6 et Canal+, fiches des séries",
+      "explanation": "Dark est principalement en allemand et La Casa de Papel en espagnol.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-049",
+      "categoryId": "films-series",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Quels films ont été réalisés par Hayao Miyazaki ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le Château ambulant"
+        },
+        {
+          "id": "b",
+          "text": "Le Tombeau des lucioles"
+        },
+        {
+          "id": "c",
+          "text": "Princesse Mononoké"
+        },
+        {
+          "id": "d",
+          "text": "Nausicaä de la Vallée du Vent"
+        },
+        {
+          "id": "e",
+          "text": "Perfect Blue"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "d",
+          "a"
+        ]
+      },
+      "source": "Studio Ghibli et Madhouse, fiches des films",
+      "explanation": "Isao Takahata a réalisé Le Tombeau des lucioles et Satoshi Kon Perfect Blue.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "films-series-050",
+      "categoryId": "films-series",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Le dessin cadre uniquement le visage du personnage. Quel nom donne-t-on généralement à ce cadrage ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Plan de demi-ensemble"
+        },
+        {
+          "id": "b",
+          "text": "Plan d’ensemble"
+        },
+        {
+          "id": "c",
+          "text": "Plan américain"
+        },
+        {
+          "id": "d",
+          "text": "Gros plan"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "d"
+        ]
+      },
+      "source": "Glossaire du cadrage cinématographique",
+      "explanation": "Le gros plan isole un visage ou un détail en le faisant occuper une grande partie de l’image.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/gros-plan.png"
+    },
+    {
+      "referenceId": "anime-manga-001",
+      "categoryId": "anime-manga",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans One Piece, quel est le grand objectif de Luffy ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Devenir Hokage"
+        },
+        {
+          "id": "b",
+          "text": "Devenir le roi des pirates"
+        },
+        {
+          "id": "c",
+          "text": "Devenir un dieu de la mort"
+        },
+        {
+          "id": "d",
+          "text": "Diriger une académie de héros"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "b"
+        ]
+      },
+      "source": "https://www.viz.com/manga-books/manga/one-piece-volume-1-0/product/139",
+      "explanation": "Luffy part à la recherche du One Piece pour devenir le roi des pirates.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-002",
+      "categoryId": "anime-manga",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Death Note, comment s’appelle le shinigami qui laisse tomber le cahier trouvé par Light ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Misa"
+        },
+        {
+          "id": "b",
+          "text": "Rem"
+        },
+        {
+          "id": "c",
+          "text": "Ryuk"
+        },
+        {
+          "id": "d",
+          "text": "L"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Tsugumi Ōba et Takeshi Obata, Death Note, tome 1",
+      "explanation": "Ryuk laisse tomber son Death Note dans le monde des humains.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-003",
+      "categoryId": "anime-manga",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Dans Dragon Ball, combien de boules de cristal faut-il réunir pour invoquer Shenron sur Terre dans la série originale ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "9"
+        },
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "7"
+        },
+        {
+          "id": "d",
+          "text": "12"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Akira Toriyama, Dragon Ball",
+      "explanation": "Les sept Dragon Balls terrestres permettent d’invoquer Shenron.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-004",
+      "categoryId": "anime-manga",
+      "format": "qcm",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Demon Slayer, comment s’appelle la sœur de Tanjirō ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nezuko"
+        },
+        {
+          "id": "b",
+          "text": "Kanao"
+        },
+        {
+          "id": "c",
+          "text": "Mitsuri"
+        },
+        {
+          "id": "d",
+          "text": "Shinobu"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a"
+        ]
+      },
+      "source": "Koyoharu Gotouge, Demon Slayer, tome 1",
+      "explanation": "Nezuko Kamado est la sœur cadette de Tanjirō.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-005",
+      "categoryId": "anime-manga",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Fullmetal Alchemist, Edward et Alphonse portent le même nom de famille, Elric.",
+      "options": [],
+      "solution": {
+        "value": true
+      },
+      "source": "Hiromu Arakawa, Fullmetal Alchemist, tome 1",
+      "explanation": "Ils sont frères.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-006",
+      "categoryId": "anime-manga",
+      "format": "boolean",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Dans Sailor Moon en version japonaise originale, le prénom civil de Sailor Moon est Rei.",
+      "options": [],
+      "solution": {
+        "value": false
+      },
+      "source": "Naoko Takeuchi, Sailor Moon",
+      "explanation": "Sailor Moon s’appelle Usagi Tsukino. Rei Hino est Sailor Mars.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-007",
+      "categoryId": "anime-manga",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "easy",
+      "points": 100,
+      "prompt": "Quel titre Naruto rêve-t-il d’obtenir dans son village ?",
+      "options": [],
+      "solution": {
+        "reference": "Hokage"
+      },
+      "source": "Masashi Kishimoto, Naruto, tome 1",
+      "explanation": "Le Hokage dirige le village de Konoha.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-008",
+      "categoryId": "anime-manga",
+      "format": "free",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quel est le surnom de héros d’Izuku Midoriya dans My Hero Academia ?",
+      "options": [],
+      "solution": {
+        "reference": "Deku"
+      },
+      "source": "Kōhei Horikoshi, My Hero Academia",
+      "explanation": "Izuku adopte le surnom Deku comme nom de héros.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-009",
+      "categoryId": "anime-manga",
+      "format": "order",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "hard",
+      "points": 100,
+      "prompt": "Classe ces séries d’animation par début de diffusion au Japon.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dragon Ball"
+        },
+        {
+          "id": "b",
+          "text": "Naruto"
+        },
+        {
+          "id": "c",
+          "text": "Sailor Moon"
+        },
+        {
+          "id": "d",
+          "text": "Demon Slayer"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "c",
+          "b",
+          "d"
+        ]
+      },
+      "source": "Toei Animation, Studio Pierrot et ufotable, fiches de diffusion",
+      "explanation": "Elles commencent en 1986, 1992, 2002 et 2019.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-010",
+      "categoryId": "anime-manga",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels personnages appartiennent à l’équipage de Chapeau de paille dans One Piece ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nami"
+        },
+        {
+          "id": "b",
+          "text": "Smoker"
+        },
+        {
+          "id": "c",
+          "text": "Zoro"
+        },
+        {
+          "id": "d",
+          "text": "Crocodile"
+        },
+        {
+          "id": "e",
+          "text": "Sanji"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c",
+          "a",
+          "e"
+        ]
+      },
+      "source": "Eiichiro Oda, One Piece, saga East Blue",
+      "explanation": "Zoro, Nami et Sanji rejoignent l’équipage de Luffy.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-011",
+      "categoryId": "anime-manga",
+      "format": "multiple",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Quels titres sont centrés sur un sport ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Haikyu!!"
+        },
+        {
+          "id": "b",
+          "text": "Blue Lock"
+        },
+        {
+          "id": "c",
+          "text": "Death Note"
+        },
+        {
+          "id": "d",
+          "text": "Spy × Family"
+        },
+        {
+          "id": "e",
+          "text": "Slam Dunk"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "a",
+          "e",
+          "b"
+        ]
+      },
+      "source": "Shūeisha, fiches des mangas",
+      "explanation": "Les sports principaux sont le volley, le basket et le football.",
+      "verifiedAt": "",
+      "mediaId": ""
+    },
+    {
+      "referenceId": "anime-manga-012",
+      "categoryId": "anime-manga",
+      "format": "visual",
+      "answerMode": "qcm",
+      "status": "draft",
+      "difficulty": "medium",
+      "points": 100,
+      "prompt": "Ce schéma indique le sens de lecture d’une page de manga imprimée à la japonaise. Quelle case lit-on d’abord ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "En bas à droite"
+        },
+        {
+          "id": "b",
+          "text": "En bas à gauche"
+        },
+        {
+          "id": "c",
+          "text": "En haut à droite"
+        },
+        {
+          "id": "d",
+          "text": "En haut à gauche"
+        }
+      ],
+      "solution": {
+        "optionIds": [
+          "c"
+        ]
+      },
+      "source": "Convention courante des mangas imprimés dans leur sens original",
+      "explanation": "Sur cette page, on commence en haut à droite, puis on poursuit vers la gauche.",
+      "verifiedAt": "",
+      "mediaId": "",
+      "assetFile": "visuels/lecture-manga.png"
+    }
+  ]
+}
