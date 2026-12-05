@@ -1,0 +1,94 @@
+{
+  "checkedAt": "2026-12-05T07:43:52.426Z",
+  "pages": [
+    {
+      "route": "/univers",
+      "status": 200,
+      "noindex": true
+    },
+    {
+      "route": "/quiz",
+      "status": 200,
+      "noindex": true
+    },
+    {
+      "route": "/quiz/administration",
+      "status": 200,
+      "noindex": true
+    },
+    {
+      "route": "/api/quiz/rooms",
+      "status": 401
+    },
+    {
+      "route": "/api/quiz/admin/questions/export",
+      "status": 401
+    }
+  ],
+  "health": 200,
+  "quiz": {
+    "version": "0.1.0",
+    "enabled": true,
+    "maintenance": false,
+    "formats": [
+      {
+        "id": "qcm",
+        "name": "QCM classique"
+      },
+      {
+        "id": "boolean",
+        "name": "Vrai ou faux"
+      },
+      {
+        "id": "free",
+        "name": "Réponse libre"
+      },
+      {
+        "id": "order",
+        "name": "Remise en ordre"
+      },
+      {
+        "id": "visual",
+        "name": "Reconnaissance visuelle"
+      },
+      {
+        "id": "multiple",
+        "name": "Réponses multiples"
+      }
+    ],
+    "categories": [
+      {
+        "id": "quiz-logique",
+        "parentId": null,
+        "name": "Logique",
+        "enabled": true,
+        "updatedAt": "2026-12-05T07:42:46.822Z"
+      },
+      {
+        "id": "quiz-ktga",
+        "parentId": null,
+        "name": "L’univers KTGA",
+        "enabled": true,
+        "updatedAt": "2026-12-05T07:42:46.823Z"
+      },
+      {
+        "id": "quiz-maths",
+        "parentId": null,
+        "name": "Mathématiques",
+        "enabled": true,
+        "updatedAt": "2026-12-05T07:42:46.820Z"
+      }
+    ],
+    "published": 34,
+    "features": {
+      "library": true,
+      "rooms": true,
+      "ranked": false,
+      "leaderboards": false
+    },
+    "defaultRules": {
+      "totalQuestions": 20,
+      "rounds": 4
+    }
+  }
+}

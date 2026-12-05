@@ -1,6 +1,6 @@
 # KT Quiz — Première version jouable
 
-État au 5 décembre 2026. La première version jouable est prête pour publication. Elle ne constitue pas encore la bêta complète du cahier des charges. Les décisions D01–D30 restent consignées dans [l’évaluation](KT_Quiz_Evaluation_et_arbitrages.md).
+État au 5 décembre 2026. La première version jouable est publiée sur [KT Quiz](https://www.ktga.me/quiz), commit `d21cff1`. Elle ne constitue pas encore la bêta complète du cahier des charges. Les décisions D01–D30 restent consignées dans [l’évaluation](KT_Quiz_Evaluation_et_arbitrages.md).
 
 ## Parcours disponibles
 
@@ -31,13 +31,15 @@
 - Recette sur une véritable instance KTGA isolée dans **deux navigateurs** : création, invitation, états prêts, choix des cartes, deux questions, rechargement pendant la réponse, bilan, progression et versement de 100 Jetons vérifié une seule fois après rechargement.
 - **Ghostery actif** dans les deux navigateurs. Vérification du plein écran, d’un écran 1366 × 768 et du mobile 390 × 844, sans débordement horizontal ni erreur JavaScript.
 - Build client Vite et SSR réussi. Les avertissements de taille de chunks et de ressources de thème résolues à l’exécution ne bloquent pas la compilation.
-- Les suites générales ont aussi été exécutées. Leurs échecs hors Quiz sont conservés dans le journal de recette ; ils ne sont pas comptés comme des tests réussis.
+- Les suites générales ont aussi été exécutées. Leurs échecs hors Quiz sont conservés dans le [journal de validation](../previews/quiz-playable-20261204/1796456075992/validation.json) ; ils ne sont pas comptés comme des tests réussis. Une copie isolée de la version précédente reproduit les cinq échecs HTTP du classé, l’assertion de migration et les deux échecs client. Le test unitaire Midnight concerné utilise des sources inchangées et ne reproduit pas son échec à chaque exécution.
 
 Preuves de recette : [résultats](../previews/quiz-playable-20261204/1796456075992/results.json), [question sur ordinateur](../previews/quiz-playable-20261204/1796456075992/question-laptop.png), [plein écran](../previews/quiz-playable-20261204/1796456075992/question-fullscreen.png), [mobile](../previews/quiz-playable-20261204/1796456075992/question-mobile.png), [bilan](../previews/quiz-playable-20261204/1796456075992/bilan-desktop.png).
 
 ## Publication
 
 `deploy/debian/update-quiz.sh` publie une sélection explicite de fichiers depuis une préparation `/var/tmp/ktga-quiz-release-*` et son manifeste. Il reconstruit avec les sources et réglages actuellement en ligne, vérifie les empreintes avant la bascule, attend qu’aucune table Casino ni aucun salon Quiz ne soit ouvert, sauvegarde le code, le site, la configuration et les bases concernées, puis redémarre le service. Un échec de démarrage ou des contrôles publics restaure le code et la configuration précédents. Les anciens fichiers statiques restent disponibles pour les onglets déjà ouverts.
+
+Publication du 5 décembre 2026 vérifiée : service actif, pages Quiz accessibles, 34 questions publiées, salons ouverts, routes privées sans authentification refusées. [Contrôles publics](../previews/quiz-playable-20261204/1796456075992/production.json).
 
 ## Suite pour la bêta complète
 

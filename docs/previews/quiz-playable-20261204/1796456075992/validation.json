@@ -1,0 +1,73 @@
+{
+  "targeted": {
+    "passed": 44,
+    "failed": 0,
+    "serverQuiz": 36,
+    "clientNavigationAndMetadata": 8
+  },
+  "build": {
+    "client": true,
+    "ssr": true
+  },
+  "browser": {
+    "result": "results.json",
+    "blocker": "Ghostery",
+    "contexts": 2
+  },
+  "generalSuites": {
+    "server": {
+      "passed": 717,
+      "failed": 15,
+      "skipped": 2,
+      "failedTests": [
+        "public rank artwork is available without authentication or private rating data\r",
+        "ranked metrics are admin-only, aggregate-only and validate filters\r",
+        "Elo simulation is administrative, configurable and never changes accounts\r",
+        "real placement queues accept wider ranks and relocate without exposing or rewriting Elo\r",
+        "variable queue reserves no room before its fill deadline and confirms the available roster\r",
+        "real ranked API matches, locks settings, rejects guests, settles once and persists Elo\r",
+        "equipped ranked badge is validated, persisted, projected into chat and removable\r",
+        "midnight ranked keeps contracts private and an abandonment cannot block the market\r",
+        "Belote abandonment ends the team match without ever inserting a replacement bot\r",
+        "technical cancellation refunds exactly once and never grants Elo or XP\r",
+        "private ranked presets reject spectators through every room entry point\r",
+        "admin can persist custom ranks and division windows but cannot bypass preparation\r",
+        "admin profile edits XP and Elo atomically, preserves results and rejects stale or queued changes\r",
+        "midnight departure advances contract and draft phases without granting automatic moves\r",
+        "invalid legacy data aborts migration without partial normalization\r"
+      ]
+    },
+    "client": {
+      "passed": 189,
+      "failed": 2,
+      "failedTests": [
+        "every bundled English text has a French source and identical interpolation markers\r",
+        "standard Tag Manager snippets use the requested container and a scoped CSP hash\r"
+      ]
+    }
+  },
+  "baselineComparison": {
+    "commit": "0888166e0c67ec739f77bf13bab60fa9d239c2e5",
+    "server": {
+      "passed": 54,
+      "failed": 6,
+      "failedTests": [
+        "midnight ranked keeps contracts private and an abandonment cannot block the market\r",
+        "Belote abandonment ends the team match without ever inserting a replacement bot\r",
+        "technical cancellation refunds exactly once and never grants Elo or XP\r",
+        "private ranked presets reject spectators through every room entry point\r",
+        "admin profile edits XP and Elo atomically, preserves results and rejects stale or queued changes\r",
+        "invalid legacy data aborts migration without partial normalization\r"
+      ]
+    },
+    "client": {
+      "passed": 1,
+      "failed": 2,
+      "failedTests": [
+        "every bundled English text has a French source and identical interpolation markers\r",
+        "standard Tag Manager snippets use the requested container and a scoped CSP hash\r"
+      ]
+    },
+    "note": "The initial concurrent server suite hit the ranked HTTP fixture startup timeout. A separate run reproduced five ranked failures; the previous release reproduces the same five failures and the storage migration assertion. Both client failures also occur on the previous release. The Midnight departure unit test has unchanged source and did not fail in the baseline run."
+  }
+}
