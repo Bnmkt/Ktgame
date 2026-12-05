@@ -66,6 +66,13 @@
 .quiz-question-workbench.casino-dialog { width: min(1250px, 96vw); max-width: 1250px; }
 .quiz-question-workbench-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .quiz-question-fields { display: grid; gap: 14px; min-width: 0; }
+.quiz-editor-section { display: grid; gap: 14px; padding: clamp(12px, 2vw, 20px); border: 1px solid #d5b85944; border-radius: 12px; min-width: 0; }
+.quiz-editor-section h3, .quiz-editor-hint { margin: 0; }
+.quiz-editor-hint { font-size: .9rem; color: var(--site-muted, #c0c6b0); }
+.quiz-editor-image { display: grid; gap: 8px; }
+.quiz-editor-image > div:first-of-type:not(.actions) { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.quiz-editor-image img { width: 96px; height: 64px; object-fit: contain; border-radius: 6px; }
+.quiz-question-workbench .quiz-editor-actions { position: sticky; bottom: 0; z-index: 1; padding-block: 10px; border-top: 1px solid #d5b85944; background: var(--site-panel, #171d17); }
 .quiz-question-preview { position: sticky; top: 0; }
 .quiz-question-preview h3 { margin-top: 0; }
 .quiz-question-preview .quiz-play-surface .quiz-question-prompt { font-size: clamp(17px, 2.1vw, 28px); }

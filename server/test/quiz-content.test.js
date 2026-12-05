@@ -65,6 +65,11 @@ test("dedicated database persists revisions, detects conflicts and rejects categ
     assert.equal(store.saveCategory({ parentId: null }, "admin", child.id).parentId, null);
     const first = store.saveQuestion(published(), "creator");
     const second = store.saveQuestion({ revision: 1, prompt: "Nouvel énoncé" }, "other", first.id);
+    assert.equal(second.id, first.id);
+    assert.deepEqual(store.questions({ search: first.id.toUpperCase() }), [second]);
+    store.reportQuestion("player", first.id, "L’énoncé joué est ambigu.", first.revision);
+    assert.equal(store.reports()[0].revision, first.revision);
+    assert.equal(store.reports()[0].questionId, first.id);
     assert.equal(second.revision, 2);
     assert.throws(() => store.saveQuestion({ revision: 1, prompt: "Écrasement" }, "creator", first.id), { status: 409 });
     assert.deepEqual(store.questionVersion(first.id, 1), first);

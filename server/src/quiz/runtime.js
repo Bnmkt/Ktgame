@@ -121,8 +121,9 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
   }));
   app.post("/api/quiz/rooms/:code/report", wrap(req => {
     const user = userFor(req), room = find(req.params.code);
-    if (!room.players.some(row => row.id === user.id) || !room.history.some(row => row.question.id === req.body.questionId)) quizFailure("Question non jouée dans ce salon.", 403);
-    return store.reportQuestion(user.id, req.body.questionId, req.body.description);
+    const played = room.history.find(row => row.question.id === req.body.questionId);
+    if (!room.players.some(row => row.id === user.id) || !played) quizFailure("Question non jouée dans ce salon.", 403);
+    return store.reportQuestion(user.id, played.question.id, req.body.description, played.question.revision);
   }));
   if (namespace) {
     namespace.use((socket, next) => {

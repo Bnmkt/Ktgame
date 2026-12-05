@@ -149,9 +149,9 @@ export function createQuizStore(filename) {
     },
     pendingRewards: () => db.prepare("SELECT data FROM quiz_rewards WHERE state='pending' LIMIT 32").all().map(row => JSON.parse(row.data)),
     rewardDelivered: id => db.prepare("UPDATE quiz_rewards SET state='delivered' WHERE id=?").run(id),
-    reportQuestion(userId, questionId, description) {
+    reportQuestion(userId, questionId, description, revision) {
       const text = quizText(description, 2000); if (text.length < 10 || !question(questionId)) error("Décris le problème en au moins dix caractères.");
-      db.prepare("INSERT OR IGNORE INTO quiz_question_reports VALUES(?,?,?,?)").run(randomUUID(), userId, questionId, JSON.stringify({ userId, questionId, description: text, at: new Date().toISOString() }));
+      db.prepare("INSERT OR IGNORE INTO quiz_question_reports VALUES(?,?,?,?)").run(randomUUID(), userId, questionId, JSON.stringify({ userId, questionId, revision, description: text, at: new Date().toISOString() }));
       return { ok: true };
     },
     reports: () => db.prepare("SELECT id,data FROM quiz_question_reports ORDER BY rowid DESC LIMIT 200").all().map(row => ({ id: row.id, ...JSON.parse(row.data) })),
@@ -185,7 +185,7 @@ export function createQuizStore(filename) {
       if (typeof status !== "string" || status && !quizQuestionStatuses.includes(status)) error("État de question invalide.");
       const rows = db.prepare("SELECT data FROM quiz_questions WHERE (?='' OR status=?) ORDER BY updated_at DESC,id").all(status, status).map(row => JSON.parse(row.data));
       const term = quizText(search, 200).toLocaleLowerCase("fr");
-      return term ? rows.filter(row => row.prompt.toLocaleLowerCase("fr").includes(term)) : rows;
+      return term ? rows.filter(row => row.id.toLowerCase().includes(term) || row.prompt.toLocaleLowerCase("fr").includes(term)) : rows;
     },
     saveQuestion(input, actor, id, validation) {
       objectInput(input);

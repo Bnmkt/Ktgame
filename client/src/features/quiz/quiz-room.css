@@ -16,6 +16,10 @@
 .quiz-waiting > .ktga-mascot { width: 150px; }
 .quiz-waiting details { max-width: 700px; }
 .quiz-question-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: #f1d788; font-size: 13px; }
+.quiz-question-reference { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; font-size: .75rem; }
+.quiz-question-reference code { overflow-wrap: anywhere; user-select: all; }
+.quiz-question-reference .icon-toggle { min-width: 30px; min-height: 30px; padding: 4px; }
+.quiz-question-meta .quiz-question-reference { flex-basis: 100%; }
 .quiz-question-image { display: block; margin: 15px auto; max-width: 100%; width: auto; max-height: min(240px, 27dvh); object-fit: contain; }
 .quiz-answer-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 16px; }
 .quiz-answer-options button { display: flex; gap: 16px; align-items: center; text-align: left; min-height: 53px; padding: 10px 14px; overflow-wrap: anywhere; border: 1px solid #e1cc8055; background: #112a25; color: #fff4d8; }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { API_URL } from "../../api.js";
 import { quizAnswerKind, quizFormats } from "./catalog.js";
+import { QuizQuestionReference } from "./QuizQuestionReference.jsx";
 import "./quiz-room.css";
 
 const difficultyLabel = { easy: "Facile", medium: "Moyenne", hard: "Difficile" };
@@ -9,6 +10,7 @@ export function QuizQuestionMeta({ question, category }) {
   return <div className="quiz-question-meta">
     <span>{quizFormats.find(row => row.id === question.format)?.name} · {difficultyLabel[question.difficulty]}</span>
     {category && <span>{category}</span>}<span>{question.points} points</span>
+    <QuizQuestionReference key={question.id} id={question.id} revision={question.revision}/>
   </div>;
 }
 

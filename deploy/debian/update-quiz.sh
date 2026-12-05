@@ -13,6 +13,7 @@ const fs=require('node:fs'),path=require('node:path'),stage=process.argv[2];
 const defaults=[];
 const allowed=new Set([
  'client/src/App.jsx','client/src/components/navigation/CasinoHeader.jsx',
+ 'client/src/components/admin/MediaLibrary.jsx',
  'client/src/navigation/routes.js','client/src/navigation/universe-switch.css','client/src/navigation/header-layout.css','client/src/seo/metadata.js',
  'server/src/index.js','server/src/services/personal-archive-worker.js','server/src/services/softban.js'
 ]);
