@@ -36,6 +36,7 @@ export function CasinoHeader({
   quizAvailable = false,
   managementView = "admin",
   canManage = user.admin || user.editor,
+  quizContext = false,
   onNavigate,
   onLogout,
   children,
@@ -49,8 +50,11 @@ export function CasinoHeader({
   const limited = (feature) =>
     restrictions.includes(feature) ||
     (feature !== "shop" && softBanLimited(user, feature));
-  const destinations = [
-    ...(view.startsWith("quiz") ? [["quiz", "KT Quiz", BrainCircuit]] : []),
+  const destinations = quizContext ? [
+    ["quiz", "Accueil Quiz", BrainCircuit],
+    ...(view.startsWith("quiz-room") ? [[view, "Ma partie", Dice5]] : []),
+    ...(view.startsWith("quiz-observer") ? [[view, "Observation", Compass]] : []),
+  ] : [
     ["lobby", "Casino", Landmark],
     ...(!limited("shop") ? [["shop", "Boutique", ShoppingBag]] : []),
     ["leaderboard", "Classements", Trophy],
@@ -80,7 +84,7 @@ export function CasinoHeader({
     onNavigate(destination);
   }
   const mainDestinations = destinations.filter(([key]) =>
-    [view.startsWith("quiz") ? "quiz" : "lobby", "shop", "leaderboard", "profile"].includes(key),
+    (quizContext ? ["quiz", "quiz-room", "quiz-observer"] : ["lobby", "shop", "leaderboard", "profile"]).includes(key),
   );
   const moreActive = !mainDestinations.some(([key]) => key === view);
   const navigationKey = destinations
@@ -122,28 +126,28 @@ export function CasinoHeader({
     </a>
   );
   return (
-    <header className="casino-header">
+    <header className={quizContext ? "casino-header quiz-header" : "casino-header"}>
       <div className="casino-header-inner">
         <div className="casino-header-branding">
           {quizAvailable && <a className="universe-switch" href={appPath("universes")} title={localeText("Changer d’univers")} aria-label={localeText("Changer d’univers")} onClick={event => follow(event, "universes")}><Compass size={20}/></a>}
           <a
             className="casino-brand"
             aria-label={siteName}
-            href={appPath("lobby")}
-            onClick={(event) => follow(event, "lobby")}
+          href={appPath(quizContext ? "quiz" : "lobby")}
+            onClick={(event) => follow(event, quizContext ? "quiz" : "lobby")}
           >
             <CosmeticIcon
               value="site"
               source={siteIcon}
               framed={siteIconFramed}
             />{" "}
-            <span className="casino-brand-label">{siteName}</span>
+            <span className="casino-brand-label">{quizContext ? "KT Quiz" : siteName}</span>
           </a>
         </div>
         <nav
           ref={navigation}
           className="casino-navigation"
-          aria-label={localeText("Navigation du casino")}
+            aria-label={localeText(quizContext ? "Navigation KT Quiz" : "Navigation du casino")}
         >
           {destinations.slice(0, visibleCount).map(link)}
           {visibleCount < destinations.length && (

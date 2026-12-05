@@ -9,6 +9,10 @@
 }
 .casino-header-branding { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .casino-header-branding .casino-brand-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 180px; }
+.quiz-header .casino-header-inner { background: linear-gradient(110deg, #10271f, #101916 64%); border-bottom: 1px solid #d5b85966; }
+.quiz-header .casino-brand-label { color: #f1d788; font-weight: 900; letter-spacing: .04em; }
+.quiz-header .casino-navigation a.active { color: #f1d788; }
+.quiz-header .casino-mobile-navigation { border-top-color: #d5b85966; }
 .casino-header .casino-navigation {
   position: relative;
   display: flex;
