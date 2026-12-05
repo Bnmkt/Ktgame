@@ -6,7 +6,7 @@ const fail = message => { throw Object.assign(new Error(message), { status: 400 
 
 export function confirmQuizPower({ player, powerId, targetId, players, question, rules, existingPlay }) {
   if (existingPlay) fail("Une carte est déjà confirmée pour cette question.");
-  if (player.abandoned || player.silenced || !player.inventory.includes(powerId)) fail("Cette carte n’est pas disponible.");
+  if (player.abandoned || player.silenced || player.powerEligible === false || !player.inventory.includes(powerId)) fail("Cette carte n’est pas disponible.");
   const definition = quizPowers.find(power => power.id === powerId);
   if (!definition || !quizPowerCompatible(powerId, question, rules)) fail("Pouvoir incompatible avec cette question.");
   if (definition.target && (!targetId || targetId === player.id || !players.some(row => row.id === targetId && !row.abandoned))) fail("Choisis un autre participant.");
@@ -24,10 +24,12 @@ export function resolveQuizPowers({ players, plays, question, rules, normalDurat
   const confirmed = new Set();
   for (const play of plays) {
     if (confirmed.has(play.playerId) || !effects[play.playerId] || !quizPowers.some(row => row.id === play.powerId)) throw new Error("État des pouvoirs incohérent.");
-    confirmed.add(play.playerId); effects[play.playerId].powerId = play.powerId; effects[play.playerId].targetId = play.targetId;
+    confirmed.add(play.playerId);
+    if (players.find(row => row.id === play.playerId)?.abandoned) continue;
+    effects[play.playerId].powerId = play.powerId; effects[play.playerId].targetId = play.targetId;
   }
   for (const play of plays) {
-    if (!quizPowers.some(row => row.id === play.powerId && row.family === "attack")) continue;
+    if (players.find(row => row.id === play.playerId)?.abandoned || players.find(row => row.id === play.targetId)?.abandoned || !quizPowers.some(row => row.id === play.powerId && row.family === "attack")) continue;
     const target = effects[play.targetId];
     if (!target || !quizPowerCompatible(play.powerId, question, rules)) continue;
     if (target.powerId === "shield" && !target.shieldType) target.shieldType = play.powerId;
@@ -52,7 +54,8 @@ export function resolveQuizPowers({ players, plays, question, rules, normalDurat
 const compareQuestion = (a, b) => a.accuracy - b.accuracy || b.elapsedMs - a.elapsedMs;
 export function scoreQuizPowerQuestion({ question, players, effects, rules, normalDurationMs, multipliers = [], errorPenalty = 0 }) {
   const bonuses = Object.fromEntries(players.map(player => [player.id, []]));
-  const highest = Math.max(...players.map(player => player.score)), lowest = Math.min(...players.map(player => player.score));
+  const standings = players.filter(player => !player.abandoned && !player.joinedAfterLock);
+  const highest = Math.max(...standings.map(player => player.score)), lowest = Math.min(...standings.map(player => player.score));
   for (const player of players) {
     const effect = effects[player.id];
     if (!["duel", "bounty"].includes(effect.powerId)) continue;
@@ -63,6 +66,7 @@ export function scoreQuizPowerQuestion({ question, players, effects, rules, norm
     else if (comparison < 0 && effect.powerId === "duel") bonuses[target.id].push(rules.powers.duel.points);
   }
   return players.map(player => {
+    if (player.abandoned || player.joinedAfterLock) return { playerId: player.id, ...calculateQuizScore({ points: question.points, accuracy: 0, elapsedMs: 0, normalDurationMs, totalBefore: player.score, allowNegative: rules.allowNegative }), seriesActive: false, seriesLength: 0, silenceNext: false };
     const effect = effects[player.id], full = player.accuracy === 1;
     const seriesActive = full && (player.seriesActive || effect.powerId === "streak");
     const seriesLength = seriesActive ? (player.seriesActive ? player.seriesLength : 0) + 1 : 0;

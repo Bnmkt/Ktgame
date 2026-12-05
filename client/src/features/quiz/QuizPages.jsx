@@ -4,8 +4,10 @@ import { api } from "../../api.js";
 import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { Mascot } from "../../components/mascots/Mascot.jsx";
 import "./quiz.css";
+import "./quiz-room.css";
 
 const QuizAdmin = lazy(() => import("./QuizAdmin.jsx"));
+const QuizLobby = lazy(() => import("./QuizLobby.jsx"));
 export function UniverseSelector({ onNavigate }) {
   const { t } = useLocale();
   function choose(view) { try { sessionStorage.setItem("ktga-universe", view); } catch {} onNavigate(view); }
@@ -18,11 +20,11 @@ export function QuizPages({ user, view, onNavigate }) {
   const { t } = useLocale();
   const [data, setData] = useState(null), [access, setAccess] = useState(null), [error, setError] = useState("");
   useEffect(() => { let current = true; Promise.all([api("/api/quiz"), api("/api/quiz/me")]).then(([info, rights]) => { if (current) { setData(info); setAccess(rights); } }).catch(failure => { if (current) setError(failure.message); }); return () => { current = false; }; }, [user.id]);
-  if (view === "quiz-admin") return <Suspense fallback={<main className="app-shell" role="status">{t("Chargement…")}</main>}><QuizAdmin user={user} onBack={() => onNavigate("quiz")}/></Suspense>;
+  if (view === "quiz-admin") return <Suspense fallback={<main className="app-shell" role="status">{t("Chargement…")}</main>}><QuizAdmin user={user} onBack={() => onNavigate("quiz")} onObserve={code => onNavigate("quiz-observer", code)}/></Suspense>;
   const mayAdmin = access?.permissions.some(permission => ["*", "content:read"].includes(permission));
   return <main className="app-shell quiz-home"><section className="quiz-welcome"><div><span className="quiz-kicker">KT Quiz</span><h1>{t("À toi de jouer avec Milo")}</h1><p>{t("Culture générale, connaissance et stratégie dans le même univers KTGA.")}</p><div className="actions"><button type="button" className="secondary" onClick={() => onNavigate("universes")}>{t("Changer d’univers")}</button>{mayAdmin && <button type="button" onClick={() => onNavigate("quiz-admin")}><Settings size={17}/>{t("Administration Quiz")}</button>}</div></div><Mascot character="milo" pose="welcome" size="large" priority/></section>
     {error && <p className="error" role="alert">{error}</p>}
     {!data && !error && <p role="status">{t("Chargement…")}</p>}
-    {data && <><section className="quiz-opening"><Users size={27}/><div><h2>{t(data.maintenance ? "KT Quiz est en maintenance" : "Les salons arrivent avec la bêta")}</h2><p>{t("Retrouve bientôt des parties de 2 à 16 joueurs, six épreuves et quinze pouvoirs.")}</p></div></section><div className="quiz-home-grid"><section className="quiz-surface"><h2><BookOpen size={22}/>{t("Les thèmes du Quiz")}</h2>{data.categories.length ? <ul className="quiz-theme-list">{data.categories.filter(category => !category.parentId).map(category => <li key={category.id}>{category.name}</li>)}</ul> : <p>{t("La bibliothèque de questions se prépare.")}</p>}<small>{data.published} {t("questions publiées")}</small></section><section className="quiz-surface"><h2>{t("Tes repères KTGA")}</h2><p>{t("Un seul compte pour retrouver tes amis, tes cosmétiques et tes portefeuilles.")}</p><div className="actions"><button type="button" className="secondary" onClick={() => onNavigate("profile")}>{t("Profil")}</button><button type="button" className="secondary" onClick={() => onNavigate("shop")}>{t("Boutique")}</button></div></section></div></>}
+    {data && <Suspense fallback={<p role="status">Chargement des salons…</p>}><QuizLobby data={data} onNavigate={onNavigate}/></Suspense>}
   </main>;
 }

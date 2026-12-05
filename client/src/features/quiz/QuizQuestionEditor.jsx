@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Dialog } from "../../components/common/Dialog.jsx";
 import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { quizFormats, quizAnswerKind } from "./catalog.js";
-export function QuizQuestionEditor({ question, categories, media, onSave, onClose }) {
+export function QuizQuestionEditor({ question, categories, media, onSave, onClose, contribution = false }) {
   const { t } = useLocale();
   const [draft, setDraft] = useState(() => question ? { ...structuredClone(question), options: question.format === "order" && question.solution.optionIds?.length ? question.solution.optionIds.map(id => question.options.find(option => option.id === id)) : structuredClone(question.options) } : { format: "qcm", status: "draft", prompt: "", explanation: "", source: "", verifiedAt: "", categoryId: categories.find(row => row.enabled)?.id ?? "", difficulty: "medium", points: 100, answerMode: "qcm", mediaId: "", options: ["a", "b", "c", "d"].map(id => ({ id, text: "" })), solution: { optionIds: [] } });
   const [saving, setSaving] = useState(false), [error, setError] = useState("");
@@ -26,6 +26,6 @@ export function QuizQuestionEditor({ question, categories, media, onSave, onClos
     {kind === "free" && <label>{t("Réponse officielle")}<input maxLength={1500} value={draft.solution.reference ?? ""} onChange={event => set("solution", { reference: event.target.value })}/></label>}
     {kind === "boolean" && <label>{t("Réponse officielle")}<select value={String(draft.solution.value ?? true)} onChange={event => set("solution", { value: event.target.value === "true" })}><option value="true">{t("Vrai")}</option><option value="false">{t("Faux")}</option></select></label>}
     <label>{t("Explication")}<textarea rows={3} maxLength={4000} value={draft.explanation} onChange={event => set("explanation", event.target.value)}/></label><div className="quiz-form-grid"><label>{t("Source de vérification")}<input maxLength={1000} value={draft.source} onChange={event => set("source", event.target.value)}/></label><label>{t("Date de vérification")}<input type="date" value={draft.verifiedAt} onChange={event => set("verifiedAt", event.target.value)}/></label></div>
-    {error && <p role="alert" className="error">{error}</p>}<footer className="quiz-editor-actions"><button type="button" className="secondary" disabled={saving} onClick={() => save("draft")}>{t("Enregistrer le brouillon")}</button><button type="button" disabled={saving} onClick={() => save("published")}>{t(draft.status === "published" ? "Enregistrer et publier" : "Publier")}</button><button type="button" className="secondary" disabled={saving} onClick={onClose}>{t("Annuler")}</button></footer>
+    {error && <p role="alert" className="error">{error}</p>}<footer className="quiz-editor-actions">{!contribution && <button type="button" className="secondary" disabled={saving} onClick={() => save("draft")}>{t("Enregistrer le brouillon")}</button>}<button type="button" disabled={saving} onClick={() => save(contribution ? "pending" : "published")}>{t(contribution ? "Soumettre à la validation" : draft.status === "published" ? "Enregistrer et publier" : "Publier")}</button><button type="button" className="secondary" disabled={saving} onClick={onClose}>{t("Annuler")}</button></footer>
   </form></Dialog>;
 }

@@ -1,6 +1,8 @@
 import "./services/reset-bootstrap.js";
 import { createQuizStore } from "./quiz/store.js";
 import { registerQuizRoutes } from "./quiz/routes.js";
+import { createQuizRuntime } from "./quiz/runtime.js";
+import { installQuizStarterContent } from "./quiz/starter.js";
 import { registerGameplayResetRoutes } from "./services/gameplay-reset-routes.js";
 import { createRoomCommands } from "./services/room-commands.js";
 import { adminRoomList } from "./services/admin-rooms.js";
@@ -3040,7 +3042,12 @@ app.post("/api/tribunal/reports", auth, (req, res) => {
   if (!reporter || !accused) return res.status(404).json({ error: "Joueur introuvable." });
   const evidence = [];
   const roomCode = String(req.body.roomCode ?? "").trim().toUpperCase();
-  if (roomCode) {
+  const quizContext = roomCode && /^[A-Z0-9]{12}$/.test(roomCode) ? readQuizStore().room(roomCode) : null;
+  if (quizContext) {
+    if (!quizContext.players.some(player => player.id === reporter.id) || !quizContext.players.some(player => player.id === accused.id)) return res.status(400).json({ error: "Ce salon Quiz ne peut pas servir de contexte à ce signalement." });
+    evidence.push({ type: "table", label: "Contexte KT Quiz vérifié", value: `${quizContext.completedQuestions ?? 0} question(s) jouée(s) ; phase ${quizContext.phase}.`, occurredAt: new Date().toISOString() });
+    for (const log of (quizContext.validationLog ?? []).filter(entry => entry.actorId === accused.id).slice(-12)) evidence.push({ type: "journal", label: "Validation par le joueur mis en cause", value: `Question ${log.questionId} : réponse ${log.correct ? "acceptée" : "refusée"}.`, occurredAt: new Date(log.at).toISOString() });
+  } else if (roomCode) {
     const room = db.rooms.find((entry) => entry.code === roomCode);
     const participants = room?.players?.map((player) => player.id) ?? [];
     if (!room || !participants.includes(reporter.id) || !participants.includes(accused.id)) return res.status(400).json({ error: "Cette table ne peut pas servir de contexte à ce signalement." });
@@ -3070,7 +3077,7 @@ app.post("/api/tribunal/reports", auth, (req, res) => {
       category: String(req.body.category ?? ""),
       description: normalizePlainText(req.body.description, 1200),
       evidence,
-      context: roomCode ? { type: "room", roomCode } : { type: "profile" }
+      context: quizContext ? { type: "quiz", quizCode: roomCode } : roomCode ? { type: "room", roomCode } : { type: "profile" }
     });
     const settings = tribunal.settings();
     let openedAutomatically = false;
@@ -5208,6 +5215,7 @@ app.post("/api/admin/users/:id/reset-account", auth, requireAdmin, (req, res) =>
 app.delete("/api/admin/users/:id", auth, requireAdmin, (req, res) => {
   if (req.params.id === req.auth.id) return res.status(400).json({ error: "Tu ne peux pas supprimer ton propre compte administrateur." });
   if (koinStore.hasUnsettledPayment(req.params.id)) return res.status(409).json({ error: "Un paiement Koins est encore en attente ou en litige. Règle cette opération avant de supprimer le compte." });
+  if (readQuizStore().rooms().some(room => room.players.some(player => player.id === req.params.id && !player.abandoned))) return res.status(409).json({ error: "Ce joueur est encore présent dans un salon Quiz actif. Ferme le salon avant de supprimer son compte." });
   const result = updateDb((db) => {
     const target = db.users.find((entry) => entry.id === req.params.id && !entry.guest);
     if (!target) return "missing";
@@ -5241,7 +5249,22 @@ app.delete("/api/admin/users/:id", auth, requireAdmin, (req, res) => {
 
 registerGameImageRoutes({ app, auth, requireAdmin, games, directory: path.join(path.dirname(databaseFilename), "game-images") });
 const mediaLibrary = await registerMediaRoutes({ app, auth, requireAdmin, requireBackOffice, settings: platformSettings, directory: path.join(path.dirname(databaseFilename), "media-library") });
-registerQuizRoutes({ app, auth, getUser, store: readQuizStore, mediaLibrary, mediaLimit: () => platformSettings().mediaUploadMaxMb, publicationAccess: user => userFeatureAccess(user, "editor:publish") });
+await installQuizStarterContent(readQuizStore(), mediaLibrary, path.resolve(__dirname, "../../client/public"));
+registerQuizRoutes({ app, auth, getUser, store: readQuizStore, mediaLibrary, mediaLimit: () => platformSettings().mediaUploadMaxMb, publicationAccess: user => userFeatureAccess(user, "editor:publish"), roomsEnabled: true });
+const quizRuntime = createQuizRuntime({ app, io, auth, store: readQuizStore(), getUser,
+  featureAccess: userFeatureAccess,
+  accountAllowed: user => user && user.active !== false && !activeParentalRevocation(user) && (user.guest || validEmail(user.email) && (!platformSettings().emailVerificationRequired || user.emailVerifiedAt)),
+  xpRules: () => { const config = progressionConfig(readDb()); return { completionXp: config.completionXp, victoryXp: config.victoryXp, completionParticipantXp: config.completionParticipantXp, victoryParticipantXp: config.victoryParticipantXp }; },
+  creditTokens: award => {
+    if (!award.tokens) return;
+    updateDb(db => {
+      const user = db.users.find(row => row.id === award.userId && !row.guest);
+      if (!user || db.transactions.select({ requestId: `quiz:${award.id}` }, { limit: 1 }).length) return;
+      addTokens(db, user.id, award.tokens, { gameId: "kt-quiz", requestId: `quiz:${award.id}`, reason: "quiz-reward" });
+    }, { users: [award.userId], rooms: [], settings: false });
+  }
+});
+process.on("exit", () => quizRuntime.close());
 process.on("exit", () => quizStore?.close());
 const koinStore = useDatabase(createKoinStore);
 const koinDelivery = registerKoinRoutes({app,auth,requireAdmin,store:koinStore,providers:createKoinProviders(),getUser,shopAccess:user=>userFeatureAccess(user,"shop").allowed,website:publicWebsiteUrl,imageAllowed:image=>{const asset=typeof image==="string"&&mediaLibrary.get(image.split("/").at(-1));return asset&&!asset.archived;},getLogo:createDocumentLogoLoader({mediaLibrary,settings:platformSettings,publicDirectory:CLIENT_DIST || path.resolve(__dirname,"../../client/public")})});

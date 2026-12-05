@@ -1,90 +1,46 @@
-# KT Quiz — Socle et cycle de question
+# KT Quiz — Première version jouable
 
-État au 4 décembre 2026. Le développement est lancé ; **la bêta complète n’est pas encore livrée**. Les décisions fonctionnelles D01–D30 sont consignées dans [l’évaluation](KT_Quiz_Evaluation_et_arbitrages.md). Le [cahier des charges original](KT_Quiz_Cahier_des_charges.md) reste inchangé.
+État au 5 décembre 2026. La première version jouable est prête pour publication. Elle ne constitue pas encore la bêta complète du cahier des charges. Les décisions D01–D30 restent consignées dans [l’évaluation](KT_Quiz_Evaluation_et_arbitrages.md).
 
-## Code utilisable dans ce lot
+## Parcours disponibles
 
-- Sélecteur d’univers `/univers`, accueil `/quiz` avec Milo et administration `/quiz/administration`, dans l’enveloppe KTGA existante. Les routes Casino et invitations existantes restent disponibles. Les routes Quiz sont privées pour l’indexation.
-- Stockage SQLite dédié, créé au premier accès Quiz : `<SQLITE_PATH>.quiz.sqlite` ou `QUIZ_DB_PATH`. Schéma versionné, transactions, contrôle des catégories cycliques et révisions de questions conservées. Aucune duplication des comptes ou portefeuilles.
-- Rôles Quiz créateur, modérateur et administrateur. Les administrateurs KTGA sont habilités automatiquement ; le rôle global d’éditeur ne confère aucun droit Quiz. Les invités et comptes désactivés ne reçoivent aucun droit d’administration.
-- Première bibliothèque : catégories et sous-catégories, activation/désactivation, édition des six formats, sélection d’une image existante, brouillons, publication et désactivation de questions, recherche d’énoncés, exports JSON et CSV complets. Ordre attendu modifiable pour la remise en ordre. Une modification concurrente périmée est refusée par le serveur.
-- Contrôles de publication : solution adaptée au format, propositions et identifiants cohérents, image active si nécessaire, énoncé, source, explication, catégorie active, difficulté, auteur serveur et date vérifiée. Points par défaut : 100.
-- Configuration administrable des durées, inventaires, délais et quinze pouvoirs : activation, nom, description, illustration, formats et valeurs numériques validées. La bibliothèque commune de médias est réutilisée ; une route d’envoi d’image est protégée par les droits Quiz et une limite de fréquence.
-- Intégration de la nouvelle base à l’export personnel. Une suppression administrative de compte retire ses rôles et anonymise ses références d’auteur, y compris dans les versions conservées. Les restrictions communes d’édition couvrent les nouvelles routes de contenu.
+- Choix d’univers `/univers`, accueil `/quiz`, salons `/quiz/salon/<code>`, observation `/quiz/observer/<code>` et administration `/quiz/administration`, avec les comptes et portefeuilles KTGA existants. Les routes Casino et leurs invitations sont conservées ; les pages Quiz ne sont pas indexables.
+- Création de salons publics, privés par lien ou code, ou entre amis, pour deux à seize personnes, sans bots et sans mise. Tous les participants doivent être connectés et prêts avant le lancement.
+- Six formats : QCM, vrai/faux, réponse libre, remise en ordre, reconnaissance visuelle avec QCM ou réponse libre, réponses multiples. Les réponses libres sont validées par l’hôte après le verrouillage collectif.
+- Manches, thèmes aléatoires ou choisis/votés, distribution des cartes, quinze pouvoirs, questions doublées, finale et victoire au score ou aux manches. Les réglages sont figés au lancement ; les versions des questions restent consultables après modification du contenu.
+- Chronomètres et scores calculés par le serveur. Les réponses adverses, solutions et cibles privées ne sont communiquées qu’aux phases autorisées. Les réponses peuvent être modifiées jusqu’à l’échéance individuelle ; la rapidité d’un arrivant tardif reste mesurée depuis le départ collectif.
+- Arrivée en cours de partie, reconnexion à la même question, transfert de l’hôte à sa déconnexion ou à son départ, réservation des places et annulation après le délai d’absence collective. Les salons et parties sont persistants ; les connexions sont rétablies après un redémarrage.
+- Arène avec plein écran, vue mobile et bilan détaillé replié par défaut. Lien d’invitation copiable ; observation sans participation.
+- Carrière Quiz, XP et maîtrises par catégorie principale, conservées à la fin de la partie. Les invités et abandons ne reçoivent aucune récompense. L’XP suit les montants de participation/victoire configurés dans KTGA ; les récompenses de classement en Jetons sont réglables dans l’administration Quiz, avec zéro par défaut.
+- Règlement de partie et progression enregistrés ensemble dans la base Quiz. Une file transactionnelle transmet les Jetons au portefeuille commun, avec un reçu unique côté KTGA pour empêcher le double crédit après reprise.
 
-## Modules préparés pour le moteur
+## Contenu et administration
 
-Ces modules sont implémentés et testés, **mais ne sont pas encore reliés à des salons jouables** :
+- Base SQLite dédiée : `QUIZ_DB_PATH`, sinon `<SQLITE_PATH>.quiz.sqlite`. Sauvegarder cette base et la médiathèque avec les données KTGA ; la sauvegarde Debian de `/var/lib/ktga` les couvre lorsque les chemins recommandés sont utilisés.
+- Rôles créateur, modérateur et administrateur Quiz, indépendants du rôle d’éditeur KTGA. Les administrateurs KTGA disposent de tous les droits Quiz.
+- Bibliothèque avec catégories et sous-catégories, six formats, publication contrôlée, versions, recherche et exports JSON/CSV. Les champs obligatoires incluent solution, explication, source, difficulté, auteur serveur et date de vérification.
+- Réglages des délais, inventaires, pouvoirs, illustrations, compatibilités et récompenses. La médiathèque commune et ses contrôles d’envoi sont réutilisés.
+- Propositions de questions par les comptes permanents, limitées à dix par jour et soumises à vérification avant publication. Liste administrative des propositions, signalements de questions et salons actifs ; observation et annulation administrative.
+- Signalement d’un joueur au Tribunal avec contexte de salon Quiz et traces de validation hôte. Exports personnels étendus aux contributions, parties, réponses, progression et récompenses ; anonymisation à la suppression d’un compte.
+- Jeu initial de **34 questions originales** couvrant les six formats : mathématiques, logique et univers KTGA. `QUIZ_STARTER_CONTENT=1` l’installe une seule fois et ouvre les salons ; le marqueur persistant empêche de réinstaller ou de réactiver le Quiz aux démarrages suivants.
 
-| Module | Responsabilité |
-| --- | --- |
-| `server/src/quiz/formats.js` | Validation serveur et normalisation des six réponses ; exactitude QCM/vrai-faux/ordre/multiple ; attente d’un verdict hôte pour réponse libre et visuel libre ; comparaison des modifications effectives. |
-| `server/src/quiz/scoring.js` | Exactitude/rapidité avec arrondis, coefficient de difficulté fourni, multiplicateur maximal, bonus/pénalités, plancher, classements et égalités après temps. Aucun accès aux Jetons ou à l’XP. |
-| `server/src/quiz/powers.js` | Confirmation consommant une carte, ciblage, résolution en ordre serveur, Bouclier par type, Purification, Contre-attaque, chronomètres et calculs des quinze effets. |
-| `server/src/quiz/question-session.js` | Cycle serveur préparation/réponse/validation/correction, réponses séquencées et horodatées à réception, délais individuels/collectifs, consommation unique, validation progressive, reprise d’un instantané JSON et projections distinctes joueur/spectateur. |
-| `server/src/quiz/settings.js` | Valeurs validées, contrôles et copies indépendantes des configurations, compatibilités, répartition des questions entre manches. |
+## Vérifications
 
-Le mélange périodique de Brouillage est calculé dans la projection privée avec des identifiants de propositions stables. Les animations, la distribution aléatoire et les transports restent à brancher dans la machine de partie. Les projections et échéances du cycle de question sont testées localement ; aucun salon Quiz n’est encore exposé par le serveur. Les tests de calcul ne constituent pas une recette multijoueur.
+- **36 tests serveur Quiz** : formats, contenu, droits HTTP, persistance, révisions, confidentialité, score, quinze pouvoirs et interactions, phases et horodatages.
+- Parmi eux, une partie complète avec **seize véritables connexions WebSocket**, un spectateur, des réponses simultanées et un règlement unique ; transfert de validation hôte et reconnexion ; accusés de réception perdus ; départ d’un hôte avec un joueur hors ligne ; arrivée tardive sans nouveau délai ni pouvoir prématuré.
+- Recette sur une véritable instance KTGA isolée dans **deux navigateurs** : création, invitation, états prêts, choix des cartes, deux questions, rechargement pendant la réponse, bilan, progression et versement de 100 Jetons vérifié une seule fois après rechargement.
+- **Ghostery actif** dans les deux navigateurs. Vérification du plein écran, d’un écran 1366 × 768 et du mobile 390 × 844, sans débordement horizontal ni erreur JavaScript.
+- Build client Vite et SSR réussi. Les avertissements de taille de chunks et de ressources de thème résolues à l’exécution ne bloquent pas la compilation.
+- Les suites générales ont aussi été exécutées. Leurs échecs hors Quiz sont conservés dans le journal de recette ; ils ne sont pas comptés comme des tests réussis.
 
-```mermaid
-flowchart LR
-  subgraph installed["Premier lot intégré"]
-    UI["React : univers / accueil / administration"]
-    API["Express : /api/quiz et /api/quiz/admin"]
-    Auth["Authentification KTGA existante"]
-    Rights["Permissions Quiz"]
-    Store[("SQLite Quiz : contenu / versions / rôles / réglages")]
-    Media["Médiathèque KTGA existante"]
-    UI -->|HTTP authentifié| API
-    API --> Auth
-    API --> Rights
-    API --> Store
-    API --> Media
-  end
-  subgraph prepared["Calculs isolés testés : pas encore de salon en ligne"]
-    Formats["Six formats"]
-    Score["Score et départages"]
-    Powers["Quinze pouvoirs"]
-    Config["Configuration validée"]
-    Powers --> Score
-    Powers --> Config
-  end
-```
+Preuves de recette : [résultats](../previews/quiz-playable-20261204/1796456075992/results.json), [question sur ordinateur](../previews/quiz-playable-20261204/1796456075992/question-laptop.png), [plein écran](../previews/quiz-playable-20261204/1796456075992/question-fullscreen.png), [mobile](../previews/quiz-playable-20261204/1796456075992/question-mobile.png), [bilan](../previews/quiz-playable-20261204/1796456075992/bilan-desktop.png).
 
-Cycle implémenté dans `question-session.js`, encore indépendant des transports :
+## Publication
 
-```mermaid
-stateDiagram-v2
-  [*] --> Preparation
-  Preparation --> Reponses : échéance de préparation
-  Reponses --> Validation : délai collectif, réponses libres présentes
-  Reponses --> Correction : délai collectif, correction automatique
-  Validation --> Validation : verdict hôte pour un participant
-  Validation --> Correction : tous les verdicts reçus
-  Correction --> Complete : délai de correction
-  Complete --> [*]
-```
+`deploy/debian/update-quiz.sh` publie une sélection explicite de fichiers depuis une préparation `/var/tmp/ktga-quiz-release-*` et son manifeste. Il reconstruit avec les sources et réglages actuellement en ligne, vérifie les empreintes avant la bascule, attend qu’aucune table Casino ni aucun salon Quiz ne soit ouvert, sauvegarde le code, le site, la configuration et les bases concernées, puis redémarre le service. Un échec de démarrage ou des contrôles publics restaure le code et la configuration précédents. Les anciens fichiers statiques restent disponibles pour les onglets déjà ouverts.
 
-Pendant les réponses, chaque joueur possède son échéance propre. Aucun événement « tous ont répondu » ne déclenche la correction. La validation humaine n’a pas d’échéance automatique ; le service de salon devra déclencher son changement d’hôte à la déconnexion.
+## Suite pour la bêta complète
 
-## Vérifications réalisées
+La première version n’intègre pas encore le matchmaking automatique, le classé Quiz, les classements publics, les succès Quiz, les packs et opérations groupées de contenu, la détection de doublons ni un workflow complet de traitement des signalements. Les maîtrises sont exprimées en XP ; leurs courbes et titres propres restent à définir. Les gains d’action détaillés et la présentation des cosmétiques Quiz restent à compléter.
 
-- 37 tests serveur ciblés : contenu, permissions HTTP, exports, persistance/révisions, anonymisation, formats, score, pouvoirs, restrictions d’édition et demandes de données existantes. Onze tests couvrent spécifiquement le cycle de question, dont une simulation de seize participants, la confidentialité, l’absence de fin anticipée et la reprise JSON ; ce ne sont pas seize connexions réseau réelles.
-- 50 tests de non-régression ciblés sur les modules et noyau Casino, l’entrée et le cycle de vie des salons.
-- 12 tests client : navigation existante, routes Quiz, préfixes de déploiement et métadonnées.
-- Parcours navigateur sur une véritable instance KTGA isolée : choix d’univers, catégorie, publication, modification puis rechargement, export, attribution de rôle puis rechargement, modification des réglages et de Sabotage puis rechargement.
-- Bibliothèque et éditeur en 1366 × 768, 1920 × 1080 et 390 × 844 ; absence de débordement horizontal. Réglages également contrôlés sur mobile. Ghostery activé pendant le parcours ; aucun nouveau bloc attendu n’est masqué.
-- Build Vite client et SSR réussi. Les avertissements de taille de chunks, d’import Discord mixte et de feuille de thème résolue à l’exécution ne sont pas des erreurs de build.
-
-Captures : [sélecteur d’univers](../previews/quiz-content-20261204/1796418815173/univers-desktop.png), [bibliothèque mobile](../previews/quiz-content-20261204/1796418815173/bibliotheque-mobile.png), [réglages mobile](../previews/quiz-content-20261204/1796418815173/reglages-mobile.png), [résultat du parcours](../previews/quiz-content-20261204/1796418815173/results.json).
-
-## Suite nécessaire avant la bêta
-
-1. Machine de partie persistante assemblant le cycle de question testé ; création et accès aux salons, disponibilité, états Prêt, thèmes et vote, distribution, six écrans de réponse, branchement des échéances et projections privées Socket.IO.
-2. Reconnexion, réservations, transfert d’hôte à la déconnexion, arrivées tardives, annulation et reprise après redémarrage ; test réel à deux et seize clients. Le transfert technique au sein d’une question est disponible ; son déclenchement reste à relier à la présence du salon.
-3. Pouvoirs reliés à l’inventaire et aux phases, animations, ciblage privé, absence de double consommation sur les reprises réseau et recette des interactions.
-4. Contributions, recherche/filtres et opérations groupées, packs, doublons, statistiques et signalements de questions, supervision et Tribunal.
-5. Carrière, maîtrises principales, succès, récompenses de classement configurables et versements idempotents entre bases. Aucun versement Quiz n’existe dans ce lot.
-6. Recette des parcours complets, plein écran de l’arène, accessibilité, sauvegarde/restauration, confidentialité réseau, charge et non-régression globale Casino.
-
-KT Quiz est désactivé par défaut ; `features.rooms` reste faux. L’ouverture des réglages ne rend donc aucun salon disponible et ne redirige pas automatiquement l’accueil Casino. Aucune capacité de charge ni validation multijoueur n’est annoncée. Ce lot n’a pas été déployé en production : la première ouverture publique reste la bêta complète prévue par le cahier des charges.
+La reconnexion a été testée, mais la recette de panne et de restauration du processus complet reste à élargir. Les scénarios média indisponible, la modération approfondie et la charge au-delà d’un salon de seize participants demandent une validation distincte. Aucune capacité maximale de production n’est annoncée.

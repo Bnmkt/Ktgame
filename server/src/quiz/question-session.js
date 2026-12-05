@@ -33,10 +33,10 @@ function correct(session, at) {
     const record = session.answers[player.id];
     const accuracy = quizAnswerAccuracy(session.question, record.value, session.verdicts[player.id] ?? undefined);
     if (accuracy === null) throw new Error("Validation humaine incomplète.");
-    return { ...player, accuracy, elapsedMs: record.value === null ? session.collectiveDeadline - session.startedAt : record.effectiveAt - session.startedAt };
+    return { ...player, accuracy, elapsedMs: player.joinedAfterLock ? 0 : record.value === null ? session.collectiveDeadline - session.startedAt : record.effectiveAt - session.startedAt };
   });
   const scores = scoreQuizPowerQuestion({ question: session.question, players, effects: session.effects, rules: session.rules, normalDurationMs: session.normalDurationMs, multipliers: session.multipliers });
-  session.results = players.map(player => ({ ...scores.find(row => row.playerId === player.id), accuracy: player.accuracy, elapsedMs: player.elapsedMs, answer: session.answers[player.id].value }));
+  session.results = players.map(player => ({ ...scores.find(row => row.playerId === player.id), participated: !player.joinedAfterLock, accuracy: player.accuracy, elapsedMs: player.elapsedMs, answer: session.answers[player.id].value }));
   for (const player of session.players) {
     const result = session.results.find(row => row.playerId === player.id);
     player.score = result.total; player.seriesActive = result.seriesActive; player.seriesLength = result.seriesLength;
@@ -115,6 +115,19 @@ function shuffledOptions(session, id, now) {
   return options;
 }
 
+export function joinQuizQuestionSession(previous, player) {
+  if (participant(previous, player.id)) return structuredClone(previous);
+  const session = structuredClone(previous);
+  if (session.players.length >= 16) fail("La question est complète.");
+  session.players.push({ id: player.id, pseudo: player.pseudo, score: player.score, inventory: [...player.inventory],
+    abandoned: false, silenced: false, powerEligible: false, seriesActive: false, seriesLength: 0,
+    joinedAfterLock: !["preparation", "answer"].includes(session.phase) });
+  session.answers[player.id] = { value: null, sequence: 0, effectiveAt: null }; session.verdicts[player.id] = null;
+  if (session.effects) session.effects[player.id] = { attacks: [], blocked: [], powerId: null, targetId: null, silenceNext: false,
+    sabotage: false, shuffled: false, cursed: false, counterPenalty: 0, shieldType: null, durationMs: session.collectiveDeadline - session.startedAt };
+  return session;
+}
+
 // Socket/HTTP adapters must use this projection, never serialize the private session.
 export function quizQuestionSessionView(session, playerId, now) {
   timestamp(now);
@@ -130,7 +143,7 @@ export function quizQuestionSessionView(session, playerId, now) {
     ...(session.results ? { results: session.results.map(({ playerId: id, accuracy, elapsedMs, answer, delta, total, bonusPoints, penaltyPoints }) => ({ playerId: id, accuracy, elapsedMs, answer: structuredClone(answer), delta, total, bonusPoints, penaltyPoints })) } : {}) };
   if (me) {
     const effect = session.effects?.[me.id];
-    view.me = { inventory: [...me.inventory], silenced: me.silenced, answer: structuredClone(session.answers[me.id]),
+    view.me = { inventory: [...me.inventory], silenced: me.silenced, powerEligible: me.powerEligible !== false, answer: structuredClone(session.answers[me.id]),
       play: structuredClone(session.plays.find(play => play.playerId === me.id) ?? null),
       deadline: effect ? session.startedAt + effect.durationMs : null,
       canAnswer: phaseAnswer && !me.abandoned && now < session.startedAt + effect.durationMs,

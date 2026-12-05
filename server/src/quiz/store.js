@@ -21,6 +21,12 @@ export function createQuizStore(filename) {
     CREATE TABLE IF NOT EXISTS quiz_question_versions(question_id TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(question_id,revision));
     CREATE TABLE IF NOT EXISTS quiz_events(id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,type TEXT NOT NULL,target_id TEXT NOT NULL,data TEXT NOT NULL,created_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS quiz_events_time ON quiz_events(created_at);`);
+  db.exec(`CREATE TABLE IF NOT EXISTS quiz_rooms(code TEXT PRIMARY KEY,id TEXT NOT NULL,revision INTEGER NOT NULL,status TEXT NOT NULL,data TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS quiz_rooms_status ON quiz_rooms(status);
+    CREATE TABLE IF NOT EXISTS quiz_settlements(match_id TEXT PRIMARY KEY,created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS quiz_profiles(user_id TEXT PRIMARY KEY,data TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS quiz_rewards(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,tokens INTEGER NOT NULL,state TEXT NOT NULL,data TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS quiz_question_reports(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,question_id TEXT NOT NULL,data TEXT NOT NULL,UNIQUE(user_id,question_id));`);
   db.prepare("INSERT OR IGNORE INTO quiz_meta VALUES('schema_version','1')").run();
   if (db.prepare("SELECT value FROM quiz_meta WHERE key='schema_version'").get().value !== "1") { db.close(); throw new Error("Version de base KT Quiz non prise en charge."); }
   db.prepare("INSERT OR IGNORE INTO quiz_meta VALUES('settings',?)").run(JSON.stringify({ enabled: false, maintenance: false, questionFormats: ["qcm", "boolean", "free", "order", "visual", "multiple"] }));
@@ -32,15 +38,62 @@ export function createQuizStore(filename) {
   };
   const categories = () => db.prepare("SELECT id,parent_id AS parentId,name,enabled,updated_at AS updatedAt FROM quiz_categories ORDER BY name,id").all().map(row => ({ ...row, enabled: Boolean(row.enabled) }));
   const question = id => { const row = db.prepare("SELECT data FROM quiz_questions WHERE id=?").get(id); return row ? JSON.parse(row.data) : null; };
-  const settings = () => { const current = JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='settings'").get().value); return { ...current, rules: normalizeQuizRules(current.rules ?? {}) }; };
+  const settings = () => { const current = JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='settings'").get().value); return { ...current, rewards: Array(16).fill(0), ...current, rules: normalizeQuizRules(current.rules ?? {}) }; };
+  const room = code => { const row = db.prepare("SELECT data FROM quiz_rooms WHERE code=?").get(code); return row ? JSON.parse(row.data) : null; };
+  const profile = id => JSON.parse(db.prepare("SELECT data FROM quiz_profiles WHERE user_id=?").get(id)?.data ?? '{"xp":0,"games":0,"wins":0,"themes":{}}');
   return {
     close: () => db.close(),
-    settings, categories, question,
+    settings, categories, question, room, profile,
+    meta: key => db.prepare("SELECT value FROM quiz_meta WHERE key=?").get(key)?.value,
+    setMeta: (key, value) => db.prepare("INSERT INTO quiz_meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(key, value),
+    rooms: () => db.prepare("SELECT data FROM quiz_rooms WHERE status IN ('waiting','playing')").all().map(row => JSON.parse(row.data)),
+    purgeRooms: at => db.prepare("DELETE FROM quiz_rooms WHERE status NOT IN ('waiting','playing') AND coalesce(json_extract(data,'$.finishedAt'),json_extract(data,'$.createdAt')) < ?").run(at - 7 * 86400000),
+    saveRoom(input) {
+      return transaction(() => {
+        const previous = room(input.code);
+        if (previous && previous.revision !== input.revision) error("Le salon a changé.", 409);
+        const next = structuredClone(input); next.revision++;
+        if (next.status === "finished" && !db.prepare("SELECT 1 FROM quiz_settlements WHERE match_id=?").get(next.matchId)) {
+          next.awards = {};
+          for (const player of next.players.filter(row => !row.abandoned && !row.guest)) {
+            const rank = next.ranking.find(row => row.id === player.id), progress = profile(player.id);
+            const extra = Math.max(0, next.players.length - 1), rules = next.xpRules ?? { completionXp: 20, victoryXp: 25, completionParticipantXp: 10, victoryParticipantXp: 5 };
+            const xp = next.history.length ? rules.completionXp + extra * rules.completionParticipantXp + (rank?.winner ? rules.victoryXp + extra * rules.victoryParticipantXp : 0) : 0;
+            progress.xp = Math.min(1000000000, progress.xp + xp); progress.games++; if (rank?.winner) progress.wins++;
+            const themes = new Map();
+            for (const record of next.history) if (record.results.some(result => result.playerId === player.id)) {
+              const theme = next.reserve.find(ref => ref.id === record.question.id)?.rootId ?? record.question.categoryId;
+              themes.set(theme, (themes.get(theme) ?? 0) + 1);
+            }
+            const count = [...themes.values()].reduce((sum, value) => sum + value, 0); let remainder = xp;
+            for (const [theme, appearances] of themes) { const award = Math.floor(xp * appearances / count); progress.themes[theme] = (progress.themes[theme] ?? 0) + award; remainder -= award; }
+            if (themes.size) { const first = themes.keys().next().value; progress.themes[first] += remainder; }
+            db.prepare("INSERT INTO quiz_profiles VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data").run(player.id, JSON.stringify(progress));
+            const tokens = next.history.length ? next.rewardRules?.[(rank?.rank ?? 17) - 1] ?? 0 : 0;
+            const award = { id: `${next.matchId}:${player.id}`, userId: player.id, matchId: next.matchId, tokens, xp };
+            next.awards[player.id] = award;
+            db.prepare("INSERT OR IGNORE INTO quiz_rewards VALUES(?,?,?,'pending',?)").run(award.id, player.id, tokens, JSON.stringify(award));
+          }
+          db.prepare("INSERT INTO quiz_settlements VALUES(?,?)").run(next.matchId, new Date().toISOString());
+        }
+        db.prepare("INSERT INTO quiz_rooms VALUES(?,?,?,?,?) ON CONFLICT(code) DO UPDATE SET revision=excluded.revision,status=excluded.status,data=excluded.data").run(next.code, next.id, next.revision, next.status, JSON.stringify(next));
+        return next;
+      });
+    },
+    pendingRewards: () => db.prepare("SELECT data FROM quiz_rewards WHERE state='pending' LIMIT 32").all().map(row => JSON.parse(row.data)),
+    rewardDelivered: id => db.prepare("UPDATE quiz_rewards SET state='delivered' WHERE id=?").run(id),
+    reportQuestion(userId, questionId, description) {
+      const text = quizText(description, 2000); if (text.length < 10 || !question(questionId)) error("Décris le problème en au moins dix caractères.");
+      db.prepare("INSERT OR IGNORE INTO quiz_question_reports VALUES(?,?,?,?)").run(randomUUID(), userId, questionId, JSON.stringify({ userId, questionId, description: text, at: new Date().toISOString() }));
+      return { ok: true };
+    },
+    reports: () => db.prepare("SELECT id,data FROM quiz_question_reports ORDER BY rowid DESC LIMIT 200").all().map(row => ({ id: row.id, ...JSON.parse(row.data) })),
     updateSettings(input, actor) {
       objectInput(input);
       const current = settings();
       for (const key of ["enabled", "maintenance"]) if (Object.hasOwn(input, key)) { if (typeof input[key] !== "boolean") error("Réglage invalide."); current[key] = input[key]; }
       if (Object.hasOwn(input, "rules")) current.rules = normalizeQuizRules(input.rules, current.rules);
+      if (Object.hasOwn(input, "rewards")) { if (!Array.isArray(input.rewards) || input.rewards.length !== 16 || input.rewards.some(value => !Number.isSafeInteger(value) || value < 0 || value > 10000)) error("Récompenses de classement invalides."); current.rewards = input.rewards; }
       return transaction(() => { db.prepare("UPDATE quiz_meta SET value=? WHERE key='settings'").run(JSON.stringify(current)); event(actor, "settings.updated", "settings"); return current; });
     },
     roles: id => JSON.parse(db.prepare("SELECT roles FROM quiz_roles WHERE user_id=?").get(id)?.roles ?? "[]"),
@@ -80,7 +133,19 @@ export function createQuizStore(filename) {
     questionVersion(id, revision) { const row = db.prepare("SELECT data FROM quiz_question_versions WHERE question_id=? AND revision=?").get(id, revision); return row ? JSON.parse(row.data) : null; },
     deleteForUser(id) {
       return transaction(() => {
+        for (const record of db.prepare("SELECT code,data FROM quiz_rooms WHERE EXISTS(SELECT 1 FROM json_each(json_extract(data,'$.players')) p WHERE json_extract(p.value,'$.id')=?)").all(id)) {
+          const value = JSON.parse(record.data), anonymous = `deleted-${randomUUID()}`;
+          for (const player of [...value.players, ...(value.ranking ?? []), ...(value.session?.players ?? []), ...value.summaries.flatMap(row => row.players)]) if (player.id === id) player.pseudo = "Joueur supprimé";
+          for (const row of value.history) for (const result of row.results) if (result.playerId === id) result.answer = null;
+          if (value.session?.answers?.[id]) value.session.answers[id].value = null;
+          for (const key of Object.keys(value.receipts)) if (key.startsWith(`${id}:`)) delete value.receipts[key];
+          const redact = input => Array.isArray(input) ? input.map(redact) : input && typeof input === "object" ? Object.fromEntries(Object.entries(input).map(([key, entry]) => [key === id ? anonymous : key, redact(entry)])) : input === id ? anonymous : input;
+          db.prepare("UPDATE quiz_rooms SET data=? WHERE code=?").run(JSON.stringify(redact(value)), record.code);
+        }
         db.prepare("DELETE FROM quiz_roles WHERE user_id=?").run(id);
+        db.prepare("DELETE FROM quiz_profiles WHERE user_id=?").run(id);
+        db.prepare("DELETE FROM quiz_question_reports WHERE user_id=?").run(id);
+        db.prepare("DELETE FROM quiz_rewards WHERE user_id=?").run(id);
         db.prepare("UPDATE quiz_roles SET updated_by='deleted-user' WHERE updated_by=?").run(id);
         // Keep the published content and its revisions while removing the account reference.
         for (const table of ["quiz_questions", "quiz_question_versions"]) db.prepare(`UPDATE ${table} SET data=json_set(data,'$.authorId','deleted-user') WHERE json_extract(data,'$.authorId')=?`).run(id);

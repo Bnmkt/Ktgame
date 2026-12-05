@@ -42,6 +42,17 @@ try {
     rows("quiz-questions-creees", quiz, "SELECT data FROM quiz_questions WHERE json_extract(data,'$.authorId')=? ORDER BY updated_at", [userId], row => JSON.parse(row.data));
     rows("quiz-versions-creees", quiz, "SELECT data FROM quiz_question_versions WHERE json_extract(data,'$.authorId')=? ORDER BY created_at", [userId], row => JSON.parse(row.data));
     rows("quiz-actions", quiz, "SELECT type,created_at FROM quiz_events WHERE actor_id=? ORDER BY created_at");
+    if (quiz.prepare("SELECT 1 FROM sqlite_master WHERE name='quiz_profiles'").get()) {
+      rows("quiz-carriere", quiz, "SELECT data FROM quiz_profiles WHERE user_id=?", [userId], row => JSON.parse(row.data));
+      rows("quiz-recompenses", quiz, "SELECT data,state FROM quiz_rewards WHERE user_id=?", [userId], row => ({ ...JSON.parse(row.data), state: row.state }));
+      rows("quiz-signalements-questions", quiz, "SELECT data FROM quiz_question_reports WHERE user_id=?", [userId], row => JSON.parse(row.data));
+      rows("quiz-parties", quiz, "SELECT data FROM quiz_rooms WHERE EXISTS(SELECT 1 FROM json_each(json_extract(data,'$.players')) p WHERE json_extract(p.value,'$.id')=?)", [userId], row => {
+        const room = JSON.parse(row.data);
+        return { code: room.code, name: room.name, status: room.status, player: room.players.find(player => player.id === userId),
+          answer: room.session?.answers?.[userId] ?? null,
+          history: room.history.map(record => ({ round: record.round, questionId: record.question.id, prompt: record.question.prompt, result: record.results.find(result => result.playerId === userId) ?? null })) };
+      });
+    }
   }
   if (main.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='koin_wallets'").get()) {
     rows("koins-portefeuille", main, "SELECT balance,blocked FROM koin_wallets WHERE user_id=?");

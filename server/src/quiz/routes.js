@@ -3,8 +3,9 @@ import rateLimit from "express-rate-limit";
 import { quizCan, quizPermissions, quizRoleIds } from "./permissions.js";
 import { quizFormats, quizVersion } from "../../../client/src/features/quiz/catalog.js";
 import { mediaUploadLimit } from "../services/media-library.js";
+import { normalizeQuizQuestion } from "./questions.js";
 
-export function registerQuizRoutes({ app, auth, getUser, store: loadStore, mediaLibrary, mediaLimit = () => 5, publicationAccess = () => ({ allowed: true }) }) {
+export function registerQuizRoutes({ app, auth, getUser, store: loadStore, mediaLibrary, mediaLimit = () => 5, publicationAccess = () => ({ allowed: true }), roomsEnabled = false }) {
   const store = () => typeof loadStore === "function" ? loadStore() : loadStore;
   const actor = req => getUser(req.auth?.id);
   const wrap = handler => (req, res, next) => Promise.resolve().then(() => handler(req, res)).catch(error => {
@@ -34,7 +35,7 @@ export function registerQuizRoutes({ app, auth, getUser, store: loadStore, media
     const settings = store().settings();
     res.json({ version: quizVersion, enabled: settings.enabled, maintenance: settings.maintenance, formats: quizFormats,
       categories: store().categories().filter(row => row.enabled), published: store().summary().published,
-      features: { library: true, rooms: false, ranked: false, leaderboards: false } });
+      features: { library: true, rooms: roomsEnabled, ranked: false, leaderboards: false }, defaultRules: { totalQuestions: settings.rules.totalQuestions, rounds: settings.rules.rounds } });
   }));
   app.get("/api/quiz/me", auth, wrap((req, res) => {
     const user = actor(req);
@@ -86,6 +87,20 @@ export function registerQuizRoutes({ app, auth, getUser, store: loadStore, media
     res.json(store().saveQuestion(req.body, actor(req).id, req.params.id));
   }));
   app.get("/api/quiz/admin/media", auth, access("content:read"), wrap((_req, res) => res.json(mediaLibrary.list())));
+  app.get("/api/quiz/admin/reports", auth, access("reports:manage"), wrap((_req, res) => res.json(store().reports())));
+  app.get("/api/quiz/admin/rooms", auth, access("rooms:observe"), wrap((_req, res) => res.json(store().rooms().map(room => ({ code: room.code, name: room.name, status: room.status, players: room.players.length })))));
+  app.get("/api/quiz/contributions", auth, wrap((req, res) => {
+    const user = actor(req); if (!user || user.guest) return res.status(403).json({ error: "Un compte permanent est nécessaire." });
+    const usedMedia = new Set(store().questions({ status: "published" }).map(row => row.mediaId).filter(Boolean));
+    res.json({ questions: store().questions().filter(row => row.authorId === user.id), categories: store().categories().filter(row => row.enabled), media: mediaLibrary.list().filter(row => usedMedia.has(row.id)).map(({ id, name }) => ({ id, name })) });
+  }));
+  const contributions = rateLimit({ windowMs: 86400000, limit: 10, keyGenerator: req => req.auth.id, standardHeaders: "draft-7", legacyHeaders: false });
+  app.post("/api/quiz/contributions", auth, contributions, wrap((req, res) => {
+    const user = actor(req); if (!user || user.guest) return res.status(403).json({ error: "Un compte permanent est nécessaire." });
+    const draft = normalizeQuizQuestion({ ...req.body, status: "published" }, null, user.id);
+    if (draft.mediaId) { const image = mediaLibrary.get(draft.mediaId); if (!image || image.archived) return res.status(400).json({ error: "Image indisponible." }); }
+    res.status(201).json(store().saveQuestion({ ...draft, status: "pending" }, user.id));
+  }));
   const uploads = rateLimit({ windowMs: 60000, limit: 12, standardHeaders: "draft-7", legacyHeaders: false });
   app.post("/api/quiz/admin/media", auth, access("media:write"), uploads, (req, res, next) => express.raw({ type: ["image/png", "image/jpeg", "image/webp", "image/gif"], limit: mediaUploadLimit(mediaLimit()) * 1024 * 1024 })(req, res, next), wrap(async (req, res) => {
     res.status(201).json(await mediaLibrary.save(req.body, req.get("Content-Type")?.split(";")[0], req.get("X-File-Name"), actor(req).id));

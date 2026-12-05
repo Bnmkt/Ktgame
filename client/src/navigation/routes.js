@@ -1,9 +1,9 @@
-const paths = { universes: "univers", quiz: "quiz", "quiz-admin": "quiz/administration", lobby: "", games: "jeux", page: "pages", profile: "profil", shop: "shop", leaderboard: "classements", tribunal: "tribunal", admin: "admin", faq: "faq", guide: "guide", patchnotes: "patchnotes", status: "status", bugs: "bugs", room: "table", spectator: "observer", event: "evenement", terms: "conditions", legal: "mentions-legales", privacy: "confidentialite", cookies: "cookies", parents: "parents" };
+const paths = { universes: "univers", quiz: "quiz", "quiz-admin": "quiz/administration", "quiz-room": "quiz/salon", "quiz-observer": "quiz/observer", lobby: "", games: "jeux", page: "pages", profile: "profil", shop: "shop", leaderboard: "classements", tribunal: "tribunal", admin: "admin", faq: "faq", guide: "guide", patchnotes: "patchnotes", status: "status", bugs: "bugs", room: "table", spectator: "observer", event: "evenement", terms: "conditions", legal: "mentions-legales", privacy: "confidentialite", cookies: "cookies", parents: "parents" };
 
 export function appPath(view, id = "", base = import.meta.env?.BASE_URL ?? "/") {
   const prefix = `/${base.replace(/^\/+|\/+$/g, "")}`.replace(/\/$/, "");
   const segment = paths[view] ?? "";
-  return `${prefix}/${segment}${["games", "page", "room", "spectator", "event", "bugs"].includes(view) && id ? `/${encodeURIComponent(id)}` : ""}`;
+  return `${prefix}/${segment}${["games", "page", "room", "spectator", "event", "bugs", "quiz-room", "quiz-observer"].includes(view) && id ? `/${encodeURIComponent(id)}` : ""}`;
 }
 
 export function readRoute(location, base = import.meta.env?.BASE_URL ?? "/") {
@@ -22,6 +22,7 @@ export function readRoute(location, base = import.meta.env?.BASE_URL ?? "/") {
     const view = Object.keys(paths).find((key) => paths[key] === parts[0]);
     if (["games", "profile", "shop", "leaderboard", "tribunal", "admin", "faq", "guide", "patchnotes", "status", "bugs", "terms", "legal", "privacy", "cookies", "parents"].includes(view)) return { view };
   }
+  if (parts.length === 3 && parts[0] === "quiz" && ["salon", "observer"].includes(parts[1]) && /^[A-Za-z0-9]{8,16}$/.test(parts[2])) return { view: parts[1] === "salon" ? "quiz-room" : "quiz-observer", id: parts[2].toUpperCase() };
   if (parts.length === 2 && parts[0] === "quiz" && parts[1] === "administration") return { view: "quiz-admin" };
   if (parts.length === 2 && parts[0] === "jeux" && /^[a-zA-Z0-9_-]+$/.test(parts[1])) return { view: "games", id: parts[1] };
   if (parts.length === 2 && parts[0] === "pages" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(parts[1]) && parts[1].length <= 80) return { view: "page", id: parts[1] };
