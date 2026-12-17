@@ -7,11 +7,15 @@ import { Mascot } from "../components/mascots/Mascot.jsx";
 import { registerOfflineWorker } from "./install.js";
 import { normalizeResources, prepareResources, RESOURCE_CACHE } from "./resources.js";
 import "./resource-preparation.css";
+import { useQuizImmersive } from "../features/quiz/quiz-immersive.js";
 
 const PreparationContext = createContext(false);
+const ResourceStatusContext = createContext(null);
 export const useResourcePreparation = () => useContext(PreparationContext);
+export const useResourceStatus = () => useContext(ResourceStatusContext);
 
 export function ResourcePreparation({ children, enabled = import.meta.env.PROD }) {
+  const quizImmersive = useQuizImmersive();
   const { t } = useLocale();
   const [state, setState] = useState(null), [foreground, setForeground] = useState(true), [attempt, setAttempt] = useState(0);
   const [show, setShow] = useState(false), [finished, setFinished] = useState(!enabled);
@@ -50,15 +54,16 @@ export function ResourcePreparation({ children, enabled = import.meta.env.PROD }
   const visible = preparing && show && state && state.completed < state.total;
   const progress = state?.total ? Math.round(state.completed / state.total * 100) : 0;
   const failed = finished && state && (state.failed || state.storageFull);
-  return <PreparationContext.Provider value={preparing}>
+  const retry = () => { setState(null); setShow(false); setAttempt(value => value + 1); };
+  return <ResourceStatusContext.Provider value={{ failed: Boolean(failed && foreground), retry }}><PreparationContext.Provider value={preparing}>
     {children}
-    {visible && <Dialog title={t("Préparation du casino")} className="resource-preparation-dialog" onClose={enter}>
+    {visible && !quizImmersive && <Dialog title={t("Préparation du casino")} className="resource-preparation-dialog" onClose={enter}>
       <div className="resource-preparation-scene"><Mascot cycle="preparation" cycleInterval={3500} priority/><div><span className="eyebrow">KTGA.ME</span><h2>{t("La prochaine partie n’attend que toi.")}</h2><p>{t("Images, sons et jeux se préparent sur cet appareil.")}</p></div></div>
       <div className="resource-preparation-progress"><Download size={18}/><strong>{progress}%</strong><span>{state.completed} / {state.total}</span></div>
       <progress max={state.total} value={state.completed} aria-label={t("Ressources prêtes")}/>
       <p className="resource-preparation-detail" role="status">{t("{value0} ressources déjà en cache", { value0:state.cached })} · {(state.bytes / 1048576).toFixed(1)} {t("Mo téléchargés")}</p>
       <footer><button type="button" onClick={enter}>{t("Entrer dans le casino")}<ArrowRight size={18}/></button></footer>
     </Dialog>}
-    {failed && foreground && <div className="resource-preparation-retry" role="status"><span>{t("Certaines ressources seront chargées à leur ouverture.")}</span><button type="button" className="secondary" onClick={() => { setState(null); setShow(false); setAttempt(value => value + 1); }}><RotateCcw size={16}/>{t("Réessayer")}</button><button type="button" className="secondary" onClick={enter}>{t("Fermer")}</button></div>}
-  </PreparationContext.Provider>;
+    {failed && foreground && !quizImmersive && <div className="resource-preparation-retry" role="status"><span>{t("Certaines ressources seront chargées à leur ouverture.")}</span><button type="button" className="secondary" onClick={retry}><RotateCcw size={16}/>{t("Réessayer")}</button><button type="button" className="secondary" onClick={enter}>{t("Fermer")}</button></div>}
+  </PreparationContext.Provider></ResourceStatusContext.Provider>;
 }

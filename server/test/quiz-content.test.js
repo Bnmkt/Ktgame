@@ -133,7 +133,7 @@ test("actual HTTP permissions, exports, publication and malformed requests stay 
     const row = published("qcm", { categoryId: category.data.id, prompt: "=Question" });
     const saved = await request("creator", "/admin/questions", "POST", row); assert.equal(saved.status, 201, JSON.stringify(saved.data));
     const catalog = (await request(null, "")).data;
-    assert.deepEqual(catalog.coverage, [{ categoryId: category.data.id, format: "qcm", count: 1 }]);
+    assert.deepEqual(catalog.coverage, [{ categoryId: category.data.id, format: "qcm", difficulty: "medium", count: 1, freeCompatibleCount: 1 }]);
     assert.equal(JSON.stringify(catalog).includes("solution"), false);
     assert.equal((await request("creator", `/admin/questions/${saved.data.id}`, "PATCH", { revision: 0, prompt: "Conflict" })).status, 409);
     users.creator.publicationBlocked = true;

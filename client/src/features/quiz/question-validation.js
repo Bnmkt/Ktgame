@@ -1,3 +1,4 @@
+import { isQuizLocation, quizLocationIssue } from "./quiz-location.js";
 import { quizAnswerKind } from "./catalog.js";
 
 export const quizAnswerKey = value => String(value ?? "").normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("fr");
@@ -7,6 +8,16 @@ export function quizQuestionIssue(question, { publication = false } = {}) {
   const kind = quizAnswerKind(question);
   if (!question.prompt?.trim() || !question.categoryId) return "Renseigne l’énoncé et choisis une catégorie.";
   if (format === "visual" && !mediaId) return "Une question visuelle exige une image.";
+  if (isQuizLocation(question)) {
+    if (!mediaId || format === "locate" && !question.targetMediaId) return "Choisis les images de cette question.";
+    const issue = quizLocationIssue(solution); if (issue) return issue;
+    if (format === "locate") {
+      if (!solution.reference?.trim()) return "Renseigne le nom du jeu attendu.";
+      if (!Number.isFinite(solution.recognitionWeight) || solution.recognitionWeight < .01 || solution.recognitionWeight > .99) return "La part du nom doit être comprise entre 1 et 99 %.";
+      const keys = [solution.reference, ...(solution.variants ?? [])].map(quizAnswerKey);
+      if (keys.some(key => !key) || new Set(keys).size !== keys.length) return "Les noms acceptés doivent être non vides et distincts.";
+    }
+  }
   if (["qcm", "multiple", "order"].includes(kind)) {
     if (options.length < 2 || options.some(option => !option.text.trim())) return "Complète au moins deux propositions.";
     const answers = options.map(option => quizAnswerKey(option.text));

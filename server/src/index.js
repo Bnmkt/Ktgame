@@ -1,3 +1,5 @@
+import { grantQuizCosmetic } from "./quiz/shop.js";
+import { quizCan as canManageQuizTheme } from "./quiz/permissions.js";
 import "./services/reset-bootstrap.js";
 import { createQuizStore } from "./quiz/store.js";
 import { registerQuizRoutes } from "./quiz/routes.js";
@@ -5252,8 +5254,19 @@ registerGameImageRoutes({ app, auth, requireAdmin, games, directory: path.join(p
 const mediaLibrary = await registerMediaRoutes({ app, auth, requireAdmin, requireBackOffice, settings: platformSettings, directory: path.join(path.dirname(databaseFilename), "media-library") });
 await installQuizStarterContent(readQuizStore(), mediaLibrary, path.resolve(__dirname, "../../client/public"));
 readQuizStore().seedAmbiences();
-registerQuizRoutes({ app, auth, getUser, searchAccounts: query => searchQuizAccounts(readDb().users, query), store: readQuizStore, mediaLibrary, mediaLimit: () => platformSettings().mediaUploadMaxMb, publicationAccess: user => userFeatureAccess(user, "editor:publish"), roomsEnabled: true });
+registerQuizRoutes({ app, auth, getUser, searchAccounts: query => searchQuizAccounts(readDb().users, query), store: readQuizStore, mediaLibrary, mediaLimit: () => platformSettings().mediaUploadMaxMb, publicationAccess: user => userFeatureAccess(user, "editor:publish"), roomsEnabled: true,
+  shopAccess: user => userFeatureAccess(user, "shop").allowed,
+  mutateQuizUser: (id, work) => updateDb(db => {
+    const user = db.users.find(row => row.id === id);
+    if (!user || user.guest || user.active === false) throw Object.assign(new Error("Boutique indisponible pour ce compte."), { status: 403 });
+    return work(user, (amount, itemId) => { if (amount) addTokens(db, id, -amount, { gameId: "kt-quiz", reason: "quiz-shop-purchase", note: itemId }); });
+  }, { users: [id], rooms: [], settings: false })
+});
 const quizRuntime = createQuizRuntime({ app, io, auth, store: readQuizStore(), getUser,
+  grantCosmetic: grant => {
+    if (grant.item.mediaId && (!mediaLibrary.get(grant.item.mediaId) || mediaLibrary.get(grant.item.mediaId).archived)) throw new Error("Illustration de récompense indisponible.");
+    updateDb(db => grantQuizCosmetic(db.users.find(row => row.id === grant.userId), grant), { users: [grant.userId], rooms: [], settings: false });
+  },
   featureAccess: userFeatureAccess,
   accountAllowed: user => user && user.active !== false && !activeParentalRevocation(user) && (user.guest || validEmail(user.email) && (!platformSettings().emailVerificationRequired || user.emailVerifiedAt)),
   xpRules: () => { const config = progressionConfig(readDb()); return { completionXp: config.completionXp, victoryXp: config.victoryXp, completionParticipantXp: config.completionParticipantXp, victoryParticipantXp: config.victoryParticipantXp }; },
@@ -5273,7 +5286,7 @@ const koinDelivery = registerKoinRoutes({app,auth,requireAdmin,store:koinStore,p
 process.on("exit", () => koinDelivery.close());
 registerResourceManifest({ app, sources: () => [platformSettings(), configuredGames().filter(game => game.enabled !== false), configuredShop(), rankedConfig(), customPages.list(true), playerHelp.read(true)], media: () => mediaLibrary.list() });
 registerBrandingRoutes({ app, settings: platformSettings, websiteUrl: publicWebsiteUrl, publicDirectory: CLIENT_DIST || path.resolve(__dirname, "../../client/public") });
-registerThemeRoutes({ app, auth, requireAdmin, readDb, updateDb, settings: platformSettings, mediaLibrary });
+registerThemeRoutes({ app, auth, requireAdmin, readDb, updateDb, settings: platformSettings, mediaLibrary, canManageUniverse: (req, universe) => { const user = getUser(req.auth?.id); return universe === "quiz" && canManageQuizTheme(user, readQuizStore().roles(user?.id ?? ""), "settings:manage"); } });
 const communication = createCommunicationStore(`${databaseFilename}.communication.sqlite`);
 const googleInspection = createGoogleInspection({ store: communication, website: publicWebsiteUrl });
 registerCommunicationRoutes({ app, auth, requireAdmin, requireBackOffice, store: communication, mediaLibrary, settings: platformSettings, website: publicWebsiteUrl, games: configuredGames, notes: () => patchnotes.list(), pages: () => customPages.list(true), indexNow: () => indexNow, googleInspection });

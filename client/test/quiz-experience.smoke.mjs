@@ -42,7 +42,7 @@ try {
   await page.getByRole("link", { name: "Changer d’univers", exact: true }).click();
   await page.getByRole("heading", { name: "Choisis ton univers" }).waitFor();
   await page.getByRole("button", { name: /Découvrir KT Quiz/ }).click();
-  await page.getByRole("heading", { name: "Salons de KT Quiz" }).waitFor();
+  await page.getByRole("heading", { name: "Salons ouverts" }).waitFor();
   assert.equal(await page.locator(".quiz-welcome").count(), 0);
   await page.getByRole("link", { name: "Administration Quiz", exact: true }).click();
   await page.getByRole("heading", { name: "Préparer les prochaines parties" }).waitFor();

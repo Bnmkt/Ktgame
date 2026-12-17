@@ -1,6 +1,8 @@
 const permissions = {
   creator: ["content:read", "content:write", "content:publish", "media:write"],
   moderator: ["content:read", "reports:manage", "rooms:observe", "rooms:close"],
+  analyst: ["content:read", "statistics:manage"],
+  distinctions: ["content:read", "media:write", "distinctions:manage"],
   administrator: ["*"]
 };
 export function quizPermissions(actor, roles = []) {

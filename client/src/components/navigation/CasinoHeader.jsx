@@ -1,3 +1,4 @@
+import { Mascot } from "../mascots/Mascot.jsx";
 import {
   Dice5,
   Compass,
@@ -23,6 +24,7 @@ import { SoundControl } from "../feedback/InterfaceSounds.jsx";
 import "../../navigation/universe-switch.css";
 import { CurrencyBalances } from "../../features/koins/Koins.jsx";
 import { visibleNavigationCount } from "../../navigation/header-layout.js";
+import QuizMatchHeader from "../../features/quiz/QuizMatchHeader.jsx";
 
 export function CasinoHeader({
   user,
@@ -34,12 +36,19 @@ export function CasinoHeader({
   eventSlug,
   tribunalAvailable = false,
   quizAvailable = false,
+  minigamesAvailable = false,
   managementView = "admin",
   canManage = user.admin || user.editor,
   quizContext = false,
+  minigamesContext = false,
+  navigationItems,
+  destinationHref = appPath,
+  connected = true,
+  onConnect,
   onNavigate,
   onLogout,
   children,
+  match,
 }) {
   const { t: localeText } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,7 +59,7 @@ export function CasinoHeader({
   const limited = (feature) =>
     restrictions.includes(feature) ||
     (feature !== "shop" && softBanLimited(user, feature));
-  const destinations = quizContext ? [
+  const destinations = navigationItems ?? (quizContext ? [
     ["quiz", "Accueil Quiz", BrainCircuit],
     ["quiz-profile", "Profil", User],
     ...(!limited("shop") ? [["quiz-shop", "Boutique", ShoppingBag]] : []),
@@ -72,7 +81,7 @@ export function CasinoHeader({
     ...(eventSlug && !limited("community-events")
       ? [["event", "Événement", Sparkles]]
       : []),
-  ];
+  ]);
   function follow(event, destination) {
     if (
       event.button !== 0 ||
@@ -87,7 +96,7 @@ export function CasinoHeader({
     onNavigate(destination);
   }
   const mainDestinations = destinations.filter(([key]) =>
-    (quizContext ? ["quiz", "quiz-profile", "quiz-shop", "quiz-leaderboard"] : ["lobby", "shop", "leaderboard", "profile"]).includes(key),
+    (minigamesContext ? destinations.map(([key]) => key) : quizContext ? ["quiz", "quiz-profile", "quiz-shop", "quiz-leaderboard"] : ["lobby", "shop", "leaderboard", "profile"]).includes(key),
   );
   const moreActive = !mainDestinations.some(([key]) => key === view);
   const navigationKey = destinations
@@ -116,7 +125,7 @@ export function CasinoHeader({
   const link = ([key, label, Icon]) => (
     <a
       key={key}
-      href={appPath(
+      href={destinationHref(
         key,
         key === "room" ? roomCode : key === "event" ? eventSlug : "",
       )}
@@ -128,37 +137,38 @@ export function CasinoHeader({
       <span>{localeText(label)}</span>
     </a>
   );
+  if (match) return <QuizMatchHeader user={user} onNavigate={onNavigate} match={match}/>;
   return (
-    <header className={quizContext ? "casino-header quiz-header" : "casino-header"}>
+    <header className={minigamesContext ? "casino-header minigames-site-header" : quizContext ? "casino-header quiz-header" : "casino-header"}>
       <div className="casino-header-inner">
         <div className="casino-header-branding">
-          {quizAvailable && <a className="universe-switch" href={appPath("universes")} title={localeText("Changer d’univers")} aria-label={localeText("Changer d’univers")} onClick={event => follow(event, "universes")}><Compass size={20}/></a>}
+          {(quizAvailable || minigamesAvailable) && <a className="universe-switch" href={destinationHref("universes")} title={localeText("Changer d’univers")} aria-label={localeText("Changer d’univers")} onClick={event => follow(event, "universes")}><Compass size={20}/></a>}
           <a
             className="casino-brand"
             aria-label={siteName}
-          href={appPath(quizContext ? "quiz" : "lobby")}
-            onClick={(event) => follow(event, quizContext ? "quiz" : "lobby")}
+          href={destinationHref(minigamesContext ? "minigames" : quizContext ? "quiz" : "lobby")}
+            onClick={(event) => follow(event, minigamesContext ? "minigames" : quizContext ? "quiz" : "lobby")}
           >
-            <CosmeticIcon
+            {quizContext ? <Mascot character="milo" size="small"/> : <CosmeticIcon
               value="site"
               source={siteIcon}
               framed={siteIconFramed}
-            />{" "}
-            <span className="casino-brand-label">{quizContext ? "KT Quiz" : siteName}</span>
+            />}{" "}
+            <span className="casino-brand-label">{minigamesContext ? "KT Minigames" : quizContext ? "KT Quiz" : siteName}</span>
           </a>
         </div>
         <nav
           ref={navigation}
           className="casino-navigation"
-            aria-label={localeText(quizContext ? "Navigation KT Quiz" : "Navigation du casino")}
+            aria-label={localeText(minigamesContext ? "Navigation Minigames" : quizContext ? "Navigation KT Quiz" : "Navigation du casino")}
         >
           {destinations.slice(0, visibleCount).map(link)}
           {visibleCount < destinations.length && (
             <button
               type="button"
               className={`casino-nav-more ${destinations.slice(visibleCount).some(([key]) => key === view) ? "active" : ""}`}
-              title={localeText(quizContext ? "Menu KT Quiz" : "Menu du casino")}
-              aria-label={localeText(quizContext ? "Menu KT Quiz" : "Menu du casino")}
+              title={localeText(minigamesContext ? "Menu KT Minigames" : quizContext ? "Menu KT Quiz" : "Menu du casino")}
+              aria-label={localeText(minigamesContext ? "Menu KT Minigames" : quizContext ? "Menu KT Quiz" : "Menu du casino")}
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
@@ -184,14 +194,14 @@ export function CasinoHeader({
           </div>
         </nav>
         <div className="casino-accountbar">
-          <CurrencyBalances user={user} allowKoins={!limited("shop")} />
+          {!minigamesContext && <CurrencyBalances user={user} allowKoins={!limited("shop")} />}
           {children}
           <button
             type="button"
             className="secondary icon-toggle casino-logout"
-            onClick={onLogout}
-            title={localeText("Déconnexion")}
-            aria-label={localeText("Déconnexion")}
+            onClick={connected ? onLogout : onConnect}
+            title={localeText(connected ? "Déconnexion" : "Se connecter")}
+            aria-label={localeText(connected ? "Déconnexion" : "Se connecter")}
           >
             <LogOut size={18} />
           </button>
@@ -219,7 +229,7 @@ export function CasinoHeader({
       </nav>
       {menuOpen && (
         <Dialog
-          title={localeText(quizContext ? "Menu KT Quiz" : "Menu du casino")}
+          title={localeText(minigamesContext ? "Menu KT Minigames" : quizContext ? "Menu KT Quiz" : "Menu du casino")}
           className="casino-mobile-menu"
           layerClassName="casino-mobile-menu-layer"
           onClose={() => setMenuOpen(false)}
@@ -227,7 +237,7 @@ export function CasinoHeader({
           <nav aria-label={localeText("Toutes les destinations")}>
             {destinations.map(link)}
             {canManage &&
-              link([managementView, managementView === "quiz-admin" ? "Administration Quiz" : user.admin ? "Administration" : "Studio", Shield])}
+              link([managementView, minigamesContext ? "Espace éditeur" : managementView === "quiz-admin" ? "Administration Quiz" : user.admin ? "Administration" : "Studio", Shield])}
           </nav>
           <div className="casino-mobile-menu-footer">
             <LanguagePicker />
@@ -236,11 +246,11 @@ export function CasinoHeader({
               className="secondary"
               onClick={() => {
                 setMenuOpen(false);
-                onLogout();
+                (connected ? onLogout : onConnect)?.();
               }}
             >
               <LogOut size={18} />
-              {localeText("Déconnexion")}
+              {localeText(connected ? "Déconnexion" : "Se connecter")}
             </button>
           </div>
         </Dialog>

@@ -1,8 +1,20 @@
+import { attachQuizStatisticsMaintenance } from "./statistics-maintenance.js";
+import { attachQuizDistinctions } from "./distinction-store.js";
+import { attachQuizReactions } from "./reactions.js";
+import { migrateQuizHistory } from "./migrations.js";
+import { createQuizHistoryStore } from "./history-store.js";
+import { quizCategoryPath, quizCategoryActive } from "../../../client/src/features/quiz/quiz-categories.js";
+import { normalizeQuizShop } from "./shop.js";
+import { quizSoundCatalog } from "../../../client/src/features/quiz/sound-catalog.js";
+import { attachQuizIdentity } from "./identity.js";
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { normalizeQuizQuestion, quizText } from "./questions.js";
+import { migrateQuizQuestionPoints } from "./question-points.js";
+import { migrateQuizInitialTheme } from "./initial-theme.js";
+import { normalizeQuizPresentation } from "./presentation.js";
 import { quizRoleIds } from "./permissions.js";
 import { quizQuestionStatuses } from "../../../client/src/features/quiz/catalog.js";
 import { normalizeQuizRules } from "./settings.js";
@@ -31,8 +43,11 @@ export function createQuizStore(filename) {
   db.prepare("INSERT OR IGNORE INTO quiz_meta VALUES('schema_version','1')").run();
   const schema = db.prepare("SELECT value FROM quiz_meta WHERE key='schema_version'").get().value;
   if (schema !== "1") { db.close(); throw new Error("Version de base KT Quiz non prise en charge."); }
+  try { migrateQuizQuestionPoints(db); } catch (failure) { db.close(); throw failure; }
   // Keep the existing tables and stored matches intact. Older releases can still read them.
   db.exec("CREATE TABLE IF NOT EXISTS quiz_ambiences(id TEXT PRIMARY KEY, data TEXT NOT NULL)");
+  db.exec("CREATE TABLE IF NOT EXISTS quiz_presentation_media(id TEXT PRIMARY KEY, mime TEXT NOT NULL, name TEXT NOT NULL, body BLOB NOT NULL)");
+  try { migrateQuizInitialTheme(db); } catch (failure) { db.close(); throw failure; }
   db.prepare("INSERT OR IGNORE INTO quiz_meta VALUES('settings',?)").run(JSON.stringify({ enabled: false, maintenance: false, questionFormats: ["qcm", "boolean", "free", "order", "visual", "multiple"] }));
   const transaction = work => { db.exec("BEGIN IMMEDIATE"); try { const result = work(); db.exec("COMMIT"); return result; } catch (failure) { db.exec("ROLLBACK"); throw failure; } };
   const event = (actor, type, target, data = {}) => {
@@ -42,7 +57,7 @@ export function createQuizStore(filename) {
   };
   const categories = () => db.prepare("SELECT id,parent_id AS parentId,name,enabled,updated_at AS updatedAt FROM quiz_categories ORDER BY name,id").all().map(row => ({ ...row, enabled: Boolean(row.enabled) }));
   const question = id => { const row = db.prepare("SELECT data FROM quiz_questions WHERE id=?").get(id); return row ? JSON.parse(row.data) : null; };
-  const settings = () => { const current = JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='settings'").get().value); return { ...current, rewards: Array(16).fill(0), ...current, rules: normalizeQuizRules(current.rules ?? {}) }; };
+  const settings = () => { const current = JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='settings'").get().value); return { ...current, rewards: Array(16).fill(0), ...current, presentation: { ...normalizeQuizPresentation(current.presentation ?? {}), audioRevision: current.presentation?.audioRevision ?? 0 }, rules: normalizeQuizRules(current.rules ?? {}) }; };
   const room = code => { const row = db.prepare("SELECT data FROM quiz_rooms WHERE code=?").get(code); return row ? JSON.parse(row.data) : null; };
   const profile = id => JSON.parse(db.prepare("SELECT data FROM quiz_profiles WHERE user_id=?").get(id)?.data ?? '{"xp":0,"games":0,"wins":0,"themes":{}}');
   const ambience = id => {
@@ -55,9 +70,53 @@ export function createQuizStore(filename) {
     db.prepare("INSERT INTO quiz_ambiences VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data").run(row.id, JSON.stringify(row));
     return row;
   }
+  const shopCatalogue = () => JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='shop-catalogue-v1'").get()?.value ?? '{"revision":0,"items":[]}');
+  const reactions = attachQuizReactions(db, transaction, event, { categories, profile, shopCatalogue, roles: id => JSON.parse(db.prepare("SELECT roles FROM quiz_roles WHERE user_id=?").get(id)?.roles ?? "[]") });
+  const identities = attachQuizIdentity(db, transaction, event, { categories, profile });
+  try { migrateQuizHistory(db); } catch (failure) { db.close(); throw failure; }
+  const distinctions = attachQuizDistinctions(db, transaction, event, { shopCatalogue });
+  const historyStore = createQuizHistoryStore(db);
+  const statisticsMaintenance = attachQuizStatisticsMaintenance(db, transaction, event, historyStore);
+  try { historyStore.backfill(); } catch (failure) { db.close(); throw failure; }
   return {
+    ...identities, ...reactions,
+    historyStore, distinctions, statisticsMaintenance,
+    shopCatalogue,
+    saveShopCatalogue(input, actor, mediaExists) {
+      return transaction(() => { const result = normalizeQuizShop(input, shopCatalogue(), categories(), mediaExists); db.prepare("INSERT INTO quiz_meta VALUES('shop-catalogue-v1',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify(result)); event(actor, "shop.updated", "catalogue"); return result; });
+    },
+    soundLibrary: () => db.prepare("SELECT id,mime,name,length(body) AS bytes FROM quiz_presentation_media ORDER BY rowid DESC").all().map(row => ({ ...row, url: `/api/quiz/presentation-media/${row.id}` })),
+    saveSounds(input, actor) {
+      return transaction(() => {
+        const current = settings(), presentation = current.presentation;
+        if (input.revision !== presentation.audioRevision) error("Les sons ont changé. Recharge l’éditeur.", 409);
+        if (!input.assets || typeof input.assets !== "object" || Array.isArray(input.assets)) error("Ressources sonores invalides.");
+        const assets = { ...presentation.assets };
+        for (const [key, value] of Object.entries(input.assets)) {
+          if (!quizSoundCatalog.some(row => row.key === key) || typeof value !== "string") error("Son inconnu.");
+          if (value && (!value.startsWith("/api/quiz/presentation-media/") || !db.prepare("SELECT 1 FROM quiz_presentation_media WHERE id=?").get(value.split("/").at(-1)))) error("Fichier sonore indisponible.");
+          assets[key] = value;
+        }
+        current.presentation = normalizeQuizPresentation({ assets, audio: input.audio }, presentation);
+        current.presentation.audioRevision++;
+        db.prepare("UPDATE quiz_meta SET value=? WHERE key='settings'").run(JSON.stringify(current)); event(actor, "sounds.updated", "quiz"); return current.presentation;
+      });
+    },
     close: () => db.close(),
     settings, categories, question, room, profile, ambience, ambiences,
+    selectionQuestions() {
+      return db.prepare(`SELECT id,revision,category_id AS categoryId,format,status,
+        json_extract(data,'$.difficulty') AS difficulty,json_extract(data,'$.answerMode') AS answerMode,
+        json_extract(data,'$.subcategoryIds') AS subcategories,
+        (format='qcm' AND json_array_length(data,'$.solution.optionIds')=1 AND EXISTS(
+          SELECT 1 FROM json_each(quiz_questions.data,'$.options') option WHERE json_extract(option.value,'$.id')=json_extract(quiz_questions.data,'$.solution.optionIds[0]') AND length(trim(json_extract(option.value,'$.text')))>0
+        )) AS freeCompatible FROM quiz_questions WHERE status='published'`).all().map(row => ({ ...row, subcategoryIds: JSON.parse(row.subcategories ?? '[]'), freeCompatible: Boolean(row.freeCompatible) }));
+    },
+    presentationMedia(id) { return db.prepare("SELECT mime,body FROM quiz_presentation_media WHERE id=?").get(id); },
+    savePresentationMedia(body, mime, name, actor) {
+      const id = randomUUID();
+      return transaction(() => { db.prepare("INSERT INTO quiz_presentation_media VALUES(?,?,?,?)").run(id, mime, (() => { try { return decodeURIComponent(String(name ?? "Son Quiz")).slice(0,120); } catch { return "Son Quiz"; } })(), body); event(actor, "presentation.media.saved", id); return { id, url: `/api/quiz/presentation-media/${id}` }; });
+    },
     leaderboard(limit = 100, userId = "") {
       const size = Math.max(1, Math.min(100, Number(limit) || 100));
       const total = db.prepare("SELECT count(*) AS count FROM quiz_profiles WHERE CAST(json_extract(data,'$.games') AS INTEGER)>0").get().count;
@@ -124,7 +183,7 @@ export function createQuizStore(filename) {
     setMeta: (key, value) => db.prepare("INSERT INTO quiz_meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(key, value),
     rooms: () => db.prepare("SELECT data FROM quiz_rooms WHERE status IN ('waiting','playing')").all().map(row => JSON.parse(row.data)),
     purgeRooms: at => db.prepare("DELETE FROM quiz_rooms WHERE status NOT IN ('waiting','playing') AND coalesce(json_extract(data,'$.finishedAt'),json_extract(data,'$.createdAt')) < ?").run(at - 7 * 86400000),
-    saveRoom(input) {
+    saveRoom(input, { at = Date.now(), operation = null } = {}) {
       return transaction(() => {
         const previous = room(input.code);
         if (previous && previous.revision !== input.revision) error("Le salon a changé.", 409);
@@ -133,6 +192,7 @@ export function createQuizStore(filename) {
           next.awards = {};
           for (const player of next.players.filter(row => !row.abandoned && !row.guest)) {
             const rank = next.ranking.find(row => row.id === player.id), progress = profile(player.id);
+            const previousThemes = { ...progress.themes };
             const extra = Math.max(0, next.players.length - 1), rules = next.xpRules ?? { completionXp: 20, victoryXp: 25, completionParticipantXp: 10, victoryParticipantXp: 5 };
             const xp = next.history.length ? rules.completionXp + extra * rules.completionParticipantXp + (rank?.winner ? rules.victoryXp + extra * rules.victoryParticipantXp : 0) : 0;
             progress.xp = Math.min(1000000000, progress.xp + xp); progress.games++; if (rank?.winner) progress.wins++;
@@ -146,12 +206,15 @@ export function createQuizStore(filename) {
             if (themes.size) { const first = themes.keys().next().value; progress.themes[first] += remainder; }
             db.prepare("INSERT INTO quiz_profiles VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data").run(player.id, JSON.stringify(progress));
             const tokens = next.history.length ? next.rewardRules?.[(rank?.rank ?? 17) - 1] ?? 0 : 0;
-            const award = { id: `${next.matchId}:${player.id}`, userId: player.id, matchId: next.matchId, tokens, xp };
+            const award = { id: `${next.matchId}:${player.id}`, userId: player.id, matchId: next.matchId, tokens, xp, themes: Object.fromEntries([...themes.keys()].map(id => [id, progress.themes[id] - (previousThemes[id] ?? 0)])) };
             next.awards[player.id] = award;
             db.prepare("INSERT OR IGNORE INTO quiz_rewards VALUES(?,?,?,'pending',?)").run(award.id, player.id, tokens, JSON.stringify(award));
           }
+          distinctions.settle(next);
           db.prepare("INSERT INTO quiz_settlements VALUES(?,?)").run(next.matchId, new Date().toISOString());
         }
+        historyStore.append(previous, next, at, operation);
+        historyStore.archive(next);
         db.prepare("INSERT INTO quiz_rooms VALUES(?,?,?,?,?) ON CONFLICT(code) DO UPDATE SET revision=excluded.revision,status=excluded.status,data=excluded.data").run(next.code, next.id, next.revision, next.status, JSON.stringify(next));
         return next;
       });
@@ -169,6 +232,7 @@ export function createQuizStore(filename) {
       const current = settings();
       for (const key of ["enabled", "maintenance"]) if (Object.hasOwn(input, key)) { if (typeof input[key] !== "boolean") error("Réglage invalide."); current[key] = input[key]; }
       if (Object.hasOwn(input, "rules")) current.rules = normalizeQuizRules(input.rules, current.rules);
+      if (Object.hasOwn(input, "presentation")) current.presentation = normalizeQuizPresentation(input.presentation, current.presentation);
       if (Object.hasOwn(input, "rewards")) { if (!Array.isArray(input.rewards) || input.rewards.length !== 16 || input.rewards.some(value => !Number.isSafeInteger(value) || value < 0 || value > 10000)) error("Récompenses de classement invalides."); current.rewards = input.rewards; }
       return transaction(() => { db.prepare("UPDATE quiz_meta SET value=? WHERE key='settings'").run(JSON.stringify(current)); event(actor, "settings.updated", "settings"); return current; });
     },
@@ -203,12 +267,21 @@ export function createQuizStore(filename) {
       if (previous && input.revision !== previous.revision) error("La question a changé. Recharge-la avant d'enregistrer.", 409);
       const row = normalizeQuizQuestion(input, previous, actor, validation), category = categories().find(category => category.id === row.categoryId);
       if (row.categoryId && !category || row.status === "published" && !category?.enabled) error("Choisis une catégorie active pour publier.");
+      const taxonomy = categories();
+      for (const id of row.subcategoryIds) {
+        const path = quizCategoryPath(taxonomy, id);
+        if (!path.length || !path.some(node => node.id === row.categoryId)) error("Les sous-catégories doivent appartenir à la catégorie principale.");
+        if (["published", "pending"].includes(row.status) && !quizCategoryActive(taxonomy, id)) error("Choisis des sous-catégories actives.");
+      }
       row.revision = (previous?.revision ?? 0) + 1; row.updatedAt = new Date().toISOString();
       return transaction(() => { db.prepare("INSERT INTO quiz_questions VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,status=excluded.status,category_id=excluded.category_id,format=excluded.format,data=excluded.data,updated_at=excluded.updated_at").run(row.id, row.revision, row.status, row.categoryId || null, row.format, JSON.stringify(row), row.updatedAt); db.prepare("INSERT INTO quiz_question_versions VALUES(?,?,?,?)").run(row.id, row.revision, JSON.stringify(row), row.updatedAt); event(actor, "question.saved", row.id, { revision: row.revision, status: row.status }); return row; });
     },
     questionVersion(id, revision) { const row = db.prepare("SELECT data FROM quiz_question_versions WHERE question_id=? AND revision=?").get(id, revision); return row ? JSON.parse(row.data) : null; },
     deleteForUser(id) {
       return transaction(() => {
+        historyStore.deleteForUser(id);
+        distinctions.deleteUser(id);
+        statisticsMaintenance.deleteUser(id);
         for (const record of db.prepare("SELECT code,data FROM quiz_rooms WHERE EXISTS(SELECT 1 FROM json_each(json_extract(data,'$.players')) p WHERE json_extract(p.value,'$.id')=?)").all(id)) {
           const value = JSON.parse(record.data), anonymous = `deleted-${randomUUID()}`;
           for (const player of [...value.players, ...(value.ranking ?? []), ...(value.session?.players ?? []), ...value.summaries.flatMap(row => row.players)]) if (player.id === id) player.pseudo = "Joueur supprimé";

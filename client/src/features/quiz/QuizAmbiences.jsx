@@ -1,3 +1,5 @@
+import { MediaPicker } from "../../components/admin/MediaLibrary.jsx";
+import QuizPoster from "./QuizPoster.jsx";
 import { useEffect, useState } from "react";
 import { CalendarDays, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { api } from "../../api.js";
@@ -6,6 +8,7 @@ import { QuizAmbienceFields, newQuizAmbience } from "./QuizAmbienceFields.jsx";
 
 export function QuizAmbiences({ media }) {
   const [rows, setRows] = useState([]);
+  const [pickingPoster, setPickingPoster] = useState(false);
   const [data, setData] = useState(null);
   const [draft, setDraft] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -53,6 +56,8 @@ export function QuizAmbiences({ media }) {
     </article>)}</div>
     {draft && <Dialog title={draft.id ? "Modifier l’ambiance" : "Nouvelle ambiance"} className="quiz-question-dialog" onClose={() => setDraft(null)} dismissible={!busy}>
       <form onSubmit={event => { event.preventDefault(); save(); }}>
+        <div className="quiz-ambience-poster-preview"><QuizPoster ambience={draft}/></div><div className="actions"><button type="button" className="secondary" onClick={() => setPickingPoster(true)}>Choisir ou importer l’affiche</button>{draft.posterMediaId && <button type="button" className="secondary" onClick={() => setDraft({ ...draft, posterMediaId: "" })}>Rétablir l’illustration intégrée</button>}</div><label>Illustration intégrée<select value={draft.posterStyle || "express"} onChange={event => setDraft({ ...draft, posterStyle: event.target.value })}><option value="express">Chronomètre</option><option value="friends">Les amis</option><option value="challenge">Trophée</option></select></label>
+        <label>Décor de l’ambiance<select aria-label="Décor de l’ambiance" value={draft.scenePreset ?? "inherit"} onChange={event => setDraft(current => ({ ...current, scenePreset: event.target.value }))}>{[["inherit","Décor général"],["classic","Saphir et or"],["christmas","Noël"],["halloween","Halloween"],["birthday","Anniversaire"]].map(([id,label]) => <option key={id} value={id}>{label}</option>)}</select></label>
         <div className="quiz-form-grid">
           <label>Nom<input required maxLength={80} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })}/></label>
           <label>Type<select aria-label="Type" value={draft.type} onChange={event => setDraft({ ...draft, type: event.target.value })}><option value="classic">Classique</option><option value="event">Event</option></select></label>
@@ -64,6 +69,7 @@ export function QuizAmbiences({ media }) {
         <button type="submit" disabled={busy}>Enregistrer l’ambiance</button>
       </form>
     </Dialog>}
+    {pickingPoster && draft && <MediaPicker selectionEndpoint="/api/quiz/admin/media" uploadPath="/api/quiz/admin/media" onClose={() => setPickingPoster(false)} onSelect={image => { setDraft(current => ({ ...current, posterMediaId: image.id })); setPickingPoster(false); }}/> }
     {deleting && <Dialog title="Supprimer l’ambiance" onClose={() => setDeleting(null)} dismissible={!busy}>
       <p>Supprimer « {deleting.name} » de la liste des ambiances ? Les salons existants gardent leurs règles.</p>
       {error && <p className="error" role="alert">{error}</p>}

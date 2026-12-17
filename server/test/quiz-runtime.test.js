@@ -15,7 +15,8 @@ async function fixture(count = 2, format = "qcm", runtimeOptions = {}) {
   const users = Object.fromEntries(Array.from({ length: count + 1 }, (_, index) => [`p${index}`, { id: `p${index}`, pseudo: `Player ${index}`, active: true, sessionVersion: 0 }]));
   const category = store.saveCategory({ name: "Maths" }, "admin");
   for (let i = 0; i < 3; i++) store.saveQuestion({ format, status: "published", prompt: `Question ${i}`, categoryId: category.id, points: 100, source: "PRIVATE_SOURCE", explanation: "PRIVATE_EXPLANATION", verifiedAt: "2026-12-04", options: [{ id: "a", text: "Alpha" }, { id: "b", text: "Beta" }], solution: format === "free" ? { reference: "PRIVATE_REFERENCE" } : { optionIds: ["a"] } }, "admin");
-  store.updateSettings({ enabled: true, rules: { totalQuestions: 1, rounds: 1, preparationMs: 1000, draftMs: 1000, correctionMs: 1000, durations: { qcm: 5000, free: 5000 } } }, "admin");
+  // Keep the legacy timing contract covered; presentation-specific cases enable it explicitly below.
+  store.updateSettings({ enabled: true, presentation: { enabled: false }, rules: { totalQuestions: 1, rounds: 1, preparationMs: 1000, draftMs: 1000, correctionMs: 1000, durations: { qcm: 5000, free: 5000 } } }, "admin");
   const auth = (req, res, next) => { if (!users[req.get("x-user")]) return res.status(401).json({ error: "Auth" }); req.auth = { id: req.get("x-user") }; next(); };
   const server = createServer(app), sockets = new Server(server); const paid = [];
   const runtime = createQuizRuntime({ app, io: sockets, auth, store, getUser: id => users[id], now: () => now, autoTick: false, creditTokens: award => paid.push(award.id), ...runtimeOptions });
@@ -263,4 +264,217 @@ test("no compatible power skips the draft even when powers are turned on", async
     const { started } = await startWithConnections(f, customRoom(f, { powers }), 2);
     assert.equal(started.data.session.phase, "answer");
   } finally { await f.close(); }
+});
+
+for (const count of [2, 16]) test(`automatic countdown and three rematches keep ${count} players, archives and exactly-once rewards`, async () => {
+  const f = await fixture(count);
+  try {
+    const input = {...customRoom(f, { powersEnabled: false, autoStart: true, autoStartSeconds: 3 }),capacity:count};
+    const created = await f.request('p0', '/rooms', input);assert.equal(created.status,200,JSON.stringify(created.data));
+    const code = created.data.code;
+    for (let i=0;i<count;i++) {if(i) await f.request(`p${i}`, `/rooms/${code}/join`, {});await f.connect(`p${i}`,code);}
+    const matches=[];
+    for(let n=0;n<3;n++) {
+      const at=1000+n*60000; f.time(at);
+      for(let i=0;i<count;i++)assert.equal((await action(f,`p${i}`,code,{type:'ready'})).status,200);
+      let room=f.store.room(code);assert.equal(room.autoStartAt,at+3000);
+      f.tick(at+2999);assert.equal(f.store.room(code).status,'waiting');
+      f.tick(at+3000);room=f.store.room(code);assert.equal(room.status,'playing');matches.push(room.matchId);
+      f.tick(at+3000);assert.equal(f.store.room(code).matchId,matches[n]);
+      assert.equal((await f.request('p0',`/rooms/${code}/start`,{})).status,400);
+      f.tick(at+30000);room=f.store.room(code);assert.equal(room.status,'finished');
+      const archive=f.store.historyStore.match(room.matchId);assert.equal(archive.history.length,1);
+      assert.equal(f.store.profile('p0').games,n+1);
+      const command={type:'return-lobby',requestId:randomUUID(),lobbyEpoch:room.lobbyEpoch,matchId:room.matchId};
+      assert.equal((await f.request('p1',`/rooms/${code}/actions`,command)).status,200);
+      assert.equal((await f.request('p1',`/rooms/${code}/actions`,command)).status,200);
+      room=f.store.room(code);assert.equal(room.code,code);assert.equal(room.ownerId,'p0');assert.equal(room.status,'waiting');
+      assert.equal(room.players.length,count);assert(room.players.every(row=>!row.ready&&row.score===0&&row.inventory.length===0));
+      assert.equal((await action(f,'p0',code,{type:'ready',matchId:matches[n]})).status,409);
+      assert.deepEqual(f.store.historyStore.match(matches[n]),archive);
+      assert.equal((await f.request('p0',`/rooms/${code}/previous`)).data.id,matches[n]);
+      assert.equal((await f.request(`p${count}`,`/rooms/${code}/previous`)).status,404);
+      assert(room.roomUsedIds.includes(archive.history[0].question.id));
+    }
+    assert.equal(new Set(matches).size,3);assert.equal(new Set(f.paid).size,count*3);assert.equal(f.paid.length,count*3);
+  } finally {await f.close();}
+});
+
+test('automatic countdown cancels on readiness, arrival, disconnection, configuration, leave and host cancellation', async()=>{
+ const f=await fixture(3);
+ try {
+  const input=customRoom(f,{powersEnabled:false,autoStart:true,autoStartSeconds:5});
+  const code=(await f.request('p0','/rooms',input)).data.code;
+  const host=await f.connect('p0',code);await f.request('p1',`/rooms/${code}/join`,{});await f.connect('p1',code);
+  await action(f,'p0',code,{type:'ready'});await action(f,'p1',code,{type:'ready'});assert.equal(f.store.room(code).autoStartAt,6000);
+  await action(f,'p1',code,{type:'ready'});assert.equal(f.store.room(code).autoStartAt,null);
+  await action(f,'p1',code,{type:'ready'});await f.request('p2',`/rooms/${code}/join`,{});assert.equal(f.store.room(code).autoStartAt,null);
+  await f.connect('p2',code);await action(f,'p2',code,{type:'ready'});assert.equal(f.store.room(code).autoStartAt,6000);
+  host.disconnect();await new Promise(resolve=>setTimeout(resolve,30));assert.equal(f.store.room(code).autoStartAt,null);assert.equal(f.store.room(code).ownerId,'p1');
+  await f.connect('p0',code);assert.equal(f.store.room(code).autoStartAt,6000);
+  assert.equal((await action(f,'p0',code,{type:'cancel-start'})).status,403);
+  await action(f,'p1',code,{type:'cancel-start'});f.tick(7000);assert.equal(f.store.room(code).status,'waiting');assert.equal(f.store.room(code).autoStartAt,null);
+  assert.equal((await f.request('p1',`/rooms/${code}`,input,'PATCH')).status,200);assert(f.store.room(code).players.every(row=>!row.ready));
+  for(const id of ['p0','p1','p2'])await action(f,id,code,{type:'ready'});
+  assert.equal(f.store.room(code).autoStartAt,12000);
+  await f.request('p2',`/rooms/${code}/leave`,{});assert.equal(f.store.room(code).autoStartAt,null);
+  assert.equal((await f.request('p1',`/rooms/${code}/start`,{})).status,200);
+ } finally {await f.close();}
+});
+
+test('automatic launch rechecks question stock at the deadline without leaking future questions',async()=>{
+ const f=await fixture();
+ try {
+  const code=(await f.request('p0','/rooms',customRoom(f,{powersEnabled:false,autoStart:true,autoStartSeconds:3}))).data.code;
+  await f.connect('p0',code);await f.request('p1',`/rooms/${code}/join`,{});await f.connect('p1',code);
+  for(const id of ['p0','p1'])await action(f,id,code,{type:'ready'});
+  for(const question of f.store.questions())f.store.saveQuestion({...question,status:'disabled'},'admin',question.id);
+  f.tick(4000);assert.equal(f.store.room(code).status,'waiting');assert.equal(f.store.room(code).autoStartAt,null);assert(f.store.room(code).startIssue);
+  const view=(await f.request('p0',`/rooms/${code}`)).data;assert.equal(view.reserve,undefined);assert.equal(view.session,undefined);
+ }finally{await f.close();}
+});
+
+
+test('pause waits for question closure, preserves scores and resumes after three seconds with a new owner', async()=>{
+ const f=await fixture();
+ try{
+  const {code,clients}=await startWithConnections(f,customRoom(f,{totalQuestions:2,powersEnabled:false}),2);
+  let room=f.store.room(code);const deadline=room.session.until,sessionId=room.session.id;
+  f.time(2000);assert.equal((await action(f,'p1',code,{type:'pause'})).status,403);
+  assert.equal((await action(f,'p0',code,{type:'pause',reason:'Un instant'})).status,200);
+  assert.equal(f.store.room(code).pause.startedAt,null);assert.equal(f.store.room(code).session.until,deadline);
+  const session=f.store.room(code).session;
+  await action(f,'p0',code,{type:'answer',sessionId,phaseNumber:session.phaseNumber,sequence:1,answer:{optionIds:['a']}});
+  f.tick(deadline);assert.equal(f.store.room(code).pause.startedAt,null);assert.equal(f.store.room(code).session.phase,'correction');
+  f.tick(deadline+1000);room=f.store.room(code);assert.equal(room.pause.startedAt,deadline+1000);assert.equal(room.history.length,1);
+  const score=room.players[0].score;f.tick(deadline+6000);assert.equal(f.store.room(code).session.id,sessionId);assert.equal(f.store.room(code).players[0].score,score);
+  assert.equal((await action(f,'p0',code,{type:'theme',themeId:f.category.id})).status,409);
+  clients[0].disconnect();await new Promise(resolve=>setTimeout(resolve,30));assert.equal(f.store.room(code).ownerId,'p1');
+  await f.connect('p0',code);assert.equal(f.store.room(code).pause.startedAt,deadline+1000);
+  assert.equal((await action(f,'p0',code,{type:'resume'})).status,403);
+  await action(f,'p1',code,{type:'resume'});assert.equal(f.store.room(code).pause.resumeAt,deadline+9000);
+  f.tick(deadline+8999);assert.equal(f.store.room(code).session.id,sessionId);
+  f.tick(deadline+9000);room=f.store.room(code);assert.equal(room.pause,null);assert.notEqual(room.session.id,sessionId);assert.equal(room.session.until,deadline+14000);assert.equal(room.pausedMs,8000);
+  f.tick(deadline+40000);room=f.store.room(code);assert.equal(room.status,'finished');assert.equal(room.activeDurationMs,room.finishedAt-room.startedAt-8000);
+  const events=f.store.historyStore.events(room.matchId);assert.equal(events.filter(row=>row.type==='match.paused').length,1);assert.equal(events.filter(row=>row.type==='match.resumed').length,1);
+ }finally{await f.close();}
+});
+
+test('pause policy comes from administration and automatic expiry survives serialized state',async()=>{
+ const f=await fixture();
+ try{
+  f.store.updateSettings({rules:{pauseMaxMs:10000,pauseLimit:1}},'admin');
+  const {code}=await startWithConnections(f,customRoom(f,{totalQuestions:2,powersEnabled:false,pauseMaxMs:3600000}),2);
+  let room=f.store.room(code);const deadline=room.session.until;
+  await action(f,'p0',code,{type:'pause'});f.tick(deadline+1000);room=f.store.room(code);
+  assert.equal(room.pause.automaticResumeAt,deadline+11000);
+  f.store.saveRoom(JSON.parse(JSON.stringify(room)));
+  f.tick(deadline+11000);assert.equal(f.store.room(code).pause.resumeAt,deadline+14000);
+  f.tick(deadline+14000);assert.equal(f.store.room(code).pause,null);
+  assert.equal((await action(f,'p0',code,{type:'pause'})).status,409);
+ }finally{await f.close();}
+});
+
+
+test('reactions use a compact private-room stream, reject spam and remain available during safe pauses',async()=>{
+ const f=await fixture(3);
+ try{
+  const code=(await f.request('p0','/rooms',{...customRoom(f,{totalQuestions:2,powersEnabled:false}),visibility:'private'})).data.code;
+  const host=await f.connect('p0',code);await f.request('p1',`/rooms/${code}/join`,{});await f.connect('p1',code);
+  const received=[];host.on('quiz-reaction',row=>received.push(row));
+  const route=`/rooms/${code}/reactions`, payload={reactionId:'bravo',requestId:randomUUID()};
+  assert.equal((await f.request('p0',route)).data.items.length,16);
+  assert.equal((await f.request('p3',route,payload)).status,403);
+  assert.equal((await f.request('p0',route,payload)).status,200);
+  assert.equal((await f.request('p0',route,payload)).data.duplicate,true);
+  assert.equal((await f.request('p0',route,{...payload,requestId:randomUUID()})).status,429);
+  await new Promise(resolve=>setTimeout(resolve,25));assert.equal(received.length,1);assert.equal(received[0].history,undefined);assert.equal(received[0].reaction.conditions,undefined);assert.equal(received[0].until-received[0].at,2500);
+  await action(f,'p0',code,{type:'reactions-toggle',enabled:false});f.time(5000);
+  assert.equal((await f.request('p0',route,{...payload,requestId:randomUUID()})).status,409);
+  await action(f,'p0',code,{type:'reactions-toggle',enabled:true});
+  await new Promise(resolve=>setTimeout(resolve,1100));
+  for(const id of ['p0','p1'])await action(f,id,code,{type:'ready'});
+  await f.request('p0',`/rooms/${code}/start`,{});
+  assert.equal((await f.request('p0',route,{...payload,requestId:randomUUID()})).status,409);
+  const deadline=f.store.room(code).session.until;await action(f,'p0',code,{type:'pause'});f.tick(deadline+1000);
+  assert.equal((await f.request('p0',route,{...payload,requestId:randomUUID()})).status,200);
+  assert.equal((await f.request('p0',route,payload)).data.duplicate,true);
+  const next=f.store.reactionCatalogue();next.items[0].enabled=false;f.store.saveReactions(next,'admin',()=>true);f.time(deadline+5000);
+  assert.equal((await f.request('p0',route,{...payload,requestId:randomUUID()})).status,403);
+ }finally{await f.close();}
+});
+
+
+test('rematch selection exhausts unseen questions before repeats and strict stock remains private',async()=>{
+ const f=await fixture();
+ try{
+  const code=(await f.request('p0','/rooms',customRoom(f,{powersEnabled:false,repetitionMode:'normal'}))).data.code;
+  await f.connect('p0',code);await f.request('p1',`/rooms/${code}/join`,{});await f.connect('p1',code);
+  assert.equal((await f.request('p2',`/rooms/${code}/stock`)).status,403);
+  const ids=[];
+  for(let turn=0;turn<3;turn++){
+   if(turn)await new Promise(resolve=>setTimeout(resolve,1100));
+   const stock=(await f.request('p0',`/rooms/${code}/stock`)).data;
+   assert.equal(stock.compatible,3);assert.equal(stock.novel,3-turn);
+   assert.equal(stock.pool,undefined);assert.equal(stock.encounters,undefined);
+   for(const id of ['p0','p1'])await action(f,id,code,{type:'ready'});
+   const response=await f.request('p0',`/rooms/${code}/start`,{});assert.equal(response.status,200,JSON.stringify(response.data));
+   let current=f.store.room(code);ids.push(current.roundQuestions[0].id);
+   f.tick(current.startedAt+20000);current=f.store.room(code);assert.equal(current.status,'finished');
+   assert.equal((await action(f,'p0',code,{type:'return-lobby'})).status,200);
+  }
+  assert.equal(new Set(ids).size,3);
+  const stored=f.store.room(code), group=f.store.historyStore.groupEncounters(['p0','p1']);
+  assert.equal(group.length,3);assert(group.every(row=>row.players===2&&row.count===2));
+  const input=customRoom(f,{powersEnabled:false,repetitionMode:'strict'});
+  assert.equal((await f.request('p0',`/rooms/${code}`,input,'PATCH')).status,200);
+  const strict=(await f.request('p0',`/rooms/${code}/stock`)).data;
+  assert.equal(strict.available,0);assert.equal(strict.canStart,false);
+  await new Promise(resolve=>setTimeout(resolve,1100));
+  for(const id of ['p0','p1'])await action(f,id,code,{type:'ready'});
+  assert.equal((await f.request('p0',`/rooms/${code}/start`,{})).status,409);
+  assert.equal(f.store.room(code).status,'waiting');assert.equal(stored.roomUsedIds.length,3);
+ }finally{await f.close();}
+});
+
+
+test('historical HTTP access is participant-only, paginated and preserves the played question revision after edits',async()=>{
+ const f=await fixture();
+ try{
+  const {code}=await startWithConnections(f,{...customRoom(f,{powersEnabled:false}),visibility:'private'},2);
+  const initial=f.store.room(code);assert.equal((await f.request('p0',`/history/${initial.matchId}`)).status,404);
+  f.tick(initial.startedAt+20000);const finished=f.store.room(code), matchId=finished.matchId;
+  const summary=await f.request('p0','/history?limit=1&page=1');assert.equal(summary.status,200);assert.equal(summary.data.total,1);assert.equal(summary.data.items.length,1);assert.equal(summary.data.items[0].history,undefined);
+  assert.equal((await f.request('p2','/history')).data.total,0);
+  assert.equal((await f.request('p2',`/history/${matchId}`)).status,404);
+  assert.equal((await f.request('p0','/history?limit=1000')).status,400);
+  const question=f.store.question(finished.history[0].question.id);f.store.saveQuestion({...question,prompt:'A later revision'},'admin',question.id);
+  const report=(await f.request('p1',`/history/${matchId}`)).data;
+  assert.equal(report.history[0].question.revision,1);assert.notEqual(report.history[0].question.prompt,'A later revision');assert.equal(report.reserve,undefined);
+  const filters=(await f.request('p0','/history/filters')).data;assert.equal(filters.participants.length,1);assert.equal(filters.categories[0].name,'Maths');
+  f.store.purgeRooms(8*86400000);assert.equal((await f.request('p0',`/history/${matchId}`)).status,200);
+  f.store.deleteForUser('p1');assert.equal((await f.request('p1','/history')).data.total,0);assert.equal((await f.request('p1',`/history/${matchId}`)).status,404);
+  const remaining=(await f.request('p0',`/history/${matchId}`)).data;assert.equal(remaining.players.find(row=>row.id!=='p0').pseudo,'Joueur supprimé');
+ }finally{await f.close();}
+});
+
+
+test('statistics privacy applies to global and comparison routes, including friends and private match scopes',async()=>{
+ const f=await fixture();
+ try{
+  const {code}=await startWithConnections(f,{...customRoom(f,{powersEnabled:false}),visibility:'private'},2);
+  f.tick(f.store.room(code).startedAt+20000);
+  assert.equal((await f.request('p0','/statistics/p0')).data.metrics.games,1);
+  assert.equal((await f.request('p2','/statistics/p0')).data.metrics.games,0);
+  assert.equal((await f.request('p1','/statistics/p0')).data.metrics.games,1);
+  assert.equal((await f.request('p0','/statistics/privacy',{visibility:'private'},'PATCH')).status,200);
+  assert.equal((await f.request('p1','/statistics/p0')).status,403);
+  assert.equal((await f.request('p1','/statistics/p1/compare/p0')).status,403);
+  assert.equal((await f.request('p0','/statistics/privacy',{visibility:'friends'},'PATCH')).status,200);
+  assert.equal((await f.request('p1','/statistics/p0')).status,403);
+  f.users.p0.friends=['p1'];assert.equal((await f.request('p1','/statistics/p0')).status,200);
+  const comparison=(await f.request('p1','/statistics/p1/compare/p0')).data;assert.equal(comparison.headToHead.games,1);
+  assert.equal((await f.request('p0','/statistics/p0?period=bogus')).status,400);
+  assert.equal((await f.request('p0','/statistics/privacy',{visibility:'everyone'},'PATCH')).status,400);
+ }finally{await f.close();}
 });

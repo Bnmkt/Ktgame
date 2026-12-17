@@ -32,15 +32,22 @@ export const THEME_FIELDS = [
   { group: "Ombre du contenu", key: "contentShadowSpread", label: "Étendue de l'ombre", value: 0, min: -32, max: 64, unit: "px" }
 ];
 export const DEFAULT_TOKENS = Object.fromEntries(THEME_FIELDS.map(field => [field.key, field.value]));
-export const DEFAULT_THEME = { id: "ktga-default", name: "KTGA original", tokens: DEFAULT_TOKENS, backgroundImage: "" };
+export const DEFAULT_THEME = { id: "ktga-default", name: "KTGA original", tokens: DEFAULT_TOKENS, backgroundImage: "", backgroundLayout: "cover" };
+export const DEFAULT_QUIZ_THEME = { ...DEFAULT_THEME, name: "KT Quiz · Saphir et or", tokens: { ...DEFAULT_TOKENS,
+  primary: "#FFD276", secondary: "#91ADFF", link: "#87D6FF", success: "#63E6B1", danger: "#FF919B",
+  page: "#030B30", surface: "#0B1942", raised: "#192F67", header: "#071233", card: "#102451",
+  text: "#FFF5DF", muted: "#C0CDEB", border: "#8F794E", buttonTop: "#FFDA78", buttonBottom: "#E39A26",
+  buttonText: "#17122A", input: "#FFF8E9", inputText: "#0B1942"
+} };
+export const universeDefaultTheme = universe => universe === "quiz" ? DEFAULT_QUIZ_THEME : DEFAULT_THEME;
 const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
 export const themeImageAllowed = value => value === "" || typeof value === "string" && /^\/api\/media\/[a-f0-9]{64}\.(?:png|jpg|webp|gif)$/.test(value);
 
-export function validateTheme(value) {
+export function validateTheme(value, fallback = DEFAULT_THEME) {
   if (!object(value) || typeof value.id !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(value.id) || typeof value.name !== "string" || !value.name.trim() || value.name.length > 80 || !object(value.tokens)) throw new Error("Theme invalide.");
   const tokens = {};
   for (const field of THEME_FIELDS) {
-    const input = Object.hasOwn(value.tokens, field.key) ? value.tokens[field.key] : field.value;
+    const input = Object.hasOwn(value.tokens, field.key) ? value.tokens[field.key] : fallback.tokens[field.key];
     if (typeof field.value === "string") {
       if (typeof input !== "string" || !/^#[0-9a-f]{6}$/i.test(input)) throw new Error(`Couleur invalide : ${field.label}.`);
       tokens[field.key] = input.toLowerCase();
@@ -51,11 +58,15 @@ export function validateTheme(value) {
   }
   const backgroundImage = value.backgroundImage ?? "";
   if (!themeImageAllowed(backgroundImage)) throw new Error("Utilise une image de la mediatheque pour le fond.");
-  return { id: value.id, name: value.name.trim(), tokens, backgroundImage };
+  const backgroundLayout = value.backgroundLayout ?? "cover";
+  if (!["cover", "panorama"].includes(backgroundLayout)) throw new Error("Disposition du fond invalide.");
+  return { id: value.id, name: value.name.trim(), tokens, backgroundImage, backgroundLayout };
 }
 
-export function normalizeTheme(value) {
-  try { return validateTheme(value); } catch { return structuredClone(DEFAULT_THEME); }
+export function normalizeTheme(value, universe = "casino") {
+  const fallback = universeDefaultTheme(universe);
+  if (universe === "quiz" && value?.id === DEFAULT_THEME.id) return structuredClone(fallback);
+  try { return validateTheme(value, fallback); } catch { return structuredClone(fallback); }
 }
 
 export function themeVariables(value, resolveImage = image => image) {

@@ -9,10 +9,19 @@
 }
 .casino-header-branding { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .casino-header-branding .casino-brand-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 180px; }
-.quiz-header .casino-header-inner { background: linear-gradient(110deg, #10271f, #101916 64%); border-bottom: 1px solid #d5b85966; }
-.quiz-header .casino-brand-label { color: #f1d788; font-weight: 900; letter-spacing: .04em; }
-.quiz-header .casino-navigation a.active { color: #f1d788; }
-.quiz-header .casino-mobile-navigation { border-top-color: #d5b85966; }
+.quiz-header .casino-header-inner { background: var(--site-header); color: var(--site-text); border-bottom: var(--site-border-width, 1px) solid var(--site-border); }
+.quiz-header .casino-brand-label { color: var(--site-primary); font-weight: 900; letter-spacing: .04em; }
+.quiz-header :is(.casino-navigation, .casino-mobile-navigation) .active { color: var(--site-primary); background: var(--site-raised); border-color: var(--site-border); }
+.quiz-header :is(.casino-navigation, .casino-mobile-navigation) :is(a, button):hover { color: var(--site-text); background: var(--site-raised); }
+.quiz-header .casino-mobile-navigation { background: var(--site-header); border-top-color: var(--site-border); }
+.quiz-header .casino-mobile-navigation :is(a, button):not(.active) { color: var(--site-muted); }
+.quiz-header :is(button.secondary, .casino-management-link) { background: var(--site-raised); color: var(--site-text); border-color: var(--site-border); }
+.quiz-header :is(.casino-management-link.active, .universe-switch) { color: var(--site-primary); border-color: var(--site-border); }
+/* Dialog is rendered in a portal outside the header. Limit its theme to Quiz. */
+body:has(.quiz-header) .casino-mobile-menu { background: var(--site-surface); color: var(--site-text); border-color: var(--site-border); }
+body:has(.quiz-header) .casino-mobile-menu nav a { color: var(--site-text); border-color: var(--site-border); }
+body:has(.quiz-header) .casino-mobile-menu nav a.active { background: var(--site-raised); color: var(--site-primary); }
+body:has(.quiz-header) .casino-mobile-menu-footer { border-color: var(--site-border); }
 .casino-header .casino-navigation {
   position: relative;
   display: flex;
@@ -245,3 +254,10 @@
     max-width: none;
   }
 }
+
+/* Quiz keeps its own theme on the shared site chrome. */
+body:has(.quiz-header) .legal-footer { background: var(--site-header); color: var(--site-text); border-color: var(--site-border); }
+body:has(.quiz-header) .legal-footer a { color: var(--site-primary); }
+body:has(.quiz-header) .legal-footer small { color: var(--site-muted); }
+body:has(.quiz-header) .resource-preparation-retry { background: var(--site-surface); color: var(--site-text); border-color: var(--site-border); }
+.quiz-header .casino-brand .ktga-mascot { width: 36px; height: 38px; flex: 0 0 36px; }

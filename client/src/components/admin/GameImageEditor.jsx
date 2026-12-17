@@ -12,22 +12,22 @@ import { MediaPicker } from "./MediaLibrary.jsx";
 
 const centered = { zoom: 1, x: 0.5, y: 0.5 };
 
-export function GameImageEditor({ gameId, gameName, field, value, onApply, onClose, uploadPath, imageLabel, selectableFormat = false, fixedFormat, allowAnimation = true }) {
+export function GameImageEditor({ gameId, gameName, field, value, onApply, onClose, uploadPath, imageLabel, selectableFormat = false, fixedFormat, allowAnimation = true, mediaMode = false, libraryOptions, uploadLimitsPath }) {
   const { t: localeText } = useLocale();
   const [size, setSize] = useState({ width: 1024, height: 1024 }), [mime, setMime] = useState("image/png"), [libraryOpen, setLibraryOpen] = useState(false);
   const format = fixedFormat ? { ...fixedFormat, label: imageLabel || "Image" } : selectableFormat ? { ...size, label: imageLabel || "Image" } : imageLabel ? { ...gameArtworkFormats[field], label: imageLabel } : gameArtworkFormats[field];
   const [source, setSource] = useState(null), [crop, setCrop] = useState(centered);
   const [grid, setGrid] = useState(true);
   const [busy, setBusy] = useState(false), [loading, setLoading] = useState(false), [error, setError] = useState("");
-  const mediaUpload = uploadPath === "/api/admin/media";
+  const mediaUpload = mediaMode || ["/api/admin/media", "/api/quiz/admin/media"].includes(uploadPath);
   const [mediaMaxMb, setMediaMaxMb] = useState(null);
   const awaitingMediaLimit = mediaUpload && mediaMaxMb === null;
   useEffect(() => {
     if (!mediaUpload) return;
     let active = true;
-    api("/api/admin/media/limits").then(result => { if (active) setMediaMaxMb(result.maxMb); }).catch(failure => { if (active) setError(failure.message); });
+    api(uploadLimitsPath ?? `${uploadPath}/limits`).then(result => { if (active) setMediaMaxMb(result.maxMb); }).catch(failure => { if (active) setError(failure.message); });
     return () => { active = false; };
-  }, [mediaUpload]);
+  }, [mediaUpload, uploadPath, uploadLimitsPath]);
   const input = useRef(null), sourceUrl = useRef(""), generation = useRef(0), drag = useRef(null);
   useEffect(() => () => { generation.current++; if (sourceUrl.current) URL.revokeObjectURL(sourceUrl.current); }, []);
 
@@ -62,7 +62,7 @@ export function GameImageEditor({ gameId, gameName, field, value, onApply, onClo
     const request = ++generation.current;
     const controller = new AbortController();
     setLoading(true);
-    fetch(url.startsWith("/api/") ? `${API_URL}${url}` : url, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" })
+    fetch(url.startsWith("/api/") ? `${API_URL}${url}` : url, { signal: controller.signal, credentials: mediaMode && url.startsWith("/api/minigames/") ? "include" : "omit", referrerPolicy: "no-referrer" })
       .then(async (response) => { if (!response.ok) throw new Error("Image indisponible."); const blob = await response.blob(); if (request === generation.current) await loadSource(blob, request); })
       .catch(() => { if (request === generation.current) setError("L’image actuelle n’est pas accessible au recadrage. Importe le fichier depuis ton appareil."); })
       .finally(() => { if (request === generation.current) setLoading(false); });
@@ -126,6 +126,6 @@ export function GameImageEditor({ gameId, gameName, field, value, onApply, onClo
       {error && <p className="error" role="alert">{localeText(error)}</p>}
     </div>
     <div className="game-art-actions"><button type="button" className="secondary" disabled={busy} onClick={onClose}>{localeText("Annuler")}</button><button type="button" disabled={!source || busy || loading} onClick={apply}><Check size={17} />{busy ? localeText("Enregistrement…") : source?.animated ? localeText("Importer le GIF animé") : localeText("Appliquer le recadrage")}</button></div>
-    {libraryOpen && <MediaPicker onClose={() => setLibraryOpen(false)} onSelect={async row => { setLibraryOpen(false); const request = ++generation.current; setLoading(true); try { const response = await fetch(`${API_URL}${row.image}`, { credentials: "omit" }); if (!response.ok) throw new Error("Image indisponible."); await loadSource(await response.blob(), request); } catch (failure) { if (request === generation.current) { setError(failure.message); setLoading(false); } } }}/>}
+    {libraryOpen && <MediaPicker {...libraryOptions} onClose={() => setLibraryOpen(false)} onSelect={async row => { setLibraryOpen(false); const request = ++generation.current; setLoading(true); try { const response = await fetch(`${API_URL}${row.previewImage ?? row.image}`, { credentials: libraryOptions ? "include" : "omit" }); if (!response.ok) throw new Error("Image indisponible."); await loadSource(await response.blob(), request); } catch (failure) { if (request === generation.current) { setError(failure.message); setLoading(false); } } }}/>}
   </Dialog>;
 }

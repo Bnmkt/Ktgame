@@ -1,14 +1,16 @@
-const paths = { universes: "univers", quiz: "quiz", "quiz-admin": "quiz/administration", "quiz-room": "quiz/salon", "quiz-observer": "quiz/observer", "quiz-profile": "quiz/profil", "quiz-shop": "quiz/boutique", "quiz-leaderboard": "quiz/classements", lobby: "", games: "jeux", page: "pages", profile: "profil", shop: "shop", leaderboard: "classements", tribunal: "tribunal", admin: "admin", faq: "faq", guide: "guide", patchnotes: "patchnotes", status: "status", bugs: "bugs", room: "table", spectator: "observer", event: "evenement", terms: "conditions", legal: "mentions-legales", privacy: "confidentialite", cookies: "cookies", parents: "parents" };
+const paths = { universes: "univers", quiz: "quiz", "quiz-admin": "quiz/administration", "quiz-room": "quiz/salon", "quiz-observer": "quiz/observer", "quiz-profile": "quiz/profil", "quiz-stats": "quiz/stats", "quiz-shop": "quiz/boutique", "quiz-leaderboard": "quiz/classements", lobby: "", games: "jeux", page: "pages", profile: "profil", shop: "shop", leaderboard: "classements", tribunal: "tribunal", admin: "admin", faq: "faq", guide: "guide", patchnotes: "patchnotes", status: "status", bugs: "bugs", room: "table", spectator: "observer", event: "evenement", terms: "conditions", legal: "mentions-legales", privacy: "confidentialite", cookies: "cookies", parents: "parents" };
 
 export function appPath(view, id = "", base = import.meta.env?.BASE_URL ?? "/") {
   const prefix = `/${base.replace(/^\/+|\/+$/g, "")}`.replace(/\/$/, "");
-  const segment = paths[view] ?? "";
-  return `${prefix}/${segment}${["games", "page", "room", "spectator", "event", "bugs", "quiz-room", "quiz-observer"].includes(view) && id ? `/${encodeURIComponent(id)}` : ""}`;
+  let segment = paths[view] ?? "";
+  if (globalThis.location?.hostname === "quiz.ktga.me" && view.startsWith("quiz")) segment = segment.replace(/^quiz\/?/, "");
+  return `${prefix}/${segment}${["games", "page", "room", "spectator", "event", "bugs", "quiz-room", "quiz-observer", "quiz-stats"].includes(view) && id ? `/${encodeURIComponent(id)}` : ""}`;
 }
 
 export function readRoute(location, base = import.meta.env?.BASE_URL ?? "/") {
   const root = appPath("lobby", "", base);
-  const path = location.pathname;
+  const standaloneQuiz = location.hostname === "quiz.ktga.me";
+  const path = standaloneQuiz && !location.pathname.startsWith("/quiz") && location.pathname !== "/univers" ? `/quiz${location.pathname === "/" ? "" : location.pathname}` : location.pathname;
   if (path !== root.slice(0, -1) && !path.startsWith(root)) return { view: "not-found" };
   const parts = path.slice(root.length).split("/").filter(Boolean);
   const query = new URLSearchParams(location.search);
@@ -22,6 +24,7 @@ export function readRoute(location, base = import.meta.env?.BASE_URL ?? "/") {
     const view = Object.keys(paths).find((key) => paths[key] === parts[0]);
     if (["games", "profile", "shop", "leaderboard", "tribunal", "admin", "faq", "guide", "patchnotes", "status", "bugs", "terms", "legal", "privacy", "cookies", "parents"].includes(view)) return { view };
   }
+  if (parts.length === 3 && parts[0] === "quiz" && parts[1] === "stats" && /^[A-Za-z0-9_-]{1,100}$/.test(parts[2])) return { view: "quiz-stats", id: parts[2] };
   if (parts.length === 3 && parts[0] === "quiz" && ["salon", "observer"].includes(parts[1]) && /^[A-Za-z0-9]{8,16}$/.test(parts[2])) return { view: parts[1] === "salon" ? "quiz-room" : "quiz-observer", id: parts[2].toUpperCase() };
   if (parts.length === 2 && parts[0] === "quiz" && parts[1] === "administration") return { view: "quiz-admin" };
   if (parts.length === 2 && parts[0] === "quiz" && ["profil", "boutique", "classements"].includes(parts[1])) return { view: parts[1] === "profil" ? "quiz-profile" : parts[1] === "boutique" ? "quiz-shop" : "quiz-leaderboard" };

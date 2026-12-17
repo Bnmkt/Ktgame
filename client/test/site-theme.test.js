@@ -34,3 +34,11 @@ test("contrast and settings navigation remain predictable", () => {
   assert.ok(matchingSettings("bonus").some(row => row.id === "bonus"));
   assert.equal(matchingSettings("nonexistent").length, 0);
 });
+
+test("panoramic wallpaper layout survives import while old themes keep their framing", () => {
+  const theme = validateTheme({ ...DEFAULT_THEME, backgroundLayout: "panorama" });
+  assert.equal(importTheme(JSON.stringify({ version: 1, theme })).backgroundLayout, "panorama");
+  const { backgroundLayout, ...legacy } = DEFAULT_THEME;
+  assert.equal(validateTheme(legacy).backgroundLayout, "cover");
+  assert.throws(() => validateTheme({ ...theme, backgroundLayout: "invalid" }));
+});

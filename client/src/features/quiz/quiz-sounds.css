@@ -1,0 +1,6 @@
+.quiz-sound-editor { display:grid; gap:1rem; }
+.quiz-sound-editor fieldset { display:grid; gap:1rem; min-width:0; border:1px solid var(--site-border); border-radius:12px; padding:1rem; }
+.quiz-sound-editor label { display:grid; gap:.4rem; min-width:0; }
+.quiz-sound-editor label:has(input[type=checkbox]) { display:flex; align-items:center; }
+.quiz-sound-editor input,.quiz-sound-editor select { min-width:0; max-width:100%; }
+.quiz-sound-toolbar { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:1rem; }

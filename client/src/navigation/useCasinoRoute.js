@@ -1,3 +1,4 @@
+import { universeDestination, isUniverseHost } from "./universes.js";
 import { useCallback, useEffect, useState } from "react";
 import { appPath, readRoute } from "./routes.js";
 import { activityNavigationUrl } from "../features/discord/context.js";
@@ -15,6 +16,7 @@ export function useCasinoRoute() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
   const navigate = useCallback((view, id = "", { replace = false, search = "", hash = "" } = {}) => {
+    if (isUniverseHost(location.hostname) && ((view === "quiz" && location.hostname !== "quiz.ktga.me") || (view === "lobby" && location.hostname === "quiz.ktga.me") || view === "minigames")) { location.assign(universeDestination(view)); return; }
     const target = new URL(appPath(view, id), window.location.origin);
     target.search = search;
     target.hash = hash;

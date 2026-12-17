@@ -1,6 +1,7 @@
+import { quizCategoryPath, quizQuestionCategoryIds } from "../../../client/src/features/quiz/quiz-categories.js";
 import { quizFormats } from "../../../client/src/features/quiz/catalog.js";
 import { normalizeQuizRules } from "./settings.js";
-import { quizText } from "./questions.js";
+import { quizText, quizQcmFreeReference } from "./questions.js";
 
 export function quizFailure(message, status = 400) {
   throw Object.assign(new Error(message), { status });
@@ -19,6 +20,8 @@ export function quizRoomOptions(input, rules, categories) {
   const rounds = input.rounds ?? rules.rounds;
   const victory = input.victory ?? "score";
   const themeChoice = input.themeChoice ?? "random";
+  const difficulties = input.difficulties ?? ["easy", "medium", "hard"];
+  if (!Array.isArray(difficulties) || !difficulties.length || difficulties.some(value => !["easy", "medium", "hard"].includes(value))) quizFailure("Choisis au moins une difficulté valide.");
   const formats = input.formats ?? quizFormats.map(row => row.id);
   const themes = input.themes ?? categories.filter(row => row.enabled && !row.parentId).map(row => row.id);
   if (!integer(totalQuestions, 1, 200) || !integer(rounds, 1, Math.min(20, totalQuestions))) quizFailure("Nombre de questions ou de manches invalide.");
@@ -31,7 +34,7 @@ export function quizRoomOptions(input, rules, categories) {
   const finaleMultiplier = input.finaleMultiplier ?? 1;
   if (!["none", "random", "last", "every"].includes(doubleMethod) || !integer(doubleEvery, 1, 200) || !integer(finaleMultiplier, 1, 10)) quizFailure("Réglages de finale invalides.");
   for (const key of ["finale", "finalePowers"]) if (input[key] !== undefined && typeof input[key] !== "boolean") quizFailure("Réglages de finale invalides.");
-  return { totalQuestions, rounds, victory, themeChoice, formats: [...new Set(formats)], themes: [...new Set(themes)], initialTheme: themes.includes(input.initialTheme) ? input.initialTheme : themes[0], doubleMethod, doubleEvery, finale: input.finale === true, finaleMultiplier, finalePowers: input.finalePowers !== false };
+  return { difficulties: [...new Set(difficulties)], totalQuestions, rounds, victory, themeChoice, formats: [...new Set(formats)], themes: [...new Set(themes)], initialTheme: themes.includes(input.initialTheme) ? input.initialTheme : "random", doubleMethod, doubleEvery, finale: input.finale === true, finaleMultiplier, finalePowers: input.finalePowers !== false };
 }
 
 export function activeQuizCategories(categories) {
@@ -53,12 +56,14 @@ export function quizQuestionReserve(questions, categories, options, exact = true
   const enabled = activeQuizCategories(categories);
   const parents = new Map(categories.map(row => [row.id, row.parentId]));
   return questions.flatMap(question => {
-    if (question.status !== "published" || !enabled.has(question.categoryId) || !options.formats.includes(question.format)) return [];
+    const asFree = question.format === "qcm" && !options.formats.includes("qcm") && options.formats.includes("free") && Boolean(question.freeCompatible ?? quizQcmFreeReference(question));
+    if (options.difficulties && !options.difficulties.includes(question.difficulty ?? "medium") || question.status !== "published" || !enabled.has(question.categoryId) || !asFree && !options.formats.includes(question.format)) return [];
     const ancestors = [];
     for (let id = question.categoryId; id; id = parents.get(id)) ancestors.push(id);
-    const themeIds = options.themes.filter(id => exact ? id === question.categoryId : ancestors.includes(id));
+    const memberships = quizQuestionCategoryIds(question).filter(id => enabled.has(id));
+    const themeIds = options.themes.filter(id => exact ? memberships.includes(id) : memberships.some(categoryId => quizCategoryPath(categories, categoryId).some(node => node.id === id)));
     if (!themeIds.length) return [];
-    return [{ id: question.id, revision: question.revision, categoryId: question.categoryId, rootId: ancestors.at(-1), themeIds, format: question.format, answerMode: question.answerMode }];
+    return [{ id: question.id, revision: question.revision, categoryId: question.categoryId, rootId: ancestors.at(-1), themeIds, difficulty: question.difficulty, format: asFree ? "free" : question.format, answerMode: asFree ? "free" : question.answerMode, ...(asFree ? { asFree: true } : {}) }];
   });
 }
 
@@ -79,5 +84,9 @@ export function normalizeQuizAmbience(input, defaults, categories, { custom = fa
   const options = quizRoomOptions({ ...input.options, totalQuestions: rules.totalQuestions, rounds: rules.rounds }, rules, categories);
   delete options.totalQuestions;
   delete options.rounds;
-  return { name, description, type, enabled, rules, options };
+  const scenePreset = !custom && ["classic", "christmas", "halloween", "birthday"].includes(input.scenePreset) ? input.scenePreset : "inherit";
+  const posterMediaId = custom ? "" : quizText(input.posterMediaId, 100);
+  if (posterMediaId && !/^[a-f0-9]{64}\.(png|jpg|webp|gif)$/.test(posterMediaId)) quizFailure("Illustration d’ambiance invalide.");
+  const posterStyle = ["express", "friends", "challenge"].includes(input.posterStyle) ? input.posterStyle : "";
+  return { name, description, type, enabled, rules, options, scenePreset, posterMediaId, posterStyle };
 }

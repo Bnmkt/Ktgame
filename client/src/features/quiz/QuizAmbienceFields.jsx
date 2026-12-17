@@ -1,3 +1,4 @@
+import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { useId } from "react";
 import { Check, CircleAlert, Lock, Minus } from "lucide-react";
 import { quizFormats } from "./catalog.js";
@@ -12,7 +13,7 @@ export function newQuizAmbience(data) {
   const themes = data.categories.filter(row => row.enabled !== false && quizQuestionCount(data, formats, [row.id]) > 0).map(row => row.id);
   rules.totalQuestions = Math.min(rules.totalQuestions, Math.max(1, quizQuestionCount(data, formats, themes)));
   rules.rounds = Math.min(rules.rounds, rules.totalQuestions);
-  return { name: "", description: "", type: "classic", enabled: false, rules, options: { formats, themes, victory: "score", themeChoice: "random", doubleMethod: "none", doubleEvery: 5, finale: false, finalePowers: true, finaleMultiplier: 1 } };
+  return { name: "", description: "", type: "classic", enabled: false, rules, options: { formats, themes, initialTheme: "random", victory: "score", themeChoice: "random", doubleMethod: "none", doubleEvery: 5, finale: false, finalePowers: true, finaleMultiplier: 1 } };
 }
 
 function QuestionChoice({ name, count, selected, unavailable = false, onToggle }) {
@@ -46,10 +47,12 @@ function ChoiceGroup({ title, selected, available, onChange, children }) {
 }
 
 export function QuizAmbienceFields({ value, onChange, data, media, player = false }) {
+  const { t } = useLocale();
   const { rules, options } = value;
+  const difficulties = options.difficulties ?? ["easy", "medium", "hard"];
   const availableThemes = data.categories.filter(row => row.enabled !== false).map(row => row.id);
   const formatIds = quizFormats.map(row => row.id);
-  const count = quizQuestionCount(data, options.formats, options.themes);
+  const count = quizQuestionCount(data, options.formats, options.themes, difficulties);
   const shortfall = Math.max(0, rules.totalQuestions - count);
   const canPlay = !shortfall;
   const ReserveIcon = canPlay ? Check : CircleAlert;
@@ -64,10 +67,14 @@ export function QuizAmbienceFields({ value, onChange, data, media, player = fals
       <ChoiceGroup title="Formats de réponse" selected={options.formats} available={formatIds} onChange={next => changeOption("formats", next)}>
         {quizFormats.map(row => <QuestionChoice key={row.id} name={row.name} selected={options.formats.includes(row.id)} onToggle={() => toggle("formats", row.id)}/>)}
       </ChoiceGroup>
+      {!options.formats.includes("qcm") && options.formats.includes("free") && <p>Les QCM sont aussi proposés en réponse libre, sans les choix. La bonne réponse sert de référence ; les autres réponses sont soumises à la validation de l’hôte.</p>}
+      <ChoiceGroup title={t("Difficultés")} selected={difficulties} available={["easy", "medium", "hard"]} onChange={next => changeOption("difficulties", next)}>
+        {[["easy", "Facile"], ["medium", "Moyen"], ["hard", "Difficile"]].map(([id, label]) => <QuestionChoice key={id} name={t(label)} selected={difficulties.includes(id)} onToggle={() => changeOption("difficulties", difficulties.includes(id) ? difficulties.filter(value => value !== id) : [...difficulties, id])}/>)}
+      </ChoiceGroup>
       <ChoiceGroup title="Catégories" selected={options.themes} available={availableThemes} onChange={next => changeOption("themes", next)}>
         {data.categories.map(row => <QuestionChoice key={row.id}
           name={row.parentId ? `${data.categories.find(parent => parent.id === row.parentId)?.name ?? "Sous-catégorie"} / ${row.name}` : row.name}
-          count={quizQuestionCount(data, options.formats, [row.id])}
+          count={quizQuestionCount(data, options.formats, [row.id], difficulties)}
           selected={options.themes.includes(row.id)} unavailable={row.enabled === false}
           onToggle={() => toggle("themes", row.id)}/>)}
       </ChoiceGroup>
@@ -84,7 +91,7 @@ export function QuizAmbienceFields({ value, onChange, data, media, player = fals
     <fieldset><legend>Déroulement et score</legend>
       <div className="quiz-form-grid">
         <label>Mode de victoire<select value={options.victory} onChange={event => changeOption("victory", event.target.value)}><option value="score">Score total</option><option value="rounds">Manches gagnées</option></select></label>
-        <label>Premier thème<select value={options.themes.includes(options.initialTheme) ? options.initialTheme : options.themes[0] ?? ""} onChange={event => changeOption("initialTheme", event.target.value)}>{options.themes.map(id => <option key={id} value={id}>{data.categories.find(row => row.id === id)?.name ?? id}</option>)}</select></label>
+        <label>Premier thème<select aria-label="Premier thème" value={options.themes.includes(options.initialTheme) ? options.initialTheme : "random"} onChange={event => changeOption("initialTheme", event.target.value)}><option value="random">Aléatoire</option>{options.themes.map(id => <option key={id} value={id}>{data.categories.find(row => row.id === id)?.name ?? id}</option>)}</select></label>
         <label>Thèmes suivants<select value={options.themeChoice} onChange={event => changeOption("themeChoice", event.target.value)}><option value="random">Au hasard</option><option value="vote">Vote des joueurs</option><option value="first">Choix du premier</option><option value="last">Choix du dernier</option></select></label>
         <label>Questions doublées<select value={options.doubleMethod} onChange={event => changeOption("doubleMethod", event.target.value)}><option value="none">Aucune</option><option value="random">Une par manche</option><option value="last">Dernière de chaque manche</option><option value="every">Une question sur N</option></select></label>
         {options.doubleMethod === "every" && <label>Une sur combien ?<input type="number" min="1" max="200" value={options.doubleEvery} onChange={event => changeOption("doubleEvery", Number(event.target.value))}/></label>}

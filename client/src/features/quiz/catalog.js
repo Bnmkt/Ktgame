@@ -1,17 +1,22 @@
 export const quizVersion = "0.1.0";
+export const quizDifficultyPoints = Object.freeze({ easy: 10, medium: 15, hard: 30 });
 export const quizFormats = [
   { id: "qcm", name: "QCM classique" },
   { id: "boolean", name: "Vrai ou faux" },
   { id: "free", name: "Réponse libre" },
   { id: "order", name: "Remise en ordre" },
   { id: "visual", name: "Reconnaissance visuelle" },
-  { id: "multiple", name: "Réponses multiples" }
+  { id: "multiple", name: "Réponses multiples" },
+  { id: "pinpoint", name: "Pointer sur une image" },
+  { id: "locate", name: "Image à localiser" }
 ];
 export const quizQuestionStatuses = ["draft", "pending", "published", "rejected", "flagged", "disabled"];
 export const quizStatusLabels = { draft: "Brouillon", pending: "En attente", published: "Publiée", rejected: "Refusée", flagged: "Signalée", disabled: "Désactivée" };
 export const quizRoles = [
   { id: "creator", name: "Créateur de contenu" },
   { id: "moderator", name: "Modérateur Quiz" },
+  { id: "analyst", name: "Analyste Quiz" },
+  { id: "distinctions", name: "Éditeur de distinctions" },
   { id: "administrator", name: "Administrateur Quiz" }
 ];
 export const quizPowerFamilies = { attack: "Attaque", defense: "Défense", boost: "Amélioration", risk: "Risque" };

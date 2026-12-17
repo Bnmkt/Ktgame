@@ -1,0 +1,5 @@
+export function QuizMatchStatistics({ room, userId, themeName }) {
+  const results = room.history.map(record => ({ ...record.results.find(result => result.playerId === userId), question: record.question }));
+  const answered = results.filter(result => result.answer), correct = results.filter(result => result.accuracy === 1), fastest = correct.length ? Math.min(...correct.map(result => result.elapsedMs)) : null;
+  return <section className="quiz-match-statistics"><h2>Ta performance</h2><dl className="quiz-stage-score-detail"><div><dt>Réponses reçues</dt><dd>{answered.length}/{results.length}</dd></div><div><dt>Réponses exactes</dt><dd>{correct.length}</dd></div><div><dt>Meilleur temps correct</dt><dd>{fastest === null ? "—" : `${(fastest / 1000).toFixed(2)} s`}</dd></div></dl>{room.me?.award?.themes && <><h3>Maîtrises gagnées</h3><div className="quiz-theme-progress">{Object.entries(room.me.award.themes).map(([id, xp]) => <span key={id}>{themeName(id)} · +{xp} XP</span>)}</div></>}</section>;
+}

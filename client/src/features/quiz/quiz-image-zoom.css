@@ -1,0 +1,9 @@
+.quiz-image-open { padding: 6px; background: transparent; color: var(--site-text); border: 1px solid var(--site-border); max-width: 100%; }
+.quiz-image-open img { display: block; }
+.quiz-image-layer.casino-dialog-layer { z-index: 1040; }
+.quiz-image-dialog.casino-dialog { width: min(1200px,96vw); max-width: 96vw; background: var(--site-surface); color: var(--site-text); border-color: var(--site-primary); }
+.quiz-image-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.quiz-image-tools [role=timer] { margin-right: auto; font-variant-numeric: tabular-nums; }
+.quiz-image-viewport { height: min(70dvh,800px); overflow: hidden; position: relative; touch-action: none; cursor: grab; outline-offset: 3px; }
+.quiz-image-viewport:active { cursor: grabbing; }
+.quiz-image-viewport img { width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; transform-origin: center; }

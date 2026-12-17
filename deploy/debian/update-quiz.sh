@@ -12,14 +12,18 @@ node - "$stage" <<'JS'
 const fs=require('node:fs'),path=require('node:path'),stage=process.argv[2];
 const defaults=[];
 const allowed=new Set([
+ 'client/src/locales/fr.json','client/src/locales/en.json',
  'client/src/App.jsx','client/src/components/navigation/CasinoHeader.jsx',
  'client/src/components/admin/MediaLibrary.jsx',
+ 'client/src/components/admin/ThemeEditor.jsx','client/src/features/theme/config.js',
+ 'client/src/features/theme/useSiteTheme.js','client/src/features/theme/useUniverseTheme.js',
+ 'client/src/privacy/Privacy.jsx','client/src/pwa/ResourcePreparation.jsx','server/src/services/site-themes.js',
  'client/src/navigation/routes.js','client/src/navigation/universe-switch.css','client/src/navigation/header-layout.css','client/src/seo/metadata.js',
  'server/src/index.js','server/src/services/personal-archive-worker.js','server/src/services/softban.js'
 ]);
 const manifest=JSON.parse(fs.readFileSync(path.join(stage,'source-manifest.json')));
 const files=manifest.files ?? defaults;
-if(!Array.isArray(files)||!files.length||files.some(file=>typeof file!=='string'||(!allowed.has(file)&&!/^client\/src\/features\/quiz\/[A-Za-z][A-Za-z0-9.-]*\.(js|jsx|css)$/.test(file)&&!/^server\/src\/quiz\/[A-Za-z][A-Za-z0-9.-]*\.js$/.test(file)))||new Set(files).size!==files.length) throw Error('Invalid scoped release files');
+if(!Array.isArray(files)||!files.length||files.some(file=>typeof file!=='string'||(!allowed.has(file)&&!/^client\/src\/features\/quiz\/(?:presentation\/)?[A-Za-z][A-Za-z0-9.-]*\.(js|jsx|css)$/.test(file)&&!/^server\/src\/quiz\/[A-Za-z][A-Za-z0-9.-]*\.js$/.test(file)))||new Set(files).size!==files.length) throw Error('Invalid scoped release files');
 fs.writeFileSync(path.join(stage,'release-files.txt'),files.join('\n')+'\n');
 JS
 mapfile -t files < "$stage/release-files.txt"

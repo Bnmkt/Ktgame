@@ -1,0 +1,85 @@
+import { QuizZoomButton } from "./QuizImageZoom.jsx";
+import { useState, useRef, useEffect } from "react";
+import { API_URL } from "../../api.js";
+import { quizLocationMedia, hasQuizRecognition, quizUnitPoint, quizLocationScale, quizLocationAccuracy, quizLocationIssue } from "./quiz-location.js";
+import "./quiz-location.css";
+
+function Zone({ region, aspect }) {
+  if (!region) return null;
+  const scale=quizLocationScale(aspect);
+  if(region.type==="rectangle") return <rect className="quiz-location-zone" x={region.x} y={region.y} width={region.width} height={region.height}/>;
+  if(region.type==="circle") return <ellipse className="quiz-location-zone" cx={region.x} cy={region.y} rx={region.radius/scale.x} ry={region.radius/scale.y}/>;
+  return <polygon className="quiz-location-zone" points={region.points.map(p=>`${p.x},${p.y}`).join(" ")}/>;
+}
+export function QuizLocationCanvas(props) {
+  return <QuizLocationImage key={props.mediaId} {...props}/>;
+}
+function QuizLocationImage({ mediaId, point, region, onPoint, onDimensions, disabled=false, label="Placer le repère", children }) {
+  const [aspect,setAspect]=useState(1),[loaded,setLoaded]=useState(false),[failed,setFailed]=useState(false),[moving,setMoving]=useState(null);
+  const drag=useRef(null), scale=quizLocationScale(aspect), enabled=Boolean(onPoint)&&loaded&&!disabled;
+  useEffect(()=>{if(disabled){drag.current=null;setMoving(null);}},[disabled]);
+  const read=event=>{const box=event.currentTarget.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(event.clientX-box.left)/box.width)),y:Math.max(0,Math.min(1,(event.clientY-box.top)/box.height))};};
+  const shown=moving??point;
+  return <div className="quiz-location-canvas" style={{"--quiz-location-aspect":aspect}}>
+    {failed ? <p role="alert">Image indisponible. <button type="button" onClick={()=>{setFailed(false);setLoaded(false);}}>Réessayer</button></p> : <>
+      <img src={`${API_URL}/api/media/${encodeURIComponent(mediaId)}`} alt="Support de localisation" draggable={false} onLoad={event=>{const ratio=event.currentTarget.naturalWidth/event.currentTarget.naturalHeight;setAspect(ratio);setLoaded(true);onDimensions?.(ratio);}} onError={()=>setFailed(true)}/>
+      {loaded && <svg viewBox="0 0 1 1" preserveAspectRatio="none" role={onPoint?"button":"img"} aria-label={label} aria-disabled={onPoint?!enabled:undefined} tabIndex={enabled?0:undefined}
+        onPointerDown={event=>{if(!enabled||event.button!==0)return;event.preventDefault();event.currentTarget.focus();drag.current=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);setMoving(read(event));}}
+        onPointerMove={event=>{if(enabled&&drag.current===event.pointerId)setMoving(read(event));}}
+        onPointerUp={event=>{if(drag.current!==event.pointerId)return;drag.current=null;setMoving(null);if(enabled)onPoint(read(event));}}
+        onPointerCancel={()=>{drag.current=null;setMoving(null);}}
+        onLostPointerCapture={()=>{drag.current=null;setMoving(null);}}
+        onKeyDown={event=>{if(!enabled)return;if(event.key==="Escape"){drag.current=null;setMoving(null);return;}const delta=event.shiftKey?.05:.01,p=point??{x:.5,y:.5};if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," "].includes(event.key)){event.preventDefault();onPoint({x:Math.max(0,Math.min(1,p.x+(event.key==="ArrowLeft"?-delta:event.key==="ArrowRight"?delta:0))),y:Math.max(0,Math.min(1,p.y+(event.key==="ArrowUp"?-delta:event.key==="ArrowDown"?delta:0)))});}}}>
+        <Zone region={region} aspect={aspect}/>
+        {shown && <g className="quiz-location-pin"><ellipse cx={shown.x} cy={shown.y} rx={.012/scale.x} ry={.012/scale.y}/><path d={`M ${shown.x-.025/scale.x} ${shown.y} H ${shown.x+.025/scale.x} M ${shown.x} ${shown.y-.025/scale.y} V ${shown.y+.025/scale.y}`}/></g>}
+      </svg>}
+    </>}{children}
+  </div>;
+}
+
+export function QuizLocationAnswer({ question, value, onChange, disabled }) {
+  const recognition=hasQuizRecognition(question);
+  const [map,setMap]=useState(question.format!=="locate"||quizUnitPoint(value));
+  const point=quizUnitPoint(value)?value:null;
+  return <section className="quiz-location-answer" aria-label="Localisation" data-quiz-identifying={recognition&&!map}>
+    {question.format==="locate" && <div className="quiz-location-tabs"><button type="button" className={!map?"":"secondary"} aria-pressed={!map} onClick={()=>setMap(false)}>{recognition?"1 · Nom du jeu":"Voir l’image"}</button><button type="button" className={map?"":"secondary"} aria-pressed={map} disabled={recognition&&!value?.text?.trim()&&!disabled} onClick={()=>setMap(true)}>{recognition?"2 · Emplacement":"Placer sur la carte"}</button></div>}
+    {map ? <QuizLocationCanvas key={quizLocationMedia(question)} mediaId={quizLocationMedia(question)} point={point} onPoint={next=>onChange?.(recognition?{text:value?.text??"",...next}:next)} disabled={disabled}/> : <QuizLocationCanvas key={question.mediaId} mediaId={question.mediaId} label="Image à reconnaître"/>}
+    <QuizZoomButton mediaId={map?quizLocationMedia(question):question.mediaId}/>
+    {recognition&&!map && <label className="quiz-location-name">Nom du jeu<input maxLength={1500} disabled={disabled} value={value?.text??""} onChange={event=>onChange?.({...point,text:event.target.value})} autoComplete="off" placeholder="Quel est ce jeu ?"/></label>}
+    <small>{map?"Place ton repère sur l’image. Au clavier : flèches, Maj pour un déplacement plus grand.":recognition?"Indique le nom du jeu, puis situe cet endroit sur la carte. Les deux réponses sont modifiables jusqu’à la fin du temps.":"Reconnais le lieu, puis place ton repère sur la carte."}</small>
+  </section>;
+}
+
+export function QuizLocationRegionEditor({ question, onChange }) {
+  const solution=question.solution,aspect=solution.aspect??1;
+  const [type,setType]=useState(solution.region?.type??"rectangle"),[points,setPoints]=useState(solution.region?.type==="polygon"?solution.region.points:[]);
+  const scale=quizLocationScale(aspect);
+  function draw(point) {
+    const next=[...points,point];
+    if(type==="polygon") {if(next.length>64)return;setPoints(next);onChange({...solution,region:{type,points:next}});return;}
+    if(points.length===0){setPoints([point]);onChange({...solution,region:null});return;}
+    const a=points[0];setPoints([]);
+    const region=type==="rectangle"?{type,x:Math.min(a.x,point.x),y:Math.min(a.y,point.y),width:Math.abs(a.x-point.x),height:Math.abs(a.y-point.y)}:{type,x:a.x,y:a.y,radius:Math.min(Math.hypot((a.x-point.x)*scale.x,(a.y-point.y)*scale.y),a.x*scale.x,(1-a.x)*scale.x,a.y*scale.y,(1-a.y)*scale.y)};
+    onChange({...solution,region});
+  }
+  return <fieldset className="quiz-location-region"><legend>Zone attendue</legend>
+    <label>Forme de la zone<select value={type} onChange={event=>{setType(event.target.value);setPoints([]);onChange({...solution,region:null});}}><option value="rectangle">Carré / rectangle</option><option value="circle">Cercle</option><option value="polygon">Polygone</option></select></label>
+    <p>{type==="rectangle"?"Clique deux coins opposés du rectangle.":type==="circle"?"Clique le centre, puis le bord du cercle.":"Clique les sommets dans l’ordre (3 à 64). Le contour se ferme automatiquement."}</p>
+    {quizLocationMedia(question) && <QuizLocationCanvas mediaId={quizLocationMedia(question)} label="Dessiner la zone" point={points.at(-1)} region={solution.region} onPoint={draw} onDimensions={ratio=>{if(ratio!==aspect)onChange({...solution,aspect:ratio});}}/>}
+    <div className="actions"><button type="button" className="secondary" onClick={()=>{setPoints([]);onChange({...solution,region:null});}}>Recommencer la zone</button>{type==="polygon"&&points.length>0&&<button type="button" className="secondary" onClick={()=>{const next=points.slice(0,-1);setPoints(next);onChange({...solution,region:next.length?{type,points:next}:null});}}>Retirer le dernier point</button>}</div>
+    <label>Distance pour atteindre zéro point (% du grand côté)<input type="number" min="0.1" max="200" step="0.1" value={Math.round((solution.falloff??.25)*1000)/10} onChange={event=>onChange({...solution,falloff:Number(event.target.value)/100})}/></label>
+    <small>Précision maximale dans la zone ; décroissance linéaire jusqu’à zéro à cette distance du bord. Le bonus de rapidité et les pouvoirs de la partie restent applicables.</small>
+    {solution.region && quizLocationIssue({...solution,aspect}) && <p role="status">{quizLocationIssue({...solution,aspect})}</p>}
+  </fieldset>;
+}
+
+export function QuizLocationCorrection({ question, answer }) {
+  if(!question.solution?.region)return null;
+  return <section className="quiz-location-correction" aria-label="Correction de localisation"><QuizLocationCanvas mediaId={quizLocationMedia(question)} region={question.solution.region} point={quizUnitPoint(answer)?answer:null} label="Zone attendue et repère"/><QuizZoomButton mediaId={quizLocationMedia(question)}/>{hasQuizRecognition(question) && <p>Nom proposé : {answer?.text || "Sans réponse"} · Nom attendu : {question.solution.reference}</p>}<p>Zone verte : réponse attendue.{quizUnitPoint(answer)?` Repère : ${Math.round(quizLocationAccuracy(question.solution,answer)*100)} % de précision.`:" Aucun repère enregistré."}</p></section>;
+}
+
+export function QuizLocationResults({ session }) {
+  const [selected,setSelected]=useState(session.me?.result?.playerId??session.results?.[0]?.playerId??"");
+  const result=session.results?.find(row=>row.playerId===selected);
+  return <section><label>Repère du joueur<select value={selected} onChange={event=>setSelected(event.target.value)}>{session.results?.map(row=><option key={row.playerId} value={row.playerId}>{session.players.find(player=>player.id===row.playerId)?.pseudo} · {row.delta} pts</option>)}</select></label><QuizLocationCorrection question={session.question} answer={result?.answer}/></section>;
+}

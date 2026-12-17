@@ -24,6 +24,12 @@ html[data-site-wallpaper="true"] {
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
+/* The panorama keeps its proportions and wide composition, independently of document height. */
+html[data-site-wallpaper="true"][data-site-wallpaper-layout="panorama"] {
+  background-image: linear-gradient(90deg, transparent calc(50% - 816px), rgba(3, 16, 17, .7) calc(50% - 720px), rgba(3, 16, 17, .7) calc(50% + 720px), transparent calc(50% + 816px)), var(--site-image);
+  background-size: 100% 100%, max(1920px, 100vw) auto;
+  background-position: center, center;
+}
 html[data-site-wallpaper="true"] body,
 html[data-site-wallpaper="true"] .app-shell::before,
 html[data-site-wallpaper="true"] .auth-screen {

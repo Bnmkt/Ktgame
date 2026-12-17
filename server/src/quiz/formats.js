@@ -1,3 +1,4 @@
+import { isQuizLocation, hasQuizRecognition, quizUnitPoint, quizLocationAccuracy } from "../../../client/src/features/quiz/quiz-location.js";
 import { quizAnswerKind } from "../../../client/src/features/quiz/catalog.js";
 
 const invalid = () => { throw Object.assign(new Error("Réponse incompatible avec cette question."), { status: 400 }); };
@@ -7,6 +8,16 @@ export function normalizeQuizAnswer(question, input) {
   if (input === null) return null;
   if (!input || typeof input !== "object" || Array.isArray(input)) invalid();
   const kind = quizAnswerKind(question);
+  if (hasQuizRecognition(question)) {
+    if (typeof input.text !== "string" || input.text.length > 1500) invalid();
+    const text = input.text.trim(), hasPoint = input.x !== undefined || input.y !== undefined;
+    if (hasPoint && !quizUnitPoint(input)) invalid();
+    return text || hasPoint ? { text, ...(hasPoint ? { x: input.x, y: input.y } : {}) } : null;
+  }
+  if (isQuizLocation(question)) {
+    if (!quizUnitPoint(input)) invalid();
+    return { x: input.x, y: input.y };
+  }
   if (kind === "free") {
     if (typeof input.text !== "string" || input.text.length > 1500) invalid();
     const text = input.text.trim();
@@ -27,6 +38,13 @@ export function normalizeQuizAnswer(question, input) {
 export function quizAnswerAccuracy(question, answer, manualVerdict) {
   if (answer === null) return 0;
   const kind = quizAnswerKind(question);
+  if (hasQuizRecognition(question)) {
+    if (answer.text && manualVerdict === undefined) return null;
+    if (manualVerdict !== undefined && typeof manualVerdict !== "boolean") invalid();
+    const weight = question.solution.recognitionWeight;
+    return Number(Boolean(answer.text) && manualVerdict === true) * weight + (quizUnitPoint(answer) ? quizLocationAccuracy(question.solution, answer) : 0) * (1 - weight);
+  }
+  if (isQuizLocation(question)) return quizLocationAccuracy(question.solution, answer);
   if (kind === "free") {
     if (manualVerdict === undefined) return null; // Host validation after all locks.
     if (typeof manualVerdict !== "boolean") invalid();

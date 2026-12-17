@@ -1,5 +1,5 @@
 import { useEffect, useState, lazy, Suspense } from "react";
-import { BrainCircuit, ArrowRight, Spade } from "lucide-react";
+import { BrainCircuit, ArrowRight, Spade, Gamepad2 } from "lucide-react";
 import { api } from "../../api.js";
 import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { Mascot } from "../../components/mascots/Mascot.jsx";
@@ -8,12 +8,13 @@ import "./quiz-room.css";
 
 const QuizAdmin = lazy(() => import("./QuizAdmin.jsx"));
 const QuizLobby = lazy(() => import("./QuizLobby.jsx"));
-export function UniverseSelector({ onNavigate }) {
+export function UniverseSelector({ onNavigate, quizAvailable = true, minigamesAvailable = false }) {
   const { t } = useLocale();
   function choose(view) { onNavigate(view); }
-  return <main className="app-shell quiz-universes"><header className="quiz-page-title"><span>KTGA</span><h1>{t("Choisis ton univers")}</h1><p>{t("Un compte, deux univers. Tes amis et tes portefeuilles te suivent.")}</p></header><div className="quiz-universe-grid">
+  return <main className="app-shell quiz-universes"><header className="quiz-page-title"><span>KTGA</span><h1>{t("Choisis ton univers")}</h1><p>{t("Un compte KTGA, plusieurs univers à découvrir.")}</p></header><div className="quiz-universe-grid">
     <button type="button" className="quiz-universe-card" onClick={() => choose("lobby")}><Mascot character="lucky" pose="cards" size="large"/><span><Spade size={25}/><strong>KT Game</strong><small>{t("Le Casino · cartes et dés")}</small></span><b>{t("Entrer au Casino")}<ArrowRight size={19}/></b></button>
-    <button type="button" className="quiz-universe-card" onClick={() => choose("quiz")}><Mascot character="milo" size="large"/><span><BrainCircuit size={25}/><strong>KT Quiz</strong><small>{t("Connaissances, stratégie et compétition")}</small></span><b>{t("Découvrir KT Quiz")}<ArrowRight size={19}/></b></button>
+    {quizAvailable && <button type="button" className="quiz-universe-card" onClick={() => choose("quiz")}><Mascot character="milo" size="large"/><span><BrainCircuit size={25}/><strong>KT Quiz</strong><small>{t("Connaissances, stratégie et compétition")}</small></span><b>{t("Découvrir KT Quiz")}<ArrowRight size={19}/></b></button>}
+    {minigamesAvailable && <button type="button" className="quiz-universe-card" onClick={() => choose("minigames")}><Gamepad2 size={100}/><span><strong>KT Minigames</strong><small>Des jeux à lancer dans ton navigateur</small></span><b>Découvrir KT Minigames<ArrowRight size={19}/></b></button>}
   </div></main>;
 }
 export function QuizPages({ user, view, onNavigate }) {

@@ -38,6 +38,19 @@ try {
   json("compte.json", account);
   if (paths.quiz && fs.existsSync(paths.quiz)) {
     const quiz = open("quiz");
+    if (quiz.prepare("SELECT 1 FROM sqlite_master WHERE name='quiz_matches'").get()) {
+      rows("quiz-historique-personnel", quiz, "SELECT h.data FROM quiz_matches h JOIN quiz_match_members m ON m.match_id=h.id WHERE m.user_id=? ORDER BY h.finished_at", [userId], row => {
+        const match = JSON.parse(row.data);
+        return { id: match.id, status: match.status, startedAt: match.startedAt, finishedAt: match.finishedAt, completeness: match.completeness,
+          player: match.players.find(player => player.id === userId), award: match.awards[userId] ?? null,
+          history: match.history.map(record => ({ round: record.round, question: record.question, result: record.results.find(result => result.playerId === userId) ?? null })) };
+      });
+    }
+    if (quiz.prepare("SELECT 1 FROM sqlite_master WHERE name='quiz_distinction_earns'").get()) {
+      rows("quiz-distinctions", quiz, "SELECT distinction_id,match_id,at,data FROM quiz_distinction_earns WHERE user_id=? ORDER BY at", [userId], row => ({...row,data:JSON.parse(row.data)}));
+      rows("quiz-distinctions-recompenses", quiz, "SELECT state,data FROM quiz_distinction_grants WHERE user_id=?", [userId], row => ({...row,data:JSON.parse(row.data)}));
+    }
+    if (quiz.prepare("SELECT 1 FROM sqlite_master WHERE name='quiz_public_profiles'").get()) rows("quiz-profil-public", quiz, "SELECT data FROM quiz_public_profiles WHERE user_id=?", [userId], row => JSON.parse(row.data));
     rows("quiz-permissions", quiz, "SELECT roles,updated_at FROM quiz_roles WHERE user_id=?", [userId], row => ({ ...row, roles: JSON.parse(row.roles) }));
     rows("quiz-questions-creees", quiz, "SELECT data FROM quiz_questions WHERE json_extract(data,'$.authorId')=? ORDER BY updated_at", [userId], row => JSON.parse(row.data));
     rows("quiz-versions-creees", quiz, "SELECT data FROM quiz_question_versions WHERE json_extract(data,'$.authorId')=? ORDER BY created_at", [userId], row => JSON.parse(row.data));

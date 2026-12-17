@@ -9,7 +9,7 @@ export async function installQuizStarterContent(store, mediaLibrary, publicDirec
   const save = (key, row) => {
     const source = `Création originale KTGA — série de démarrage ${key}. Vérification : ${row.explanation}`;
     if (store.questions().some(question => question.source === source)) return;
-    store.saveQuestion({ status: "published", difficulty: "easy", points: 100, verifiedAt: "2026-12-04", categoryId: "quiz-maths", ...row, source }, "KTGA");
+    store.saveQuestion({ status: "published", difficulty: "easy", verifiedAt: "2026-12-04", categoryId: "quiz-maths", ...row, source }, "KTGA");
   };
   const choices = values => values.map((value, index) => ({ id: `o${index}`, text: String(value) }));
   const qcm = (key, prompt, values, correct, explanation, categoryId = "quiz-maths") => save(key, { format: "qcm", prompt, options: choices(values), solution: { optionIds: [`o${correct}`] }, explanation, categoryId });

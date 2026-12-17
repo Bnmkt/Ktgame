@@ -1,0 +1,13 @@
+.quiz-history { color: var(--site-text); }
+.quiz-history-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.quiz-history-list > li > button { display: grid; gap: 6px; width: 100%; text-align: start; padding: 16px; border: 1px solid var(--site-border); background: var(--site-surface); color: var(--site-text); }
+.quiz-history-list span { font-size: .9rem; }
+.quiz-history-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.quiz-history :is(input,select) { min-height: 44px; max-width: 100%; }
+.quiz-history .quiz-statistics-filters > label { display: grid; flex: 1 1 180px; min-width: 0; }
+.quiz-history-question { margin-block: 12px; padding: 12px; border: 1px solid var(--site-border); border-radius: var(--site-radius,8px); overflow-wrap: anywhere; }
+.quiz-history-question img { max-width: 100%; }
+.quiz-history-ranking { display: grid; gap: 8px; padding-inline-start: 24px; }
+.quiz-history-report { min-width: 0; }
+.quiz-history-question select { max-width: 100%; min-height: 44px; }
+@media(max-width:600px) { .quiz-history-list > li > button { padding: 10px; } .quiz-history-question { padding: 8px; } }

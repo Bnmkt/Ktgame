@@ -2,9 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
 import { registerThemeRoutes, validateThemeLibrary } from "../src/services/site-themes.js";
-import { DEFAULT_THEME, normalizeTheme } from "../../client/src/features/theme/config.js";
+import { DEFAULT_THEME, DEFAULT_QUIZ_THEME, normalizeTheme } from "../../client/src/features/theme/config.js";
 
 const custom = () => ({ ...structuredClone(DEFAULT_THEME), id: "theme-test", name: "Test", tokens: { ...DEFAULT_THEME.tokens, primary: "#00aa99", contentOpacity: .7, contentBlur: 8, contentShadowOpacity: .5, contentShadowBlur: 24 } });
+
+test("Quiz defaults remain sapphire during fallback and partial custom themes preserve their overrides", () => {
+  assert.deepEqual(normalizeTheme(null, "quiz"), DEFAULT_QUIZ_THEME);
+  assert.deepEqual(normalizeTheme(DEFAULT_THEME, "quiz"), DEFAULT_QUIZ_THEME);
+  const partial = normalizeTheme({ id: "my-quiz", name: "Personnel", tokens: { primary: "#aabbcc" } }, "quiz");
+  assert.equal(partial.tokens.primary, "#aabbcc"); assert.equal(partial.tokens.page, "#030b30");
+  assert.deepEqual(normalizeTheme(null, "casino"), DEFAULT_THEME);
+  assert.deepEqual(normalizeTheme(null, "minigames"), DEFAULT_THEME);
+});
 
 test("theme libraries validate capacity, identifiers and stored images", () => {
   const model = { version: 1, activeId: "theme-test", themes: [custom()] };
@@ -58,5 +67,36 @@ test("admin themes persist drafts, apply explicitly, reject stale writes and pro
     assert.equal((await request("PUT", { ...catalog, themes: [{ ...custom(), tokens: { ...custom().tokens, contentBlur: 999 } }] })).status, 400);
     catalog = await (await request("PUT", { ...catalog, activeId: DEFAULT_THEME.id, apply: true })).json();
     assert.deepEqual(catalog.appearance, DEFAULT_THEME);
+  } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
+});
+
+test("universe administrators publish isolated themes and cannot edit another universe", async () => {
+  const db = { settings: {} }, app = express(); app.use(express.json());
+  const auth = (req, res, next) => req.get("X-Role") ? next() : res.sendStatus(401);
+  const requireAdmin = (req, res, next) => req.get("X-Role") === "casino" ? next() : res.sendStatus(403);
+  registerThemeRoutes({ app, auth, requireAdmin, readDb: () => db, updateDb: change => change(db), settings: () => db.settings.platform ?? {}, canManageUniverse: (req, scope) => req.get("X-Role") === scope });
+  const server = app.listen(0, "127.0.0.1"); await new Promise(resolve => server.once("listening", resolve));
+  const root = `http://127.0.0.1:${server.address().port}`;
+  const call = (scope, role, body) => fetch(`${root}/api/admin/themes?universe=${scope}`, { method: body ? "PUT" : "GET", headers: { "X-Role": role, "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  try {
+    for (const [scope, color] of [["quiz", "#112233"], ["minigames", "#445566"]]) {
+      const library = await (await call(scope, scope)).json();
+      assert.deepEqual(library.appearance, scope === "quiz" ? DEFAULT_QUIZ_THEME : DEFAULT_THEME);
+      if (scope === "quiz") {
+        const css = await (await fetch(`${root}/api/site-theme.css?universe=quiz`)).text();
+        assert.match(css, /--site-page:#030b30/i); assert.match(css, /--site-secondary:#91adff/i);
+      }
+      const theme = custom(); theme.tokens.primary = color;
+      const published = await call(scope, scope, { ...library, activeId: theme.id, themes: [theme], apply: true });
+      assert.equal(published.status, 200); assert.equal((await published.json()).appearance.tokens.primary, color);
+      assert.equal((await call(scope, "editor", library)).status, 403);
+      assert.equal((await call(scope, scope === "quiz" ? "minigames" : "quiz", library)).status, 403);
+      assert.equal((await call(scope, scope, { ...library, apply: true })).status, 409);
+    }
+    assert.equal(db.settings.platform, undefined); assert.equal(db.settings.siteThemes, undefined);
+    assert.equal(db.settings.universeThemes.quiz.appearance.tokens.primary, "#112233");
+    const publicTheme = await fetch(`${root}/api/site-theme?universe=minigames`);
+    assert.equal((await publicTheme.json()).appearance.tokens.primary, "#445566");
+    assert.equal((await call("unknown", "casino")).status, 400);
   } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 });

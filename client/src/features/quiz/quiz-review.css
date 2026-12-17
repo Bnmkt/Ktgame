@@ -1,0 +1,11 @@
+.quiz-verdict-setting, .quiz-verdicts, .quiz-final-adjustments { min-width: 0; color: var(--site-text); }
+.quiz-verdict-setting p, .quiz-verdicts > p, .quiz-final-adjustments p { color: var(--site-muted); line-height: 1.5; }
+.quiz-final-adjustments { padding: clamp(12px, 2vw, 28px); background: var(--site-surface); border: 1px solid var(--site-border); border-radius: 16px; }
+.quiz-final-adjustments form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 16px; }
+.quiz-final-adjustments label, .quiz-verdict-setting label { display: grid; gap: 6px; min-width: 0; }
+.quiz-final-adjustments input, .quiz-final-adjustments select, .quiz-verdict-setting select { width: 100%; min-width: 0; padding: 10px; background: var(--site-input); color: var(--site-input-text); border: 1px solid var(--site-border); border-radius: 8px; }
+.quiz-final-adjustments ol { list-style: none; padding: 0; display: grid; gap: 8px; }
+.quiz-final-adjustments li { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--site-border); background: var(--site-raised); border-radius: 8px; overflow-wrap: anywhere; }
+.quiz-arbiter-role { color: var(--site-primary); font-weight: 700; }
+.quiz-stage[data-quiz-phase="adjustment"] .quiz-play-surface, .quiz-stage[data-quiz-phase="validation"] .quiz-play-surface { overflow-y: auto; min-height: 0; }
+@media (max-width: 600px) { .quiz-final-adjustments form { grid-template-columns: minmax(0, 1fr); } }
