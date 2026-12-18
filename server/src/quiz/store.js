@@ -18,7 +18,7 @@ import { normalizeQuizPresentation } from "./presentation.js";
 import { quizRoleIds } from "./permissions.js";
 import { quizQuestionStatuses } from "../../../client/src/features/quiz/catalog.js";
 import { normalizeQuizRules } from "./settings.js";
-import { activeQuizCategories, normalizeQuizAmbience, quizQuestionReserve, requireQuizCoverage } from "./ambiences.js";
+import { activeQuizCategories, normalizeQuizAmbience, quizQuestionReserve } from "./ambiences.js";
 
 const error = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const objectInput = input => { if (!input || typeof input !== "object" || Array.isArray(input)) error("Données invalides."); };
@@ -154,7 +154,6 @@ export function createQuizStore(filename) {
       if (previous && input.revision !== previous.revision) error("Cette ambiance a été modifiée. Actualise la liste.", 409);
       const catalog = categories();
       const row = normalizeQuizAmbience(input, settings().rules, catalog);
-      if (row.enabled) requireQuizCoverage(quizQuestionReserve(published(), catalog, row.options), row.rules.totalQuestions);
       return transaction(() => {
         const saved = writeAmbience({ ...row, id: id ?? randomUUID(), revision: (previous?.revision ?? 0) + 1 });
         event(actor, "ambience.saved", saved.id);
@@ -172,7 +171,6 @@ export function createQuizStore(filename) {
       if (!current) error("Ambiance introuvable.", 404);
       if (current.revision !== revision) error("Cette ambiance a été modifiée. Actualise la liste.", 409);
       if (typeof enabled !== "boolean") error("État invalide.");
-      if (enabled) requireQuizCoverage(quizQuestionReserve(published(), categories(), current.options), current.rules.totalQuestions);
       return transaction(() => {
         const saved = writeAmbience({ ...current, enabled, revision: revision + 1 });
         event(actor, "ambience.availability", id, { enabled });

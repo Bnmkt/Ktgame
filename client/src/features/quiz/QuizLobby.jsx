@@ -14,7 +14,7 @@ export default function QuizLobby({ user, data, onNavigate }) {
   const [rooms, setRooms] = useState([]), [profile, setProfile] = useState(null), [error, setError] = useState(""), [creating, setCreating] = useState(null), [loadingSetup, setLoadingSetup] = useState(false), [code, setCode] = useState("");
   const [selected, setSelected] = useState("");
   const presets = data.ambiences ?? [];
-  const configuration = presets.find(row => row.id === selected) ?? presets[0] ?? newQuizAmbience(data);
+  const configuration = presets.find(row => row.id === selected) ?? presets.find(row => row.playable !== false) ?? presets[0] ?? newQuizAmbience(data);
   useEffect(() => { let current = true; const load = () => Promise.all([api("/api/quiz/rooms", { background: true }), api("/api/quiz/profile", { background: true })]).then(([rows, progress]) => { if (current) { setRooms(rows); setProfile(progress); } }).catch(failure => { if (current) setError(failure.message); }); load(); const timer = setInterval(load, 5000); return () => { current = false; clearInterval(timer); }; }, []);
   async function openCreator() {
     setLoadingSetup(true);
@@ -23,7 +23,7 @@ export default function QuizLobby({ user, data, onNavigate }) {
     catch (failure) { setError(failure.message); }
     finally { setLoadingSetup(false); }
   }
-  return <><QuizStudio presentation={data.presentation} configuration={configuration} presets={presets} onSelect={setSelected} onCreate={openCreator} disabled={!data.enabled || data.maintenance} loading={loadingSetup} />
+  return <><QuizStudio presentation={data.presentation} configuration={configuration} presets={presets} onSelect={setSelected} onCreate={openCreator} disabled={!data.enabled || data.maintenance || configuration.playable === false} loading={loadingSetup} />
   <div className="quiz-studio-desk"><section className="quiz-surface quiz-lobby"><div className="quiz-library-tools"><h2><Users size={25}/>Salons ouverts</h2></div>
     {(!data.enabled || data.maintenance) && <p role="status">Les nouveaux salons sont temporairement fermés. Les parties en cours restent accessibles.</p>}
 

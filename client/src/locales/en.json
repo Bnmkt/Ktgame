@@ -5792,5 +5792,20 @@
   "Le plancher de score configuré pour la partie reste appliqué.": "The score floor configured for the match still applies.",
   "Les vainqueurs de la manche seront recalculés pour le classement par manches gagnées.": "Round winners will be recalculated for rankings by rounds won.",
   "L’hôte vérifie les résultats.": "The host is reviewing the results.",
-  "Aucun ajustement.": "No adjustments."
+  "Aucun ajustement.": "No adjustments.",
+  "Carrousel": "Carousel",
+  "Émissions KT Quiz": "KT Quiz shows",
+  "Émission précédente": "Previous show",
+  "Émission suivante": "Next show",
+  "Indisponible — questions insuffisantes": "Unavailable — not enough questions",
+  "questions disponibles": "available questions",
+  "Choisissez votre émission": "Choose your show",
+  "Émission sélectionnée": "Selected show",
+  "Composez votre propre émission en créant un salon.": "Create a room to design your own show.",
+  "question par manche": "question per round",
+  "questions par manche": "questions per round",
+  "2 à 16 joueurs": "2 to 16 players",
+  "Détail des manches": "Round details",
+  "Créer un salon": "Create a room",
+  "Préparation…": "Preparing…"
 }

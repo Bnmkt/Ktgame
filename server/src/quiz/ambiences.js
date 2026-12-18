@@ -90,3 +90,8 @@ export function normalizeQuizAmbience(input, defaults, categories, { custom = fa
   const posterStyle = ["express", "friends", "challenge"].includes(input.posterStyle) ? input.posterStyle : "";
   return { name, description, type, enabled, rules, options, scenePreset, posterMediaId, posterStyle };
 }
+
+export function quizAmbienceAvailability(ambience, questions, categories) {
+  const availableQuestions = quizQuestionReserve(questions, categories, ambience.options).length;
+  return { availableQuestions, playable: ambience.enabled && availableQuestions >= ambience.rules.totalQuestions };
+}

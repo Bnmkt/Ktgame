@@ -46,7 +46,7 @@ export function QuizAmbiences({ media }) {
     {data && !rows.length && <p>Aucune ambiance enregistrée.</p>}
     <div className="quiz-ambience-list">{rows.map(row => <article key={row.id} className="quiz-control-record">
       <header><h3>{row.name}</h3>{row.type === "event" && <span className="quiz-event-mark"><CalendarDays size={15}/> Event</span>}</header>
-      <p>{row.description}</p><small>{row.rules.totalQuestions} questions · {row.rules.rounds} manches · {row.availableQuestions} questions disponibles · {row.enabled ? "Disponible" : "Fermée"}</small>
+      <p>{row.description}</p><small>{row.rules.totalQuestions} questions · {row.rules.rounds} manches · {row.availableQuestions} questions disponibles · {!row.enabled ? "Masquée" : row.playable ? "Disponible" : "Indisponible — questions insuffisantes"}</small>
       <div className="actions">
         <button type="button" className="secondary" onClick={() => open(row)}><Pencil size={15}/>Modifier</button>
         <button type="button" className="secondary" onClick={() => open({ ...row, id: undefined, revision: undefined, name: `${row.name.slice(0, 70)} (copie)`, enabled: false })}><Copy size={15}/>Dupliquer</button>
@@ -63,7 +63,8 @@ export function QuizAmbiences({ media }) {
           <label>Type<select aria-label="Type" value={draft.type} onChange={event => setDraft({ ...draft, type: event.target.value })}><option value="classic">Classique</option><option value="event">Event</option></select></label>
         </div>
         <label>Description<textarea rows={2} maxLength={500} value={draft.description} onChange={event => setDraft({ ...draft, description: event.target.value })}/></label>
-        <label className="quiz-setting-toggle"><input type="checkbox" checked={draft.enabled} onChange={event => setDraft({ ...draft, enabled: event.target.checked })}/>Disponible à la création des salons</label>
+        <label className="quiz-setting-toggle"><input type="checkbox" checked={draft.enabled} onChange={event => setDraft({ ...draft, enabled: event.target.checked })}/>Visible dans le choix d’émission</label>
+        <p>Si la réserve est insuffisante, l’émission reste visible en grisé jusqu’à la publication de suffisamment de questions compatibles.</p>
         <QuizAmbienceFields value={draft} onChange={setDraft} data={data} media={media}/>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" disabled={busy}>Enregistrer l’ambiance</button>

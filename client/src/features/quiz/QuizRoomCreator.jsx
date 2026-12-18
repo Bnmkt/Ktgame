@@ -23,7 +23,7 @@ export default function QuizRoomCreator({ data, user, room, initialAmbienceId, o
   const [name, setName] = useState(room?.name ?? `Salon de ${user.pseudo || "Joueur"}`);
   const [capacity, setCapacity] = useState(room?.options.capacity ?? 8);
   const [visibility, setVisibility] = useState(room?.options.visibility ?? "public");
-  const [presetId, setPresetId] = useState(saved?.id ?? (saved?.type === "custom" || room && !saved ? "custom" : presets.find(row => row.id === initialAmbienceId)?.id ?? presets[0]?.id ?? "custom"));
+  const [presetId, setPresetId] = useState(saved?.id ?? (saved?.type === "custom" || room && !saved ? "custom" : presets.find(row => row.id === initialAmbienceId && row.playable !== false)?.id ?? presets.find(row => row.playable !== false)?.id ?? "custom"));
   const [repetitionMode, setRepetitionMode] = useState(saved?.rules.repetitionMode ?? data.rules?.repetitionMode ?? "normal");
   const [autoStart, setAutoStart] = useState(saved?.rules.autoStart ?? data.rules?.autoStart ?? false);
   const [autoStartSeconds, setAutoStartSeconds] = useState(saved?.rules.autoStartSeconds ?? data.rules?.autoStartSeconds ?? 5);
@@ -90,10 +90,10 @@ export default function QuizRoomCreator({ data, user, room, initialAmbienceId, o
         {step === 1 && <>
           <div className="quiz-setup-presets">{choices.map(row => {
             const Icon = row.type === "event" ? CalendarDays : Trophy;
-            return <button type="button" className="quiz-setup-preset" aria-pressed={presetId === row.id} key={row.id} onClick={() => choose(row.id)}>
+            return <button type="button" className="quiz-setup-preset" disabled={quizQuestionCount(data, row.options.formats, row.options.themes, row.options.difficulties) < row.rules.totalQuestions} aria-pressed={presetId === row.id} key={row.id} onClick={() => choose(row.id)}>
               <Icon size={23}/>{row.type === "event" && <span className="quiz-event-mark">Event</span>}
               <strong>{row.name}</strong><span>{row.description}</span>
-              <b>{row.rules.totalQuestions} questions · {row.rules.rounds} manches</b>
+              <b>{row.rules.totalQuestions} questions · {row.rules.rounds} manches</b>{quizQuestionCount(data, row.options.formats, row.options.themes, row.options.difficulties) < row.rules.totalQuestions && <small>{t("Indisponible — questions insuffisantes")}</small>}
             </button>;
           })}
           <button type="button" className="quiz-setup-preset" aria-pressed={presetId === "custom"} onClick={() => choose("custom")}><Settings size={23}/><strong>Personnalisée</strong><span>Choisis les catégories, les pouvoirs, les durées et les scores.</span></button></div>

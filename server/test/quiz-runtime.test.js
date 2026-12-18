@@ -478,3 +478,19 @@ test('statistics privacy applies to global and comparison routes, including frie
   assert.equal((await f.request('p0','/statistics/privacy',{visibility:'everyone'},'PATCH')).status,400);
  }finally{await f.close();}
 });
+
+test("ambiences with insufficient stock can be saved and enabled but cannot create rooms until stocked", async () => {
+  const f = await fixture();
+  try {
+    const needed=f.store.questions().filter(row=>row.status==="published").length+1;
+    let ambience=f.store.saveAmbience({name:"Émission à venir",type:"classic",enabled:true,rules:{totalQuestions:needed,rounds:1},options:{themes:[f.category.id],formats:["qcm"]}},"admin");
+    assert.equal(ambience.enabled,true);
+    assert.equal((await f.request("p0","/rooms",{ambienceId:ambience.id})).status,409);
+    ambience=f.store.setAmbienceAvailability(ambience.id,{revision:ambience.revision,enabled:false},"admin");
+    ambience=f.store.setAmbienceAvailability(ambience.id,{revision:ambience.revision,enabled:true},"admin");
+    assert.equal((await f.request("p0","/rooms",{ambienceId:ambience.id})).status,409);
+    f.store.saveQuestion({...f.store.questions()[0],prompt:"Question complémentaire"},"admin");
+    const response=await f.request("p0","/rooms",{ambienceId:ambience.id});assert.equal(response.status,200,JSON.stringify(response.data));
+    assert.equal(response.data.options.totalQuestions,needed);
+  } finally { await f.close(); }
+});

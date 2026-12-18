@@ -11,7 +11,7 @@ import { quizCan, quizPermissions, quizRoleIds, quizAccountTerm } from "./permis
 import { quizFormats, quizVersion } from "../../../client/src/features/quiz/catalog.js";
 import { mediaUploadLimit } from "../services/media-library.js";
 import { normalizeQuizQuestion } from "./questions.js";
-import { activeQuizCategories, quizQuestionReserve } from "./ambiences.js";
+import { activeQuizCategories, quizQuestionReserve, quizAmbienceAvailability } from "./ambiences.js";
 
 export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => [], store: loadStore, mediaLibrary, mediaLimit = () => 5, publicationAccess = () => ({ allowed: true }), roomsEnabled = false, mutateQuizUser, shopAccess = () => true }) {
   const store = () => typeof loadStore === "function" ? loadStore() : loadStore;
@@ -42,7 +42,8 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
   app.get("/api/quiz", wrap((_req, res) => {
     const settings = store().settings();
     const categories = store().categories(), enabled = activeQuizCategories(categories), counts = new Map();
-    for (const question of store().questions({ status: "published" })) {
+    const publishedQuestions = store().questions({ status: "published" });
+    for (const question of publishedQuestions) {
       if (!enabled.has(question.categoryId)) continue;
       const subcategoryIds = quizQuestionCategoryIds(question).filter(id => id !== question.categoryId && enabled.has(id)).sort();
       const key = JSON.stringify([question.categoryId, subcategoryIds, question.format, question.difficulty]);
@@ -50,7 +51,7 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
     }
     res.json({ version: quizVersion, enabled: settings.enabled, maintenance: settings.maintenance, formats: quizFormats,
       categories: categories.filter(row => enabled.has(row.id)), published: store().summary().published, coverage: [...counts.values()],
-      ambiences: store().ambiences().filter(row => row.enabled), rules: settings.rules, presentation: Object.fromEntries(["enabled", "introMs", "roundIntroMs", "questionIntroMs", "suspenseMs", "roundResultsMs", "finaleMs"].map(key => [key, settings.presentation[key]])),
+      ambiences: store().ambiences().filter(row => row.enabled).map(row => ({...row, ...quizAmbienceAvailability(row, publishedQuestions, categories)})), rules: settings.rules, presentation: Object.fromEntries(["enabled", "introMs", "roundIntroMs", "questionIntroMs", "suspenseMs", "roundResultsMs", "finaleMs"].map(key => [key, settings.presentation[key]])),
       features: { library: true, rooms: roomsEnabled, ranked: false, leaderboards: true }, defaultRules: { totalQuestions: settings.rules.totalQuestions, rounds: settings.rules.rounds, durations: settings.rules.durations, preparationMs: settings.rules.preparationMs, correctionMs: settings.rules.correctionMs, draftMs: settings.rules.draftMs, themeSelectionMs: settings.rules.themeSelectionMs } });
   }));
   const shopContext = user => ({ themes: store().profile(user.id).themes ?? {}, categories: store().categories(), roles: store().roles(user.id) });
@@ -105,7 +106,7 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
   app.get("/api/quiz/admin/ambiences", auth, access("settings:manage"), wrap((_req, res) => {
     const categories = store().categories();
     const questions = store().questions({ status: "published" });
-    res.json(store().ambiences().map(row => ({ ...row, availableQuestions: quizQuestionReserve(questions, categories, row.options).length })));
+    res.json(store().ambiences().map(row => ({ ...row, ...quizAmbienceAvailability(row, questions, categories) })));
   }));
   function saveAmbience(req, res, id) {
     if (req.body.posterMediaId) { const image = mediaLibrary.get(req.body.posterMediaId); if (!image || image.archived) return res.status(400).json({ error: "Illustration d’ambiance indisponible." }); }
