@@ -51,3 +51,7 @@
 /* Keep the avatar square regardless of the order of the profile and shop styles. */
 .quiz-header-identity.quiz-nameplate .quiz-public-avatar { width: 36px; height: 36px; flex: 0 0 36px; display: inline-flex; }
 @media(max-width:600px) { .quiz-header-identity.quiz-nameplate .quiz-public-avatar { width: 30px; height: 30px; flex-basis: 30px; } }
+
+/* Quiz links follow the light foreground instead of the browser link palette. */
+:is(.quiz-home,.quiz-workspace,.quiz-profile-page,.quiz-global-statistics,.quiz-arena,.quiz-statistics-dialog,.quiz-history-dialog,.quiz-distinction-collection,.quiz-rank-panel) a:any-link, a.quiz-statistics-entry:any-link { color:var(--site-text,#fff); text-decoration:none; }
+:is(.quiz-home,.quiz-workspace,.quiz-profile-page,.quiz-global-statistics,.quiz-arena,.quiz-statistics-dialog,.quiz-history-dialog,.quiz-distinction-collection,.quiz-rank-panel) a:focus-visible, a.quiz-statistics-entry:focus-visible { outline:2px solid var(--site-primary); outline-offset:3px; }

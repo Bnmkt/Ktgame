@@ -68,7 +68,7 @@ try {
     await page.screenshot({path:path.join(output,'reaction.png'),fullPage:false});
     await player('/actions',{type:'ready',requestId:crypto.randomUUID()});await page.getByRole('button',{name:'Je suis prêt',exact:true}).click();await page.getByRole('button',{name:'Lancer la partie',exact:true}).click();
     await page.getByRole('button',{name:'Vrai',exact:true}).waitFor();
-    await page.getByRole('button',{name:'Demander une pause',exact:true}).click();const pauseDialog=page.getByRole('dialog',{name:'Demander une pause',exact:true});await pauseDialog.getByLabel('Motif facultatif',{exact:true}).fill('Pause de recette');await pauseDialog.getByRole('button',{name:'Confirmer la demande',exact:true}).click();
+    await page.getByRole('button',{name:'Demander une pause',exact:true}).click();const pauseDialog=page.getByRole('dialog',{name:'Demander une pause',exact:true});assert.equal(await pauseDialog.locator('input').count(),0);await pauseDialog.getByRole('button',{name:'Confirmer la demande',exact:true}).click();
     await page.getByRole('button',{name:'Agrandir l’image',exact:true}).click();let zoom=page.getByRole('dialog',{name:'Image agrandie',exact:true});await zoom.waitFor();
     const timer=await zoom.getByRole('timer').innerText();await zoom.getByRole('button',{name:'Augmenter le zoom',exact:true}).click();assert.notEqual(await zoom.getByLabel('Niveau de zoom',{exact:true}).innerText(),'100 %');
     const surface=zoom.locator('.quiz-image-viewport');await surface.hover();await page.mouse.wheel(0,-200);await page.waitForTimeout(1200);assert.notEqual(await zoom.getByRole('timer').innerText(),timer);
@@ -82,7 +82,7 @@ try {
     await page.keyboard.press('Escape');await zoom.waitFor({state:'hidden'});
     await page.getByRole('button',{name:'Vrai',exact:true}).click();
     await until(()=>pushed?.pause?.startedAt!=null,'safe pause');await page.getByText('Partie en pause',{exact:true}).waitFor();
-    await page.reload({waitUntil:'domcontentloaded'});await page.getByText('Partie en pause',{exact:true}).waitFor();assert.equal((await request(route)).pause.reason,'Pause de recette');
+    await page.reload({waitUntil:'domcontentloaded'});await page.getByText('Partie en pause',{exact:true}).waitFor();assert.equal((await request(route)).pause.reason,'');
     await page.getByRole('button',{name:'Réactions rapides',exact:true}).click();menu=page.getByRole('dialog',{name:'Réactions rapides',exact:true});assert.equal(await menu.getByRole('button',{name:'Favori : Bravo',exact:true}).getAttribute('aria-pressed'),'true');assert.equal(await menu.getByLabel('Sons des réactions',{exact:true}).isChecked(),false);await menu.getByRole('button',{name:'Bravo',exact:true}).click();
     await page.getByRole('button',{name:'Reprendre la partie',exact:true}).click();await page.getByRole('timer').filter({hasText:'Reprise dans'}).waitFor();
     await page.getByRole('button',{name:'Vrai',exact:true}).waitFor();

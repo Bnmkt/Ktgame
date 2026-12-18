@@ -53,12 +53,12 @@ async function reviewFixture(victory="score") {
 test("adjustments alter final winners and rewards exactly once, with server permissions and immutable audit",async()=>{
  const f=await reviewFixture();try {
  const {code}=f;assert.equal(f.store.profile("p0").games,0);assert.equal(f.paid.length,0);
- const payload={type:"adjust-score",subjectId:"p1",delta:200,reason:"Correction collective",adjustmentVersion:0};
+ const payload={type:"adjust-score",subjectId:"p1",delta:200,adjustmentVersion:0};
  assert.equal((await action(f,"p1",code,payload)).status,403);assert.equal((await action(f,"p3",code,payload)).status,403);
  assert.equal((await f.request("p3",`/rooms/${code}/join`,{})).status,409);
  for(const delta of [0,1.5,1000001,"50"]){assert.equal((await action(f,"p0",code,{...payload,delta})).status,400);}
  const requestId=randomUUID();let response=await action(f,"p0",code,{...payload,requestId});assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.ranking[0].id,"p1");
- response=await action(f,"p0",code,{...payload,requestId});assert.equal(response.data.adjustments.length,1);
+ response=await action(f,"p0",code,{...payload,requestId});assert.equal(response.data.adjustments.length,1);assert.equal(response.data.adjustments[0].reason,"Ajustement de l’hôte");
  assert.equal((await action(f,"p0",code,{type:"finalize-results",adjustmentVersion:0})).status,409);
  response=await action(f,"p0",code,{...payload,delta:-100,subjectId:"p0",adjustmentVersion:1});assert.equal(response.status,200);assert.equal(response.data.players.find(row=>row.id==="p0").score,0);
  const committed=f.store.room(code);assert.equal(committed.adjustments.length,2);assert.equal(f.store.profile("p1").games,0);

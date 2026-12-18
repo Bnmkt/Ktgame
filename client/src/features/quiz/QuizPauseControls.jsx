@@ -5,7 +5,7 @@ import { api } from '../../api.js';
 import './quiz-comfort.css';
 
 export function QuizPauseControls({ room, now, host, action, cue }) {
-  const { t } = useLocale(), [opened, setOpened] = useState(false), [reason, setReason] = useState(''), [error, setError] = useState('');
+  const { t } = useLocale(), [opened, setOpened] = useState(false), [error, setError] = useState('');
   const pause = room.pause, seconds = pause?.resumeAt ? Math.max(0, Math.ceil((pause.resumeAt - now) / 1000)) : null;
   useEffect(() => { if (seconds !== null && seconds > 0) cue('tick', `${pause.id}:resume:${seconds}`); }, [seconds, pause?.id]);
   if (room.status !== 'playing') return null;
@@ -19,7 +19,7 @@ export function QuizPauseControls({ room, now, host, action, cue }) {
       {host && !pause.resumeAt && <button type="button" onClick={() => send('resume')}>{t(pause.startedAt == null ? 'Annuler la pause' : 'Reprendre la partie')}</button>}
     </div>}
     {error && <p role="alert">{error}</p>}
-    {opened && <Dialog title={t('Demander une pause')} onClose={() => setOpened(false)} layerClassName="quiz-statistics-layer"><form onSubmit={event => { event.preventDefault(); send('pause', { reason }); }}><p>{t('La pause commencera après la question en cours.')}</p><label>{t('Motif facultatif')}<input maxLength={200} value={reason} onChange={event => setReason(event.target.value)}/></label>{error && <p role="alert">{error}</p>}<button type="submit">{t('Confirmer la demande')}</button></form></Dialog>}
+    {opened && <Dialog title={t('Demander une pause')} onClose={() => setOpened(false)} layerClassName="quiz-statistics-layer"><form onSubmit={event => { event.preventDefault(); send('pause', {}); }}><p>{t('La pause commencera après la question en cours.')}</p>{error && <p role="alert">{error}</p>}<button type="submit">{t('Confirmer la demande')}</button></form></Dialog>}
   </section>;
 }
 

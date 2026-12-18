@@ -101,8 +101,8 @@ try {
         assert(layout.bounds.every(r => r.top >= 60 && r.bottom <= height), JSON.stringify(layout));
         assert(layout.bounds[0].bottom <= layout.bounds[1].top && layout.bounds[1].bottom <= layout.bounds[2].top, JSON.stringify(layout));
       }
-      const frames=await page.locator(".quiz-stage-ranking li").evaluateAll(rows=>rows.map(row=>{const frame=row.getBoundingClientRect(),img=row.querySelector(".quiz-nameplate-art"),art=img.getBoundingClientRect(),title=row.querySelector(".quiz-ranking-title").getBoundingClientRect();return {loaded:img.complete&&img.naturalWidth===1200,fit:getComputedStyle(img).objectFit,left:Math.abs(frame.left-art.left),right:Math.abs(frame.right-art.right),top:Math.abs(frame.top-art.top),bottom:Math.abs(frame.bottom-art.bottom),titleInside:title.top>=frame.top&&title.bottom<=frame.bottom};}));
-      assert(frames.every(row=>row.loaded&&row.fit==="fill"&&row.left<=2&&row.right<=2&&row.top<=2&&row.bottom<=2&&row.titleInside),JSON.stringify({width,frames}));
+      const frames=await page.locator(".quiz-stage-ranking li").evaluateAll(rows=>rows.map(row=>{const frame=row.getBoundingClientRect(),img=row.querySelector(".quiz-nameplate-art"),art=img.getBoundingClientRect(),title=row.querySelector(".quiz-ranking-title").getBoundingClientRect();return {ratio:frame.width/frame.height,loaded:img.complete&&img.naturalWidth===1200,fit:getComputedStyle(img).objectFit,left:Math.abs(frame.left-art.left),right:Math.abs(frame.right-art.right),top:Math.abs(frame.top-art.top),bottom:Math.abs(frame.bottom-art.bottom),titleInside:title.top>=frame.top&&title.bottom<=frame.bottom};}));
+      assert(frames.every(row=>row.loaded&&row.fit==="cover"&&Math.abs(row.ratio-7.5)<.03&&row.left<=2&&row.right<=2&&row.top<=2&&row.bottom<=2&&row.titleInside),JSON.stringify({width,frames}));
       await page.screenshot({path:path.join(output,"question-"+width+".png"),fullPage:true});
     }
     assert.equal(await page.locator(".quiz-stage-ranking .quiz-nameplate-equipped").count(),16);

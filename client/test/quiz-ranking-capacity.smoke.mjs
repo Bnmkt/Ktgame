@@ -20,7 +20,7 @@ const secret = "isolated-quiz-experience-browser-secret";
 const db = new DatabaseSync(path.join(temporary, "main.sqlite"));
 db.exec("CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL); INSERT INTO meta VALUES('legacy-json-migrated','true'); CREATE TABLE users(id TEXT PRIMARY KEY,data TEXT NOT NULL,pseudo TEXT NOT NULL,email TEXT,guest INTEGER NOT NULL DEFAULT 0)");
 const account = { id: "admin", pseudo: "Admin", email: "admin@example.test", active: true, admin: true, emailVerifiedAt: new Date().toISOString(), tokens: 10000, createdAt: new Date().toISOString(), profile: { birthDate: "1990-01-01" } };
-for (const id of ["admin", "player", "observer"]) { const row = { ...account, id, pseudo: id === "admin" ? "Admin" : id === "player" ? "Joueur Étoile" : "Observer", email: `${id}@example.test`, admin: id === "admin" }; db.prepare("INSERT INTO users VALUES(?,?,?,?,0)").run(id, JSON.stringify(row), row.pseudo, row.email); } db.close();
+for (const id of ["admin", ...Array.from({length:15},(_,i)=>"player"+i)]) { const row = { ...account, id, pseudo: id === "admin" ? "Admin" : "Joueur " + id, email: `${id}@example.test`, admin: id === "admin" }; db.prepare("INSERT INTO users VALUES(?,?,?,?,0)").run(id, JSON.stringify(row), row.pseudo, row.email); } db.close();
 async function freePort() { const server = createServer(); await new Promise(resolve => server.listen(0, "127.0.0.1", resolve)); const port = server.address().port; await new Promise(resolve => server.close(resolve)); return port; }
 const api = `http://127.0.0.1:${await freePort()}`, origin = api;
 const processes = [], errors = []; let browser, logs = "";
@@ -40,28 +40,34 @@ try {
   page.setDefaultTimeout(15000);
   for (const capacity of [2, 4, 8, 16]) {
     const room = await request("/api/quiz/rooms", "POST", { capacity });
+    for(let i=0;i<capacity-1;i++) {
+      const joined=await fetch(api+'/api/quiz/rooms/'+room.code+'/join',{method:'POST',headers:{Authorization:'Bearer '+jwt.sign({id:'player'+i,sessionVersion:0},secret),'Content-Type':'application/json'},body:'{}'});assert.equal(joined.status,200);
+    }
     await page.goto(origin + "/quiz/salon/" + room.code, { waitUntil: "domcontentloaded" });
     await page.locator(".quiz-stage-ranking li").first().waitFor();
     for (const [width, height] of [[1366, 768], [2560, 1440], [390, 844]]) {
       await page.setViewportSize({ width, height });
       const layout = await page.locator(".quiz-stage-ranking ol").evaluate(list => ({
-        rows: getComputedStyle(list).gridTemplateRows.split(" ").map(Number.parseFloat),
+        frames: [...list.children].map(row=>({width:row.getBoundingClientRect().width,height:row.getBoundingClientRect().height})),
         row: list.firstElementChild.getBoundingClientRect().height,
         height: list.getBoundingClientRect().height,
         top: list.getBoundingClientRect().top,
         firstTop: list.firstElementChild.getBoundingClientRect().top,
       }));
-      assert.equal(layout.rows.length, capacity);
-      assert(Math.abs(layout.row - layout.height / capacity) < 2, JSON.stringify(layout));
+      assert.equal(layout.frames.length, capacity);
+      assert(layout.frames.every(frame=>Math.abs(frame.width/frame.height-7.5)<.03),JSON.stringify(layout));
       assert(Math.abs(layout.firstTop - layout.top) < 2);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.screenshot({path:path.join(output, `capacity-${capacity}-${width}.png`),fullPage:true});
     }
     await page.goto(origin + "/quiz", { waitUntil: "domcontentloaded" });
+    for(let i=0;i<capacity-1;i++) {
+      const left=await fetch(api+'/api/quiz/rooms/'+room.code+'/leave',{method:'POST',headers:{Authorization:'Bearer '+jwt.sign({id:'player'+i,sessionVersion:0},secret),'Content-Type':'application/json'},body:'{}'});assert.equal(left.status,200);
+    }
     await request("/api/quiz/rooms/" + room.code + "/leave", "POST", {});
   }
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({passed:true, actualServer:true, blocker:"Ghostery", capacities:[2,4,8,16], viewports:3, errors, output}));
+  console.log(JSON.stringify({passed:true, actualServer:true, blocker:"Ghostery", capacities:[2,4,8,16],fixedFrameRatio:true, viewports:3, errors, output}));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }

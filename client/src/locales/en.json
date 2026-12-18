@@ -5778,5 +5778,19 @@
   "Consulter le bilan": "View match report",
   "Conservation des événements détaillés (jours)": "Detailed event retention (days)",
   "Analyste Quiz": "Quiz analyst",
-  "Éditeur de distinctions": "Distinction editor"
+  "Éditeur de distinctions": "Distinction editor",
+  "Ajustement pour": "Adjustment for",
+  "Repères des joueurs": "Player markers",
+  "Repère du joueur": "Player marker",
+  "Ajustement de l’hôte": "Host adjustment",
+  "Les ajustements modifient le classement final et les récompenses.": "Adjustments change the final ranking and rewards.",
+  "Confirmation automatique dans": "Automatic confirmation in",
+  "Points à ajouter ou retirer": "Points to add or subtract",
+  "Confirmer le classement final": "Confirm final ranking",
+  "Ajustements du classement": "Ranking adjustments",
+  "Manche à ajuster": "Round to adjust",
+  "Le plancher de score configuré pour la partie reste appliqué.": "The score floor configured for the match still applies.",
+  "Les vainqueurs de la manche seront recalculés pour le classement par manches gagnées.": "Round winners will be recalculated for rankings by rounds won.",
+  "L’hôte vérifie les résultats.": "The host is reviewing the results.",
+  "Aucun ajustement.": "No adjustments."
 }

@@ -1,3 +1,4 @@
+import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { QuizZoomButton } from "./QuizImageZoom.jsx";
 import { useState, useRef, useEffect } from "react";
 import { API_URL } from "../../api.js";
@@ -14,7 +15,7 @@ function Zone({ region, aspect }) {
 export function QuizLocationCanvas(props) {
   return <QuizLocationImage key={props.mediaId} {...props}/>;
 }
-function QuizLocationImage({ mediaId, point, region, onPoint, onDimensions, disabled=false, label="Placer le repère", children }) {
+function QuizLocationImage({ mediaId, point, region, markers=[], selectedPlayer, onSelectPlayer, onPoint, onDimensions, disabled=false, label="Placer le repère", children }) {
   const [aspect,setAspect]=useState(1),[loaded,setLoaded]=useState(false),[failed,setFailed]=useState(false),[moving,setMoving]=useState(null);
   const drag=useRef(null), scale=quizLocationScale(aspect), enabled=Boolean(onPoint)&&loaded&&!disabled;
   useEffect(()=>{if(disabled){drag.current=null;setMoving(null);}},[disabled]);
@@ -33,6 +34,7 @@ function QuizLocationImage({ mediaId, point, region, onPoint, onDimensions, disa
         <Zone region={region} aspect={aspect}/>
         {shown && <g className="quiz-location-pin"><ellipse cx={shown.x} cy={shown.y} rx={.012/scale.x} ry={.012/scale.y}/><path d={`M ${shown.x-.025/scale.x} ${shown.y} H ${shown.x+.025/scale.x} M ${shown.x} ${shown.y-.025/scale.y} V ${shown.y+.025/scale.y}`}/></g>}
       </svg>}
+      {loaded && markers.map(marker => <button key={marker.id} type="button" className="quiz-location-player-pin" data-quiz-location-player={marker.id} style={{left:`${marker.point.x*100}%`,top:`${marker.point.y*100}%`}} aria-label={`${marker.name} · ${marker.delta} pts`} title={`${marker.name} · ${marker.delta} pts`} aria-pressed={selectedPlayer===marker.id} onClick={()=>onSelectPlayer?.(marker.id)}>{marker.number}</button>)}
     </>}{children}
   </div>;
 }
@@ -73,13 +75,18 @@ export function QuizLocationRegionEditor({ question, onChange }) {
   </fieldset>;
 }
 
-export function QuizLocationCorrection({ question, answer }) {
+export function QuizLocationCorrection({ question, answer, markers=[], selectedPlayer, onSelectPlayer }) {
   if(!question.solution?.region)return null;
-  return <section className="quiz-location-correction" aria-label="Correction de localisation"><QuizLocationCanvas mediaId={quizLocationMedia(question)} region={question.solution.region} point={quizUnitPoint(answer)?answer:null} label="Zone attendue et repère"/><QuizZoomButton mediaId={quizLocationMedia(question)}/>{hasQuizRecognition(question) && <p>Nom proposé : {answer?.text || "Sans réponse"} · Nom attendu : {question.solution.reference}</p>}<p>Zone verte : réponse attendue.{quizUnitPoint(answer)?` Repère : ${Math.round(quizLocationAccuracy(question.solution,answer)*100)} % de précision.`:" Aucun repère enregistré."}</p></section>;
+  return <section className="quiz-location-correction" aria-label="Correction de localisation"><QuizLocationCanvas mediaId={quizLocationMedia(question)} region={question.solution.region} point={markers.length?null:quizUnitPoint(answer)?answer:null} markers={markers} selectedPlayer={selectedPlayer} onSelectPlayer={onSelectPlayer} label="Zone attendue et repère"/><QuizZoomButton mediaId={quizLocationMedia(question)}/>{hasQuizRecognition(question) && <p>Nom proposé : {answer?.text || "Sans réponse"} · Nom attendu : {question.solution.reference}</p>}<p>Zone verte : réponse attendue.{quizUnitPoint(answer)?` Repère : ${Math.round(quizLocationAccuracy(question.solution,answer)*100)} % de précision.`:" Aucun repère enregistré."}</p></section>;
 }
 
 export function QuizLocationResults({ session }) {
+  const { t } = useLocale();
   const [selected,setSelected]=useState(session.me?.result?.playerId??session.results?.[0]?.playerId??"");
+  if(session.phase!=="correction")return null;
   const result=session.results?.find(row=>row.playerId===selected);
-  return <section><label>Repère du joueur<select value={selected} onChange={event=>setSelected(event.target.value)}>{session.results?.map(row=><option key={row.playerId} value={row.playerId}>{session.players.find(player=>player.id===row.playerId)?.pseudo} · {row.delta} pts</option>)}</select></label><QuizLocationCorrection question={session.question} answer={result?.answer}/></section>;
+  const markers=(session.results??[]).map((row,index)=>({id:row.playerId,number:index+1,name:session.players.find(player=>player.id===row.playerId)?.pseudo??t("Joueur supprimé"),delta:row.delta,point:row.answer})).filter(row=>quizUnitPoint(row.point));
+  return <section className="quiz-location-results"><label>{t("Repère du joueur")}<select aria-label={t("Repère du joueur")} value={selected} onChange={event=>setSelected(event.target.value)}>{session.results?.map(row=><option key={row.playerId} value={row.playerId}>{session.players.find(player=>player.id===row.playerId)?.pseudo} · {row.delta} pts</option>)}</select></label><QuizLocationCorrection question={session.question} answer={result?.answer} markers={markers} selectedPlayer={selected} onSelectPlayer={setSelected}/>
+    <ul className="quiz-location-player-key" aria-label={t("Repères des joueurs")}>{markers.map(marker=><li key={marker.id}><button type="button" aria-pressed={selected===marker.id} onClick={()=>setSelected(marker.id)}>{marker.number} · {marker.name} · {marker.delta} pts</button></li>)}</ul>
+  </section>;
 }

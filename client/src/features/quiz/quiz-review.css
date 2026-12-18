@@ -9,3 +9,8 @@
 .quiz-arbiter-role { color: var(--site-primary); font-weight: 700; }
 .quiz-stage[data-quiz-phase="adjustment"] .quiz-play-surface, .quiz-stage[data-quiz-phase="validation"] .quiz-play-surface { overflow-y: auto; min-height: 0; }
 @media (max-width: 600px) { .quiz-final-adjustments form { grid-template-columns: minmax(0, 1fr); } }
+
+.quiz-final-adjustments .quiz-adjustment-players form { grid-template-columns: minmax(100px,1fr) repeat(auto-fit,minmax(130px,1fr)); display:flex; flex-wrap:wrap; align-items:end; padding:12px; border:1px solid var(--site-border); border-radius:8px; }
+.quiz-adjustment-players form > * { flex:1 1 140px; }
+.quiz-adjustment-identity { display:grid; gap:4px; align-self:center; min-width:0; overflow-wrap:anywhere; }
+.quiz-final-adjustments > small { display:block; margin-bottom:12px; }

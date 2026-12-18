@@ -285,7 +285,7 @@ export function quizRoomAction(previous, userId, input, now, context) {
     if (input.adjustmentVersion !== room.adjustments.length) quizFailure("Le classement a changé. Vérifie les points avant de confirmer.", 409);
     if (input.type === "finalize-results") { finish(room, now, false, true); return room; }
     const target = active(room).find(row => row.id === input.subjectId);
-    if (!target || !Number.isSafeInteger(input.delta) || input.delta === 0 || Math.abs(input.delta) > 1000000 || typeof input.reason !== "string" || !input.reason.trim() || input.reason.length > 200) quizFailure("Joueur, points ou motif d’ajustement invalide.");
+    if (!target || !Number.isSafeInteger(input.delta) || input.delta === 0 || Math.abs(input.delta) > 1000000 || input.reason != null && (typeof input.reason !== "string" || input.reason.length > 200)) quizFailure("Joueur ou points d’ajustement invalides.");
     if (room.adjustments.length >= 100) quizFailure("La limite de 100 ajustements est atteinte.");
     const before = target.score, after = room.rules.allowNegative ? before + input.delta : Math.max(0, before + input.delta);
     if (!Number.isSafeInteger(after) || after === before) quizFailure("Cet ajustement ne modifie pas le score.");
@@ -298,7 +298,7 @@ export function quizRoomAction(previous, userId, input, now, context) {
       for (const row of room.players) row.roundWins = room.summaries.filter(round => round.winners?.includes(row.id)).length;
     }
     target.score = after;
-    room.adjustments.push({ id: input.requestId, actorId: userId, subjectId: target.id, delta, before, after, reason: input.reason.trim(), at: now, ...(room.options.victory === "rounds" ? { round: input.round } : {}) });
+    room.adjustments.push({ id: input.requestId, actorId: userId, subjectId: target.id, delta, before, after, reason: input.reason?.trim() || "Ajustement de l’hôte", at: now, ...(room.options.victory === "rounds" ? { round: input.round } : {}) });
     room.ranking = rankQuizPlayers(room.players, { victory: room.options.victory });
     return room;
   }

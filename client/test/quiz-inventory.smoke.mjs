@@ -53,6 +53,8 @@ try {
   // Owned snapshots remain usable after an article leaves the sale catalogue.
   await request('/api/quiz/admin/shop','PUT',{revision:shop.revision,items:shop.items.filter(item=>item.id!=='fixture-title')});
   await page.goto(origin+'/quiz/profil',{waitUntil:'domcontentloaded'});
+  const statsLink=page.getByRole('link',{name:'Statistiques KT Quiz',exact:true});await statsLink.waitFor();
+  const linkStyle=await statsLink.evaluate(el=>({color:getComputedStyle(el).color,decoration:getComputedStyle(el).textDecorationLine,parentColor:getComputedStyle(el.parentElement).color}));assert.equal(linkStyle.decoration,'none');assert.equal(linkStyle.color,linkStyle.parentColor);
   const inventory=page.getByRole('region',{name:'Inventaire Quiz'});
   await inventory.waitFor();assert.equal(await inventory.locator('.quiz-inventory-slot').count(),3);
   await page.getByLabel('Nom affiché dans Quiz',{exact:true}).fill('Candidat en coulisses');

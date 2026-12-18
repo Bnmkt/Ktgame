@@ -64,7 +64,7 @@ export function QuizStageRanking({ room, userId, onReport, onProfile }) {
     }
     positions.current = next;
   }, [rows.map(row => `${row.id}:${row.score}`).join("|")]);
-  return <aside className="quiz-stage-ranking" ref={root} style={{ "--quiz-ranking-slots": Math.max(rows.length, Math.min(16, Math.max(2, Number(room.options.capacity) || 16))) }}><h2>Classement</h2><ol>{rows.map((player, index) => {
+  return <aside className="quiz-stage-ranking" ref={root}><h2>Classement</h2><ol>{rows.map((player, index) => {
     const status = room.session?.players.find(row => row.id === player.id), result = room.session?.results?.find(row => row.playerId === player.id);
     return <QuizNameplate as="li" fullFrame plate={player.nameplate} key={player.id} data-quiz-player={player.id} className={player.id === userId ? "quiz-player-local" : ""}>
       <b className="quiz-rank-medal" data-quiz-rank={finalRanks.get(player.id) ?? index + 1}>{finalRanks.get(player.id) ?? index + 1}</b><span className="quiz-stage-avatar">{player.avatar ? <QuizAvatar avatar={player.avatar}/> : player.icon ? <CosmeticIcon value={player.icon}/> : <span aria-label={player.pseudo}>{player.pseudo.slice(0, 2).toUpperCase()}</span>}</span>

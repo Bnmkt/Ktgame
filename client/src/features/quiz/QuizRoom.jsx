@@ -74,9 +74,9 @@ export default function QuizRoom({ code, user, spectator = false, onNavigate, on
     {notice && <p className="quiz-match-notice" role="status">{notice}</p>}{error && <p className="error quiz-match-notice" role="alert">{error}</p>}{!room && !error && <p role="status">Chargement du salon…</p>}
     {setup && <QuizRoomCreator data={setup} user={user} room={setup.replay ? undefined : room} onClose={() => setSetup(null)} onCreated={next => { if (setup.replay) onNavigate("quiz-room", next.code); else accept(next); setSetup(null); }}/>}
     {previousResult && <QuizPreviousResult userId={user.id} code={code} onClose={() => setPreviousResult(false)}/>}
-    <QuizProgress room={room}/>
+    <div className="quiz-stage-controls"><QuizProgress room={room}/>
     {room && <QuizReactionMenu room={room} userId={user.id} spectator={spectator} now={now} preferences={preferences} update={update} action={action}/>}
-    {room && <QuizPauseControls room={room} now={now} host={isHost && !spectator} action={action} cue={cue}/>}
+    {room && <QuizPauseControls room={room} now={now} host={isHost && !spectator} action={action} cue={cue}/>}</div>
     {leaving && <QuizLeaveConfirmation code={code} guest={user.guest} adjustment={room?.phase === "adjustment"} onClose={() => setLeaving(false)} onLeave={confirmLeave}/>}
     {statisticsPlayer && room && <QuizLiveStatistics room={room} playerId={statisticsPlayer} onClose={() => setStatisticsPlayer(null)}/>}
     {reporting && <ReportPlayerDialog player={reporting} roomCode={code} onClose={() => setReporting(null)}/>}

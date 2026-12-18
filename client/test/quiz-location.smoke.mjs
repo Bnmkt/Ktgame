@@ -114,7 +114,8 @@ try {
       await page.locator('.quiz-location-correction .quiz-location-zone').waitFor({timeout:12000});
       await page.reload({waitUntil:'domcontentloaded'});await page.locator('.quiz-location-correction .quiz-location-zone').waitFor();
       state=await request(route);assert.equal(state.session.results.find(row=>row.playerId==='admin').delta,100);assert.equal(state.session.results.find(row=>row.playerId==='player').delta,format==='locate'?25:50);
-      await page.locator('.quiz-location-correction .quiz-location-zone').waitFor();await page.getByLabel('Repère du joueur').selectOption('player');assert((await page.locator('.quiz-location-correction').innerText()).includes('50 %'));
+      await page.locator('.quiz-location-correction .quiz-location-zone').waitFor();assert.equal(await page.locator('.quiz-location-player-pin').count(),2);
+      await page.getByLabel('Repère du joueur').selectOption('player');assert((await page.locator('.quiz-location-correction').innerText()).includes('50 %'));
       if(format==='locate'){await page.locator('.quiz-location-correction').getByText('Nom proposé : Mauvais jeu · Nom attendu : Portal 2',{exact:true}).waitFor();}
       await page.screenshot({path:path.join(output,`${format}-correction.png`),fullPage:true});
       await until(()=>pushedRoom?.status==='finished','finished');

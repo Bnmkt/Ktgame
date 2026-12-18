@@ -90,10 +90,11 @@ try {
     await as("observer",route+"/actions",{type:"validate",...voteStamp,subjectId:"player",correct:false,requestId:crypto.randomUUID()});
     await page.getByRole("heading",{name:"Ajustement",exact:true}).waitFor();
     state=await as("admin",route);assert.equal(state.history[0].results.find(row=>row.playerId==="admin").accuracy,1);assert.equal(state.history[0].results.find(row=>row.playerId==="player").accuracy,1);assert.equal(state.me.award,undefined);
-    await page.getByLabel("Joueur à ajuster",{exact:true}).selectOption("player");
-    await page.getByLabel("Points à ajouter ou retirer",{exact:true}).fill("25");
-    await page.getByLabel("Motif de l’ajustement",{exact:true}).fill("Validation complémentaire");
-    await page.getByRole("button",{name:"Appliquer l’ajustement",exact:true}).click();
+    assert.equal(await page.locator("[data-quiz-adjust-player]").count(),3);
+    const adjustment=page.locator('[data-quiz-adjust-player="player"]');
+    await adjustment.getByLabel("Points à ajouter ou retirer",{exact:true}).fill("25");
+    assert.equal(await page.getByLabel("Motif de l’ajustement",{exact:true}).count(),0);
+    await adjustment.getByRole("button",{name:"Appliquer l’ajustement",exact:true}).click();
     await page.getByText("Joueur Étoile : +25 pts",{exact:true}).waitFor();
     for(const width of [1366,820,390]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(output,"adjustment-"+width+".png"),fullPage:true});}
     await page.reload({waitUntil:"domcontentloaded"});await page.getByText("Joueur Étoile : +25 pts",{exact:true}).waitFor();
