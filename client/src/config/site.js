@@ -2,6 +2,8 @@
 
 export const defaultPublicSettings = {
   mediaUploadMaxMb: 3,
+  mediaStorageMaxMb: 2048,
+  mediaMaxFiles: 10000,
   siteName: "KTGA.ME",
   siteIconFramed: true,
   siteIcon: "landmark",

@@ -6291,5 +6291,13 @@
   "Image à reconnaître": "Image à reconnaître",
   "Molette ou pincement pour zoomer ; glisser pour déplacer l’image agrandie.": "Molette ou pincement pour zoomer ; glisser pour déplacer l’image agrandie.",
   "Zone verte : précision maximale. Zone dorée : points partiels jusqu’au bord extérieur. Au-delà : zéro point de localisation.": "Zone verte : précision maximale. Zone dorée : points partiels jusqu’au bord extérieur. Au-delà : zéro point de localisation.",
-  "Choisir l’émission": "Choisir l’émission"
+  "Choisir l’émission": "Choisir l’émission",
+  "Capacité de la médiathèque": "Capacité de la médiathèque",
+  "Plafond total de la médiathèque (Mo)": "Plafond total de la médiathèque (Mo)",
+  "Nombre maximal de fichiers": "Nombre maximal de fichiers",
+  "Application immédiate après enregistrement. Les fichiers archivés restent comptabilisés.": "Application immédiate après enregistrement. Les fichiers archivés restent comptabilisés.",
+  "Utilisation actuelle : {value0} Mo sur {value1} Mo · {value2} fichiers sur {value3}.": "Utilisation actuelle : {value0} Mo sur {value1} Mo · {value2} fichiers sur {value3}.",
+  "Ce plafond est inférieur à l’utilisation actuelle. Les nouveaux fichiers seront bloqués, sans suppression des fichiers existants.": "Ce plafond est inférieur à l’utilisation actuelle. Les nouveaux fichiers seront bloqués, sans suppression des fichiers existants.",
+  "Actualiser l’utilisation": "Actualiser l’utilisation",
+  "Poids des images, capacité totale et nombre de fichiers": "Poids des images, capacité totale et nombre de fichiers"
 }

@@ -8,6 +8,25 @@ import { initialMediaTags, normalizeMediaTags } from "./media-tags.js";
 const filePattern = /^[a-f0-9]{64}\.(png|jpg|webp|gif)$/;
 export const DEFAULT_MEDIA_UPLOAD_MB = 3;
 export const MAX_MEDIA_UPLOAD_MB = 20;
+export const DEFAULT_MEDIA_STORAGE_MB = 2048;
+export const DEFAULT_MEDIA_MAX_FILES = 10000;
+const quotaValue = (value, fallback, maximum) => {
+  const number = value === undefined || value === "" ? fallback : Number(value);
+  if (!Number.isSafeInteger(number) || number < 1 || number > maximum) throw new Error("Configuration de capacité de la médiathèque invalide.");
+  return number;
+};
+export function mediaCapacitySettings(value = {}) {
+  return {
+    mediaStorageMaxMb: quotaValue(value.mediaStorageMaxMb ?? process.env.MEDIA_LIBRARY_MAX_MB,DEFAULT_MEDIA_STORAGE_MB,1048576),
+    mediaMaxFiles: quotaValue(value.mediaMaxFiles ?? process.env.MEDIA_LIBRARY_MAX_FILES,DEFAULT_MEDIA_MAX_FILES,1000000)
+  };
+}
+export function validateMediaCapacitySettings(input) {
+  for(const [key,maximum,label] of [["mediaStorageMaxMb",1048576,"Le plafond total"],["mediaMaxFiles",1000000,"Le nombre maximal de fichiers"]]) {
+    if(Object.hasOwn(input,key) && (!Number.isSafeInteger(input[key]) || input[key]<1 || input[key]>maximum))throw new Error(`${label} doit être un entier entre 1 et ${maximum}.`);
+  }
+}
+const capacityError = (message, code="MEDIA_STORAGE_FULL", status=409) => Object.assign(new Error(message), {code,status});
 export function validateMediaUploadLimit(value) {
   if (!Number.isInteger(value) || value < 1 || value > MAX_MEDIA_UPLOAD_MB) throw new Error("La limite de la médiathèque doit être un entier entre 1 et 20 Mo.");
   return value;
@@ -63,7 +82,12 @@ export function sanitizeMedia(body, mime, maxMb = DEFAULT_MEDIA_UPLOAD_MB) {
   throw new Error("Image invalide. Formats acceptés : PNG, JPEG, WebP et GIF.");
 }
 
-export async function createMediaLibrary(directory, { uploadLimit = () => DEFAULT_MEDIA_UPLOAD_MB } = {}) {
+export async function createMediaLibrary(directory, { uploadLimit = () => DEFAULT_MEDIA_UPLOAD_MB, capacityLimits = () => ({}), storageMaxMb = process.env.MEDIA_LIBRARY_MAX_MB, maxFiles = process.env.MEDIA_LIBRARY_MAX_FILES, availableBytes = async () => { const stats=await fs.statfs(directory);return stats.bavail*stats.bsize; } } = {}) {
+  const capacityMb=quotaValue(storageMaxMb,DEFAULT_MEDIA_STORAGE_MB,1048576),capacityFiles=quotaValue(maxFiles,DEFAULT_MEDIA_MAX_FILES,1000000);
+  const storageUsage = entries => {
+    const current=capacityLimits();
+    return {usedBytes:entries.reduce((sum,row)=>sum+(Number(row.bytes)||0),0),maxBytes:quotaValue(current.mediaStorageMaxMb,capacityMb,1048576)*1024*1024,files:entries.length,maxFiles:quotaValue(current.mediaMaxFiles,capacityFiles,1000000)};
+  };
   await fs.mkdir(directory, { recursive: true, mode: 0o750 });
   const filename = path.join(directory, "catalog.json");
   let rows;
@@ -74,13 +98,19 @@ export async function createMediaLibrary(directory, { uploadLimit = () => DEFAUL
   if (rows.some(row => !Array.isArray(row.tags))) await change(next => { for (const row of next) if (!Array.isArray(row.tags)) row.tags = initialMediaTags(row); });
   return {
     list: () => rows.filter(row => !row.archived),
+    usage: () => storageUsage(rows),
     get: id => rows.find(row => row.id === id),
     target: id => filePattern.test(id ?? "") ? path.join(directory, id) : null,
     save: (body, mime, name, actor) => change(async next => {
-      const image = sanitizeMedia(body, mime, uploadLimit()), id = `${createHash("sha256").update(image.data).digest("hex")}.${image.extension}`;
+      let image;
+      try { image=sanitizeMedia(body,mime,uploadLimit()); } catch(error) { throw Object.assign(error,{status:400,code:"MEDIA_IMAGE_INVALID"}); }
+      const id = `${createHash("sha256").update(image.data).digest("hex")}.${image.extension}`;
       let row = next.find(entry => entry.id === id);
       if (!row) {
-        if (next.length >= 2000 || next.reduce((sum, entry) => sum + entry.bytes, 0) + image.data.length > 200 * 1024 * 1024) throw new Error("La médiathèque est pleine.");
+        const usage=storageUsage(next);
+        if(usage.files>=usage.maxFiles)throw capacityError(`Limite de la médiathèque atteinte : ${usage.files} / ${usage.maxFiles} images, archives comprises.`,"MEDIA_FILE_LIMIT");
+        if(usage.usedBytes+image.data.length>usage.maxBytes)throw capacityError(`Capacité de la médiathèque atteinte : ${(usage.usedBytes/1048576).toFixed(2)} / ${usage.maxBytes/1048576} Mo utilisés. Cette image nécessite ${(image.data.length/1048576).toFixed(2)} Mo supplémentaires.`);
+        if(await availableBytes()<image.data.length+512*1024*1024)throw capacityError("Espace disque insuffisant pour importer cette image en conservant la réserve du serveur.","MEDIA_DISK_FULL",507);
         await fs.writeFile(path.join(directory, id), image.data, { mode: 0o640, flag: "wx" }).catch(error => { if (error.code !== "EEXIST") throw error; });
         row = { id, image: `/api/media/${id}`, mime: image.mime, width: image.width, height: image.height, bytes: image.data.length, name: String(name || "Image").slice(0, 120), alt: "", createdAt: new Date().toISOString(), createdBy: actor };
         row.tags = initialMediaTags(row); next.unshift(row);
@@ -100,8 +130,8 @@ export async function createMediaLibrary(directory, { uploadLimit = () => DEFAUL
 
 export async function registerMediaRoutes({ app, auth, requireAdmin, requireBackOffice, directory, settings = () => ({}) }) {
   const uploadLimit = () => mediaUploadLimit(settings().mediaUploadMaxMb);
-  const store = await createMediaLibrary(directory, { uploadLimit });
-  app.get("/api/admin/media/limits", auth, requireBackOffice, (_req, res) => res.set("Cache-Control", "no-store").json({ maxMb: uploadLimit() }));
+  const store = await createMediaLibrary(directory, { uploadLimit, capacityLimits:settings });
+  app.get("/api/admin/media/limits", auth, requireBackOffice, (_req, res) => res.set("Cache-Control", "no-store").json({ maxMb: uploadLimit(), storage:store.usage() }));
   app.get("/api/admin/media", auth, requireBackOffice, (_req, res) => res.set("Cache-Control", "no-store").json(store.list()));
   app.post("/api/admin/media", auth, requireBackOffice, (req, res, next) => {
     const maxMb = uploadLimit();
@@ -110,7 +140,7 @@ export async function registerMediaRoutes({ app, auth, requireAdmin, requireBack
       next(error);
     });
   }, async (req, res) => {
-    try { res.status(201).json(await store.save(req.body, req.get("Content-Type")?.split(";")[0], req.query.name, req.auth.id)); } catch (error) { res.status(400).json({ error: error.message }); }
+    try { res.status(201).json(await store.save(req.body, req.get("Content-Type")?.split(";")[0], req.query.name, req.auth.id)); } catch (error) { res.status(error.status ?? 400).json({ error: error.message, ...(error.code?.startsWith("MEDIA_")?{code:error.code}:{}) }); }
   });
   app.patch("/api/admin/media/tags", auth, requireBackOffice, async (req, res) => {
     try { res.json({ updated: await store.tagMany(req.body) }); } catch (error) { res.status(400).json({ error: error.message }); }

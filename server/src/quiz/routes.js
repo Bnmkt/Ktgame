@@ -19,7 +19,7 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
   const wrap = handler => (req, res, next) => Promise.resolve().then(() => handler(req, res)).catch(error => {
     if (res.headersSent) return next(error);
     const status = error.status ?? (String(error.code).startsWith("ERR_SQLITE") ? 400 : 500);
-    res.status(status).json({ error: status === 500 ? "KT Quiz ne peut pas traiter cette demande pour le moment." : error.message });
+    res.status(status).json({ error: status === 500 ? "KT Quiz ne peut pas traiter cette demande pour le moment." : error.message, ...(error.code?.startsWith("MEDIA_")?{code:error.code}:{}) });
   });
   const access = capability => (req, res, next) => {
     const user = actor(req);

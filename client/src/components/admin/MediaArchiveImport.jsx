@@ -52,6 +52,11 @@ export function MediaArchiveImport({ onClose, onImported }) {
         if(alive.current)change(row.id,{status:"ready",uploadError:failure.name==="AbortError" ? "" : failure.message});
         if(work.signal.aborted)break;
         failed++;
+        if (["MEDIA_STORAGE_FULL","MEDIA_FILE_LIMIT","MEDIA_DISK_FULL"].includes(failure.code)) {
+          completed++;
+          if(alive.current)setError(failure.message);
+          break;
+        }
       }
       completed++;if(alive.current)setProgress({completed,total:selected.length,uploaded,failed});
     }

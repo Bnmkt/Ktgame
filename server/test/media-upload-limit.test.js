@@ -37,7 +37,8 @@ test("media uploads honor new limits immediately without relaxing bug screenshot
   assert.equal((await fetch(`${origin}/api/admin/media/limits`)).status, 401);
   assert.equal((await upload(large)).status, 413);
   maxMb = 4;
-  assert.deepEqual(await (await fetch(`${origin}/api/admin/media/limits`, { headers: { "X-Editor": "1" } })).json(), { maxMb: 4 });
+  const limits=await (await fetch(`${origin}/api/admin/media/limits`, { headers: { "X-Editor": "1" } })).json();
+  assert.equal(limits.maxMb,4);assert.equal(limits.storage.maxBytes,2048*1024*1024);assert.equal(limits.storage.usedBytes,0);
   const uploaded = await upload(large);
   assert.equal(uploaded.status, 201);
   assert.equal((await uploaded.json()).width, 192);

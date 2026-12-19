@@ -14,7 +14,7 @@ import { GUEST_TOKENS, walletTokens } from "../../client/src/features/games/toke
 import { classicRoomPayouts, fundedRoomPlayers, pokerRoomPayouts } from "./services/room-economy.js";
 import { registerRoomEntry } from "./services/room-entry.js";
 import { registerGameImageRoutes } from "./services/game-images.js";
-import { registerMediaRoutes, mediaUploadLimit, validateMediaUploadLimit } from "./services/media-library.js";
+import { registerMediaRoutes, mediaUploadLimit, validateMediaUploadLimit, mediaCapacitySettings, validateMediaCapacitySettings } from "./services/media-library.js";
 import { registerResourceManifest } from "./services/resource-manifest.js";
 import { createDiskCapacity } from "./services/disk-capacity.js";
 import { useDatabase } from "./db.js";
@@ -553,6 +553,7 @@ function normalizePlatformSettings(value = {}) {
     ...normalizeBranding(value),
     appearance: normalizeTheme(value.appearance),
     mediaUploadMaxMb: mediaUploadLimit(value.mediaUploadMaxMb),
+    ...mediaCapacitySettings(value),
     contactEmail: siteContactEmail(value),
     siteIcon: String(value.siteIcon ?? defaultPlatformSettings.siteIcon).trim().slice(0, 6000) || defaultPlatformSettings.siteIcon,
     siteSubtitle: String(value.siteSubtitle ?? defaultPlatformSettings.siteSubtitle).trim().slice(0, 120) || defaultPlatformSettings.siteSubtitle,
@@ -4948,6 +4949,7 @@ app.patch("/api/admin/settings", auth, requireAdmin, (req, res) => {
   try {
     if (Object.hasOwn(req.body, "appearance")) throw new Error("Utilise l'editeur de themes pour modifier l'apparence.");
     if (Object.hasOwn(req.body, "mediaUploadMaxMb")) validateMediaUploadLimit(req.body.mediaUploadMaxMb);
+    validateMediaCapacitySettings(req.body);
     if (["siteIconImage", "siteIconMode", "faviconImage", "pwaIcons"].some(key => Object.hasOwn(req.body, key))) validateBranding({ ...platformSettings(), ...req.body }, mediaLibrary);
     if (req.body.editorDuplicationUserIds !== undefined) editorDuplicationUserIds = validateEditorDuplicationUsers(req.body.editorDuplicationUserIds, readDb().users);
     if (req.body.softBanRestrictions !== undefined && !validSoftBanRestrictions(req.body.softBanRestrictions, games)) throw new Error("Restrictions de softban invalides.");
