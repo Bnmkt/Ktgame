@@ -6283,5 +6283,12 @@
   "Profil public enregistré.": "Profil public enregistré.",
   "Statistiques": "Statistiques",
   "Créer une partie": "Créer une partie",
-  "Studio sonore": "Studio sonore"
+  "Studio sonore": "Studio sonore",
+  "Images supplémentaires": "Images supplémentaires",
+  "Jusqu’à six images au total. Les panoramas conservent leurs proportions et peuvent être explorés au zoom.": "Jusqu’à six images au total. Les panoramas conservent leurs proportions et peuvent être explorés au zoom.",
+  "Monter l’image": "Monter l’image",
+  "Images à reconnaître": "Images à reconnaître",
+  "Image à reconnaître": "Image à reconnaître",
+  "Molette ou pincement pour zoomer ; glisser pour déplacer l’image agrandie.": "Molette ou pincement pour zoomer ; glisser pour déplacer l’image agrandie.",
+  "Zone verte : précision maximale. Zone dorée : points partiels jusqu’au bord extérieur. Au-delà : zéro point de localisation.": "Zone verte : précision maximale. Zone dorée : points partiels jusqu’au bord extérieur. Au-delà : zéro point de localisation."
 }

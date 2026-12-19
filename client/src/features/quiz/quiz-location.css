@@ -34,3 +34,7 @@
 .quiz-location-player-key { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
 .quiz-location-player-key button { min-height:36px; }
 .quiz-location-player-key [aria-pressed=true] { outline:2px solid var(--site-primary); outline-offset:-2px; }
+
+.quiz-location-falloff { fill:var(--site-primary,#ffd276); opacity:.28; pointer-events:none; }
+.quiz-location-falloff polygon { stroke:var(--site-primary,#ffd276); }
+.quiz-location-region-key { color:var(--site-text); font-size:13px; }

@@ -1,3 +1,4 @@
+import { QuizRecognitionImages } from "./QuizLocation.jsx";
 import { QuizMatchDistinctions } from "./QuizDistinctions.jsx";
 import { useEffect, useState } from 'react';
 import { api, API_URL } from '../../api.js';
@@ -61,7 +62,7 @@ function HistoricalQuestion({ record, players, userId }) {
   const question=record.question, result=record.results.find(row=>row.playerId===selected);
   return <details className="quiz-history-question" onToggle={event=>setOpen(event.currentTarget.open)}><summary>{question.prompt} · {t('Manche')} {record.round??t('Donnée indisponible')}</summary>
     {open&&<><QuizQuestionPrompt question={question} level="h3"/><p><strong>{t('Réponse officielle')} :</strong> {answerText(question,question.solution,t)}</p><p>{question.explanation}</p><p>{question.source || t("Donnée indisponible")}</p><QuizQuestionReference id={question.id} revision={question.revision}/>
-      {question.format==='locate' && question.mediaId && <QuizZoomButton mediaId={question.mediaId}><img src={`${API_URL}/api/media/${question.mediaId}`} alt={t('Image à reconnaître')}/></QuizZoomButton>}
+      {question.format==='locate' && question.mediaId && <QuizRecognitionImages question={question}/>}
       <QuizCorrectionStatistics session={{phase:'complete',question,results:record.results}}/>
       <label>{t('Joueur')}<select aria-label={t("Joueur")} value={selected} onChange={event=>setSelected(event.target.value)}>{record.results.map(row=><option key={row.playerId} value={row.playerId}>{players.find(player=>player.id===row.playerId)?.pseudo??t('Joueur supprimé')}</option>)}</select></label>
       <p>{t('Réponse donnée')} : {answerText(question,result?.answer,t)} · {result?.delta??t('Donnée indisponible')} pts</p>

@@ -1,0 +1,62 @@
+import { useEffect, useRef, useState } from "react";
+import { Dialog } from "../../components/common/Dialog.jsx";
+import { useLocale } from "../../locales/LocaleProvider.jsx";
+import { useQuizImageClock } from "./QuizImageZoom.jsx";
+import "./quiz-image-zoom.css";
+
+export function QuizImageWorkspace({children,overlay}) {
+  const {t}=useLocale(),clock=useQuizImageClock();
+  const [expanded,setExpanded]=useState(false);
+  useEffect(()=>setExpanded(false),[clock?.questionId]);
+  const body=<div className="quiz-image-workspace" data-quiz-expanded={expanded}>
+    <div className="quiz-image-workspace-body">{children}{overlay&&<div className="quiz-image-response">{overlay}</div>}</div>
+  </div>;
+  return <div className="quiz-image-workspace-shell">{expanded?<Dialog title={t("Image agrandie")} className="quiz-image-dialog quiz-image-workspace-dialog" layerClassName="quiz-image-layer" onClose={()=>setExpanded(false)}>{clock?.deadline!=null&&<span className="quiz-image-time" role="timer">{t("Temps restant")} : {Math.max(0,Math.ceil((clock.deadline-clock.now)/1000))} s</span>}{body}</Dialog>:body}<button type="button" className="quiz-image-open" onClick={()=>setExpanded(true)}>{t("Agrandir l’image")}</button></div>;
+}
+
+export function QuizImageViewport({children,onPoint,disabled=false,aspect=1}) {
+  const {t}=useLocale(),viewport=useRef(null),plane=useRef(null),pointers=useRef(new Map()),gesture=useRef(null),live=useRef({scale:1,x:0,y:0});
+  const [view,setView]=useState(live.current);
+  function apply(next){
+    const box=viewport.current?.getBoundingClientRect(),scale=Math.max(1,Math.min(12,next.scale));
+    const maxX=Math.max(0,((plane.current?.offsetWidth??0)*scale-(box?.width??0))/2),maxY=Math.max(0,((plane.current?.offsetHeight??0)*scale-(box?.height??0))/2);
+    live.current={scale,x:Math.max(-maxX,Math.min(maxX,next.x)),y:Math.max(-maxY,Math.min(maxY,next.y))};setView(live.current);
+  }
+  function zoom(scale,anchor={x:0,y:0}){const old=live.current,next=Math.max(1,Math.min(12,scale)),ratio=next/old.scale;apply({scale:next,x:anchor.x-(anchor.x-old.x)*ratio,y:anchor.y-(anchor.y-old.y)*ratio});}
+  const wheel=useRef(null);
+  wheel.current=event=>{event.preventDefault();const box=viewport.current.getBoundingClientRect();zoom(live.current.scale*Math.exp(-event.deltaY*.002),{x:event.clientX-box.left-box.width/2,y:event.clientY-box.top-box.height/2});};
+  useEffect(()=>{const el=viewport.current,handler=e=>wheel.current(e);el.addEventListener("wheel",handler,{passive:false});return()=>el.removeEventListener("wheel",handler);},[]);
+  function down(event){
+    if(event.button!==0||event.target.closest("button,input,textarea,select"))return;
+    event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);
+    if(!pointers.current.size)gesture.current={x:event.clientX,y:event.clientY,moved:false,pinch:false,pan:live.current.scale>1};
+    pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(pointers.current.size>1)gesture.current.pinch=true;
+    event.currentTarget.querySelector('svg[tabindex="0"]')?.focus({preventScroll:true});
+  }
+  function move(event){
+    const old=pointers.current.get(event.pointerId);if(!old)return;
+    const before=[...pointers.current.values()],next={x:event.clientX,y:event.clientY};pointers.current.set(event.pointerId,next);
+    const g=gesture.current;if(Math.hypot(next.x-g.x,next.y-g.y)>5)g.moved=true;
+    if(pointers.current.size>1){
+      const after=[...pointers.current.values()],distance=rows=>Math.hypot(rows[1].x-rows[0].x,rows[1].y-rows[0].y),box=viewport.current.getBoundingClientRect();
+      zoom(live.current.scale*distance(after)/Math.max(1,distance(before)),{x:(after[0].x+after[1].x)/2-box.left-box.width/2,y:(after[0].y+after[1].y)/2-box.top-box.height/2});
+    }else if(g.pan&&g.moved)apply({...live.current,x:live.current.x+next.x-old.x,y:live.current.y+next.y-old.y});
+  }
+  function release(event){
+    if(!pointers.current.has(event.pointerId))return;
+    const g=gesture.current;pointers.current.delete(event.pointerId);
+    if(!pointers.current.size){
+      if(!g.pinch&&!(g.pan&&g.moved)&&onPoint&&!disabled){const box=plane.current.getBoundingClientRect();const x=(event.clientX-box.left)/box.width,y=(event.clientY-box.top)/box.height;if(x>=0&&x<=1&&y>=0&&y<=1)onPoint({x,y});}
+      gesture.current=null;
+    }
+  }
+  function cancel(event){pointers.current.delete(event.pointerId);if(!pointers.current.size)gesture.current=null;}
+  return <div className="quiz-image-interactive" style={{"--quiz-location-aspect":aspect}}>
+    <div className="quiz-image-tools"><button type="button" aria-label={t("Réduire le zoom")} onClick={()=>zoom(view.scale/1.4)}>−</button><output aria-label={t("Niveau de zoom")}>{Math.round(view.scale*100)} %</output><button type="button" aria-label={t("Augmenter le zoom")} onClick={()=>zoom(view.scale*1.4)}>+</button><button type="button" onClick={()=>apply({scale:1,x:0,y:0})}>{t("Réinitialiser")}</button></div>
+    <div className="quiz-image-pan-viewport" ref={viewport} role="group" tabIndex={0} aria-label={t("Image : zoom et déplacement")} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel} onDoubleClick={()=>apply({scale:1,x:0,y:0})} onKeyDown={event=>{if(["+","=","-"].includes(event.key)){event.preventDefault();zoom(view.scale*(event.key==="-"?1/1.4:1.4));}}}>
+      <div className="quiz-image-plane" ref={plane} style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>{children}</div>
+    </div>
+    <small>{t("Molette ou pincement pour zoomer ; glisser pour déplacer l’image agrandie.")}</small>
+  </div>;
+}

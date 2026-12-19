@@ -164,16 +164,18 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
     const rows = store().questions({ search: req.query.search, status: req.query.status });
     if (req.query.format !== "csv") return res.attachment("kt-quiz-questions.json").json({ version: quizVersion, questions: rows });
     const cell = value => `"${(typeof value === "object" && value !== null ? JSON.stringify(value) : String(value ?? "")).replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
-    const columns = ["id", "revision", "format", "answerMode", "prompt", "categoryId", "subcategoryIds", "difficulty", "points", "status", "options", "solution", "mediaId", "targetMediaId", "explanation", "source", "verifiedAt", "authorId", "updatedAt"];
+    const columns = ["id", "revision", "format", "answerMode", "prompt", "categoryId", "subcategoryIds", "difficulty", "points", "status", "options", "solution", "mediaId", "targetMediaId", "recognitionMediaIds", "explanation", "source", "verifiedAt", "authorId", "updatedAt"];
     res.attachment("kt-quiz-questions.csv").type("text/csv").send("\ufeff" + [columns.join(","), ...rows.map(row => columns.map(key => cell(row[key])).join(","))].join("\r\n"));
   }));
   function locationInput(input, previous = {}) {
     const question = { ...previous, ...input };
-    if (!isQuizLocation(question)) return input;
-    for (const id of [question.mediaId, question.targetMediaId].filter(Boolean)) {
+    const extra=question.recognitionMediaIds ?? [];
+    if(!Array.isArray(extra)||extra.length>5||extra.some(id=>typeof id!=="string"||!/^[a-f0-9]{64}\.(png|jpg|webp|gif)$/.test(id)))throw Object.assign(new Error("Images supplémentaires invalides."),{status:400});
+    for (const id of [question.mediaId, ...(isQuizLocation(question)?[question.targetMediaId]:[]), ...extra].filter(Boolean)) {
       const image = mediaLibrary.get(id);
       if (!image || image.archived) throw Object.assign(new Error("Image indisponible dans la médiathèque."), { status: 400 });
     }
+    if (!isQuizLocation(question)) return input;
     const image = mediaLibrary.get(quizLocationMedia(question));
     return { ...input, solution: { ...(input.solution ?? previous.solution), aspect: image ? image.width / image.height : 1 } };
   }
@@ -196,7 +198,7 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
   app.get("/api/quiz/admin/rooms", auth, access("rooms:observe"), wrap((_req, res) => res.json(store().rooms().map(room => ({ code: room.code, name: room.name, status: room.status, players: room.players.length })))));
   app.get("/api/quiz/contributions", auth, wrap((req, res) => {
     const user = actor(req); if (!user || user.guest) return res.status(403).json({ error: "Un compte permanent est nécessaire." });
-    const usedMedia = new Set(store().questions({ status: "published" }).flatMap(row => [row.mediaId, row.targetMediaId]).filter(Boolean));
+    const usedMedia = new Set(store().questions({ status: "published" }).flatMap(row => [row.mediaId, row.targetMediaId, ...(row.recognitionMediaIds??[])]).filter(Boolean));
     res.json({ questions: store().questions().filter(row => row.authorId === user.id), categories: store().categories().filter(row => row.enabled), media: mediaLibrary.list().filter(row => usedMedia.has(row.id)).map(({ id, name }) => ({ id, name })) });
   }));
   const contributions = rateLimit({ windowMs: 86400000, limit: 10, keyGenerator: req => req.auth.id, standardHeaders: "draft-7", legacyHeaders: false });

@@ -17,3 +17,17 @@ Validation : tests de géométrie, normalisation, stockage/version, confidential
 Dans l’éditeur, renseigner « Nom du jeu attendu », ses variantes acceptées et « Part des points pour le nom (%) » (50 % par défaut). Le reste récompense la proximité du repère. Les noms reconnus sont acceptés automatiquement ; les autres passent par la validation par l’hôte ou par les joueurs, selon le salon. Cette validation ne change que les points du nom. Une localisation correcte conserve ses points même si le nom est refusé.
 
 La correction affiche le nom officiel, la réponse textuelle de chaque joueur et sa localisation. Les deux réponses sont stockées ensemble dans la même question/session. Les anciennes questions doubles sans nom attendu gardent leur fonctionnement initial ; les modifier et renseigner le nom attendu pour activer les deux étapes. Les parties déjà lancées gardent leur copie de la question.
+
+## Galerie, panoramas et zoom interactif
+
+Les formats Reconnaissance visuelle et Image à localiser acceptent une image principale et jusqu’à cinq images supplémentaires, choisies dans la médiathèque. Leur ordre est conservé dans les versions, exports et historiques. Les panoramas sont des images planes qui gardent leurs proportions ; il ne s’agit pas d’un visualiseur sphérique à 360°.
+
+La molette, le pincement tactile et les boutons règlent le zoom. Glisser une image agrandie déplace la vue. Le champ du titre reste superposé et conserve sa valeur lors du changement d’image, de l’ouverture et de la fermeture du grand affichage. Le chronomètre continue et la réponse est enregistrée par le canal habituel. Échap ferme le grand affichage et restitue le focus ; un changement de question le ferme automatiquement.
+
+Pour le pointage, cliquer place le repère selon les coordonnées de l’image, même agrandie. Un déplacement de la vue ou un pincement ne soumet pas de repère. Les commandes clavier existantes restent disponibles.
+
+Dans l’éditeur, la zone verte indique la précision maximale. Son contour étendu matérialise la distance jusqu’à zéro point : cette zone comprend les points partiels. Le calcul tient compte des proportions réelles et fonctionne avec les rectangles, cercles et polygones. Cette aide n’est pas transmise aux joueurs pendant la réponse. Le barème est inchangé.
+
+Aucune migration de base de données ni nouvelle route : le champ facultatif `recognitionMediaIds` complète les objets question existants. Les médias supplémentaires sont validés par le serveur. Les anciennes questions restent compatibles.
+
+Validation : 133 tests Quiz réussis et compilation de production réussie. Parcours navigateur sur serveur isolé avec Ghostery : galerie, panorama, champ superposé, molette, déplacement sans réponse accidentelle, coordonnées après zoom, conservation après rechargement, chronomètre et fermeture automatique ; contrôles sur ordinateur, tablette et mobile. Le parcours des interactions existantes reste validé.

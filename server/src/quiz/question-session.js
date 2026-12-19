@@ -189,7 +189,7 @@ export function quizQuestionSessionView(session, playerId, now) {
   const me = participant(session, playerId), revealed = reveal(session), phaseAnswer = session.phase === "answer";
   const question = session.phase === "preparation"
     ? { id: session.question.id, format: session.question.format, categoryId: session.question.categoryId, difficulty: session.question.difficulty, points: session.question.points,
-      ...(session.showPromptDuringPreparation ? { prompt: session.question.prompt, mediaId: session.question.mediaId } : {}) }
+      ...(session.showPromptDuringPreparation ? { prompt: session.question.prompt, mediaId: session.question.mediaId, recognitionMediaIds: session.question.recognitionMediaIds ?? [] } : {}) }
     : structuredClone(publicQuizQuestion(session.question, { correction: revealed }));
   if (!revealed && Array.isArray(question.options)) question.options = shuffledOptions(session, playerId, now);
   const view = { id: session.id, phase: session.phase, phaseNumber: session.phaseNumber, serverTime: now, until: session.until,

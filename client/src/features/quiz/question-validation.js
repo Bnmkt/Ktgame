@@ -6,6 +6,8 @@ export const quizAnswerKey = value => String(value ?? "").normalize("NFKC").trim
 export function quizQuestionIssue(question, { publication = false } = {}) {
   const { solution, options, format, mediaId } = question;
   const kind = quizAnswerKind(question);
+  const extra=question.recognitionMediaIds??[];
+  if(!Array.isArray(extra)||extra.length>5||new Set(extra).size!==extra.length||extra.includes(mediaId))return "Choisis au maximum cinq images supplémentaires distinctes.";
   if (!question.prompt?.trim() || !question.categoryId) return "Renseigne l’énoncé et choisis une catégorie.";
   if (format === "visual" && !mediaId) return "Une question visuelle exige une image.";
   if (isQuizLocation(question)) {

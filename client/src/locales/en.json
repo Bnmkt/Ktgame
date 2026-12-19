@@ -5812,5 +5812,12 @@
   "Profil public enregistré.": "Public profile saved.",
   "Statistiques": "Statistics",
   "Créer une partie": "Create a game",
-  "Studio sonore": "Sound studio"
+  "Studio sonore": "Sound studio",
+  "Images supplémentaires": "Additional images",
+  "Jusqu’à six images au total. Les panoramas conservent leurs proportions et peuvent être explorés au zoom.": "Up to six images in total. Panoramas keep their proportions and can be explored by zooming.",
+  "Monter l’image": "Move image up",
+  "Images à reconnaître": "Images to identify",
+  "Image à reconnaître": "Image to identify",
+  "Molette ou pincement pour zoomer ; glisser pour déplacer l’image agrandie.": "Scroll or pinch to zoom; drag to pan the enlarged image.",
+  "Zone verte : précision maximale. Zone dorée : points partiels jusqu’au bord extérieur. Au-delà : zéro point de localisation.": "Green area: full accuracy. Gold area: partial points up to the outer edge. Beyond it: zero location points."
 }

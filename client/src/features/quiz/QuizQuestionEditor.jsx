@@ -56,6 +56,10 @@ export function QuizQuestionEditor({ question, categories, questionCounts = new 
         {draft.mediaId && <button type="button" className="secondary" onClick={() => set("mediaId", "")}>Retirer</button>}
       </div>
     </div>)}
+    {["visual","locate"].includes(draft.format)&&<fieldset className="quiz-recognition-editor"><legend>{t("Images supplémentaires")}</legend><p>{t("Jusqu’à six images au total. Les panoramas conservent leurs proportions et peuvent être explorés au zoom.")}</p>
+      {(draft.recognitionMediaIds??[]).map((id,index)=><div className="quiz-recognition-editor-row" key={id}><img src={`${API_URL}/api/media/${id}`} alt={`${t("Image")} ${index+2}`}/><span>{media.find(row=>row.id===id)?.name??`${t("Image")} ${index+2}`}</span><button type="button" className="secondary" disabled={index===0} aria-label={`${t("Monter l’image")} ${index+2}`} onClick={()=>{const ids=[...draft.recognitionMediaIds];[ids[index-1],ids[index]]=[ids[index],ids[index-1]];set("recognitionMediaIds",ids);}}>↑</button><button type="button" className="secondary" aria-label={`${t("Retirer l’image")} ${index+2}`} onClick={()=>set("recognitionMediaIds",draft.recognitionMediaIds.filter(value=>value!==id))}>×</button></div>)}
+      {contribution?<label>{t("Ajouter une image")}<select value="" disabled={!draft.mediaId||(draft.recognitionMediaIds??[]).length>=5} onChange={event=>{if(event.target.value)set("recognitionMediaIds",[...(draft.recognitionMediaIds??[]),event.target.value]);}}><option value="">{t("Choisir une image")}</option>{media.filter(row=>row.id!==draft.mediaId&&!(draft.recognitionMediaIds??[]).includes(row.id)).map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label>:<button type="button" className="secondary" disabled={!draft.mediaId||(draft.recognitionMediaIds??[]).length>=5} onClick={()=>setPicking("recognitionMediaIds")}>{t("Ajouter une image")}</button>}
+    </fieldset>}
     {draft.format === "locate" && <div className="quiz-editor-image"><strong>Carte / image de localisation</strong>{draft.targetMediaId && <img src={`${API_URL}/api/media/${draft.targetMediaId}`} alt="Carte sélectionnée"/>}{contribution ? <label>Carte de localisation<select value={draft.targetMediaId ?? ""} onChange={event => { set("targetMediaId", event.target.value); set("solution", { ...draft.solution, region: null }); }}><option value="">Choisir une image</option>{media.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label> : <button type="button" className="secondary" onClick={() => setPicking("targetMediaId")}>Choisir la carte dans la médiathèque</button>}</div>}
     </section>
     <section className="quiz-editor-section"><h3>Réponses</h3>
@@ -83,8 +87,12 @@ export function QuizQuestionEditor({ question, categories, questionCounts = new 
     {error && <p role="alert" className="error quiz-editor-feedback">{error}</p>}<footer className="quiz-editor-actions">{!contribution && <button type="button" className="secondary" disabled={saving} onClick={() => save("draft")}>{t("Enregistrer le brouillon")}</button>}<button type="button" disabled={saving} onClick={() => save(contribution ? "pending" : "published")}>{t(contribution ? "Soumettre à la validation" : draft.status === "published" ? "Enregistrer et publier" : "Publier")}</button><button type="button" className="secondary" disabled={saving} onClick={onClose}>{t("Annuler")}</button></footer>
   </form></Dialog>
   {picking && <MediaPicker selectionEndpoint="/api/quiz/admin/media" uploadPath={canImportMedia ? "/api/quiz/admin/media" : undefined} onImported={onMediaImported} onClose={() => setPicking(false)} onSelect={image => {
+    if(picking==="recognitionMediaIds"){
+      if(image.id!==draft.mediaId&&!(draft.recognitionMediaIds??[]).includes(image.id))set("recognitionMediaIds",[...(draft.recognitionMediaIds??[]),image.id]);
+      setPicking(false);return;
+    }
     setSelectedImage(image);
-    if (isQuizLocation(draft)) set("solution", { ...draft.solution, region: null, aspect: image.width / image.height });
+    if (isQuizLocation(draft) && (picking==="targetMediaId" || draft.format==="pinpoint")) set("solution", { ...draft.solution, region: null, aspect: image.width / image.height });
     set(picking, image.id);
     setPicking(false);
   }}/>}</>;

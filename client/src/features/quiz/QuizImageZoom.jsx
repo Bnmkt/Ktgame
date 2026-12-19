@@ -5,12 +5,14 @@ import { API_URL } from '../../api.js';
 import './quiz-image-zoom.css';
 
 const ZoomContext = createContext(null);
+const ImageClockContext = createContext(null);
+export const useQuizImageClock = () => useContext(ImageClockContext);
 export function QuizImageZoomProvider({ room, now, children }) {
   const [media, setMedia] = useState(null);
   const questionId = room?.session?.id;
   useEffect(() => { setMedia(null); }, [questionId, room?.matchId]);
   const deadline = room?.session?.phase === 'answer' ? room.session.me?.deadline ?? room.session.until : null;
-  return <ZoomContext.Provider value={setMedia}>{children}{media && <QuizImageZoom key={media} mediaId={media} deadline={deadline} now={now} onClose={() => setMedia(null)}/>}</ZoomContext.Provider>;
+  return <ImageClockContext.Provider value={{questionId,deadline,now}}><ZoomContext.Provider value={setMedia}>{children}{media && <QuizImageZoom key={media} mediaId={media} deadline={deadline} now={now} onClose={() => setMedia(null)}/>}</ZoomContext.Provider></ImageClockContext.Provider>;
 }
 export function QuizZoomButton({ mediaId, children, className = '' }) {
   const open = useContext(ZoomContext), { t } = useLocale();

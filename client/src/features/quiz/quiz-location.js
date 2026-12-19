@@ -53,3 +53,14 @@ export function quizLocationDistance(solution, point) {
 export function quizLocationAccuracy(solution, point) {
   return Math.max(0,1-quizLocationDistance(solution,point)/solution.falloff);
 }
+
+export const quizRecognitionMedia = question => [question.mediaId, ...(question.recognitionMediaIds ?? [])].filter(Boolean);
+// Euclidean dilation in the same longest-side coordinates as the scoring engine.
+export function quizLocationFalloffShape(solution) {
+  if (quizLocationIssue(solution)) return null;
+  const {region:r,falloff:f}=solution,scale=quizLocationScale(solution.aspect);
+  const transform=`scale(${1/scale.x} ${1/scale.y})`;
+  if(r.type==="circle")return {tag:"circle",attributes:{cx:r.x*scale.x,cy:r.y*scale.y,r:r.radius+f,transform}};
+  if(r.type==="rectangle")return {tag:"rect",attributes:{x:r.x*scale.x-f,y:r.y*scale.y-f,width:r.width*scale.x+2*f,height:r.height*scale.y+2*f,rx:f,ry:f,transform}};
+  return {tag:"polygon",attributes:{points:r.points.map(p=>`${p.x*scale.x},${p.y*scale.y}`).join(" "),strokeWidth:2*f,strokeLinejoin:"round",transform}};
+}

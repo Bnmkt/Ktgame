@@ -32,6 +32,9 @@ export function normalizeQuizQuestion(input, previous, actorId, { requireComplet
   const subcategoryIds = input.subcategoryIds ?? (input.categoryId && input.categoryId !== previous?.categoryId ? [] : previous?.subcategoryIds) ?? [];
   if (!Array.isArray(subcategoryIds) || subcategoryIds.length > 32 || subcategoryIds.some(id => typeof id !== "string" || !id.trim() || id.length > 80 || id !== id.trim() || id === row.categoryId) || new Set(subcategoryIds).size !== subcategoryIds.length) fail("Sous-catégories invalides : choisis jusqu’à 32 catégories distinctes.");
   row.subcategoryIds = [...subcategoryIds];
+  const recognitionMediaIds = input.recognitionMediaIds ?? previous?.recognitionMediaIds ?? [];
+  if (!Array.isArray(recognitionMediaIds) || recognitionMediaIds.length > 5 || recognitionMediaIds.some(id => typeof id !== "string" || !/^[a-f0-9]{64}\.(png|jpg|webp|gif)$/.test(id)) || new Set(recognitionMediaIds).size !== recognitionMediaIds.length || recognitionMediaIds.includes(row.mediaId)) fail("Choisis au maximum cinq images supplémentaires distinctes.");
+  row.recognitionMediaIds = ["visual", "locate"].includes(row.format) ? [...recognitionMediaIds] : [];
   const kind = quizAnswerKind(row), sourceOptions = input.options ?? previous?.options ?? [];
   if (!Array.isArray(sourceOptions) || sourceOptions.length > 20) fail("Une question accepte au maximum vingt propositions.");
   if (["qcm", "multiple", "order"].includes(kind)) {
