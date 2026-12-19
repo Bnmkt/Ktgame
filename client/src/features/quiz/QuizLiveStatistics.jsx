@@ -38,7 +38,7 @@ export function QuizLiveStatistics({ room, playerId, onClose }) {
     : tab === 'Performances' ? [...Object.entries(outcomes).map(([key, label]) => [label, stats[key]]), ['Taux de réussite', stats.successRate == null ? null : `${Math.round(stats.successRate * 100)} %`], ['Temps moyen', seconds(stats.meanMs)], ['Temps médian', seconds(stats.medianMs)], ['Réponse correcte la plus rapide', seconds(stats.fastestMs)]]
       : [['Pouvoirs utilisés', stats.powersUsed], ['Attaques reçues', stats.attacksReceived], ['Attaques bloquées', stats.blocked], ['Points obtenus grâce aux pouvoirs', stats.powerGains], ['Points perdus à cause des pouvoirs', stats.powerLosses]];
   return <Dialog title={`${t('Statistiques de la partie')} · ${player.pseudo}`} onClose={onClose} className="quiz-statistics-dialog" layerClassName="quiz-statistics-layer">
-    <QuizIdentityFrame identity={player} name={player.pseudo}/><a href={appPath("quiz-stats",playerId)} target="_blank" rel="noopener noreferrer">{t("Statistiques KT Quiz")}</a>
+    <QuizIdentityFrame identity={player} name={player.pseudo}/><a href={appPath("quiz-stats",playerId)} target="_blank" rel="noopener noreferrer">{t("Statistiques")}</a>
     <div role="tablist" aria-label={t('Statistiques de la partie')} className="quiz-statistics-tabs">{tabs.map(label => <button type="button" role="tab" key={label} aria-selected={tab === label} onClick={() => setTab(label)}>{t(label)}</button>)}</div>
     {stats.incomplete && <p role="status">{t('Certaines données anciennes sont indisponibles.')}</p>}
     <div role="tabpanel" aria-label={t(tab)}>

@@ -439,7 +439,7 @@ export default function App() {
   const quizContext = view.startsWith("quiz");
   const managementView = quizContext ? "quiz-admin" : "admin";
   const canManage = quizContext ? quizAccess.canManage : user.admin || user.editor;
-  const managementLabel = quizContext ? localeText("Administration Quiz") : user.admin ? localeText("Administration") : localeText("Studio");
+  const managementLabel = quizContext ? localeText("Administration") : user.admin ? localeText("Administration") : localeText("Studio");
   const accountRestrictions = user.minor?.restrictions ?? [];
   const blockedView = ["shop", "quiz-shop"].includes(view) && accountRestrictions.includes("shop") || view === "event" && (accountRestrictions.includes("community-events") || softBanLimited(user, "community-events"));
   return (

@@ -38,7 +38,9 @@ try {
   await context.addInitScript(value => { localStorage.setItem("ktgame-token", value); localStorage.setItem("ktga-privacy-choice", JSON.stringify({ version: "2026-09-27", chosenAt: Date.now(), enabled: false })); }, token);
   const page = await context.newPage(); page.on("pageerror", error => errors.push(error.message)); await blocker.enableBlockingInPage(page);
   page.setDefaultTimeout(15000);
-  await page.addLocatorHandler(page.getByRole('dialog',{name:'Préparation du casino',exact:true}),async dialog=>{await dialog.getByRole('button',{name:'Entrer dans le casino',exact:true}).click();});
+  const preparation=page.getByRole('dialog',{name:'Préparation du casino',exact:true});
+  async function dismissPreparation(dialog){try{await dialog.getByRole('button',{name:'Entrer dans le casino',exact:true}).click({timeout:1500});}catch(error){if(await dialog.isVisible())throw error;}}
+  await page.addLocatorHandler(preparation,dismissPreparation);
   async function create(route,body){const response=await fetch(api+route,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});const result=await response.json();assert.equal(response.status,201,JSON.stringify(result));return result;}
   const category=await create('/api/quiz/admin/categories',{name:'Émission future'});
   let future=await create('/api/quiz/admin/ambiences',{name:'Voyage à venir',description:'Un concept en préparation',type:'classic',enabled:true,rules:{totalQuestions:2,rounds:1,powersEnabled:false},options:{themes:[category.id],formats:['boolean']}});
@@ -48,30 +50,39 @@ try {
   const record=page.locator('.quiz-ambience-list article').filter({hasText:'Voyage à venir'});await record.getByRole('button',{name:'Modifier',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Modifier l’ambiance',exact:true});assert(await dialog.getByLabel('Visible dans le choix d’émission',{exact:true}).isChecked());await dialog.getByRole('button',{name:'Enregistrer l’ambiance',exact:true}).click();await dialog.waitFor({state:'hidden'});
   await page.goto(origin+'/quiz',{waitUntil:'domcontentloaded'});const track=page.locator('.quiz-studio-presets'),active=track.locator('[aria-pressed=true]');await active.waitFor();
-  assert.equal(await track.locator('.quiz-program-card').count(),info.ambiences.length);
-  const unavailable=track.locator('.quiz-program-card').filter({hasText:'Voyage à venir'});
+  assert.equal(await track.locator('.quiz-program-card').count(),info.ambiences.length*3);
+  const unavailable=track.locator('.quiz-program-card').filter({hasText:'Voyage à venir'}).nth(1);
   await active.focus();await page.keyboard.press('End');await until(async()=>(await unavailable.getAttribute('aria-pressed'))==='true','keyboard selection');
   assert(await page.getByRole('button',{name:'Créer un salon',exact:true}).isDisabled());assert.equal(await unavailable.getAttribute('data-quiz-available'),'false');assert.equal(await unavailable.evaluate(el=>getComputedStyle(el).filter),'grayscale(1)');
   for(const [width,height] of [[1440,1000],[820,1180],[390,844]]){
     await page.setViewportSize({width,height});
+    await page.waitForTimeout(400);
+    assert.equal(await active.getAttribute('data-quiz-program'),future.id,'Resize preserves selected show');
+    assert(await page.getByRole('button',{name:'Créer un salon',exact:true}).isDisabled());
     await until(()=>active.evaluate(el=>{const box=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect();return Math.abs((box.left+box.right-parent.left-parent.right)/2)<3;}),'centered selected card');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await until(()=>track.evaluate(el=>{const active=el.querySelector('[aria-pressed=true]'),other=el.querySelector('[aria-pressed=false]');return active.getBoundingClientRect().width>other.getBoundingClientRect().width*1.15;}),'selected scale');
+    await page.removeLocatorHandler(preparation);if(await preparation.isVisible())await dismissPreparation(preparation);await page.addLocatorHandler(preparation,dismissPreparation);
     await page.screenshot({path:path.join(output,'carousel-'+width+'.png'),fullPage:false});
   }
   await page.getByRole('button',{name:'Émission précédente',exact:true}).click();await until(async()=>(await unavailable.getAttribute('aria-pressed'))==='false','arrow selection');
-  await track.hover();await page.mouse.wheel(-1500,0);await until(async()=>Number(await active.evaluate(el=>[...el.parentElement.children].indexOf(el)))===0,'scroll selection');
-  assert(await page.getByRole('button',{name:'Émission précédente',exact:true}).isDisabled());
+  await track.hover();await page.mouse.wheel(-1500,0);await until(async()=>Number(await active.evaluate(el=>[...el.parentElement.children].indexOf(el)))%info.ambiences.length===0,'scroll selection');
+  assert(await page.getByRole('button',{name:'Émission précédente',exact:true}).isEnabled());
+  await page.getByRole('button',{name:'Émission précédente',exact:true}).click();
+  await until(async()=>(await active.innerText()).includes('Voyage à venir'),'wrap backwards');
+  await until(async()=>(await unavailable.getAttribute('aria-pressed'))==='true','wrap normalized');
+  await page.getByRole('button',{name:'Émission suivante',exact:true}).click();
+  await until(async()=>(await active.innerText()).includes(info.ambiences[0].name),'wrap forwards');
   await page.getByRole('button',{name:'Créer un salon',exact:true}).click();const creator=page.getByRole('dialog');await creator.getByRole('button',{name:'Continuer',exact:true}).click();assert(await creator.locator('.quiz-setup-preset').filter({hasText:'Voyage à venir'}).isDisabled());await page.keyboard.press('Escape');
   const questions=[];
   for(let i=0;i<2;i++)questions.push(await create('/api/quiz/admin/questions',{format:'boolean',status:'published',prompt:'Question de disponibilité '+i,explanation:'Vérification locale.',source:'Recette locale',verifiedAt:'2026-12-18',categoryId:category.id,solution:{value:true}}));
   info=await request('/api/quiz');assert.equal(info.ambiences.find(row=>row.id===future.id).playable,true);assert.equal(info.ambiences.find(row=>row.id===future.id).availableQuestions,2);
-  await page.reload({waitUntil:'domcontentloaded'});await active.waitFor();await active.focus();await page.keyboard.press('End');await until(async()=>(await unavailable.getAttribute('aria-pressed'))==='true','ready selection');assert(await page.getByRole('button',{name:'Créer un salon',exact:true}).isEnabled());assert.equal(await unavailable.getAttribute('data-quiz-available'),'true');
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await until(async()=>(await unavailable.getAttribute('data-quiz-available'))==='true','live availability');await active.waitFor();await active.focus();await page.keyboard.press('End');await until(async()=>(await unavailable.getAttribute('aria-pressed'))==='true','ready selection');assert(await page.getByRole('button',{name:'Créer un salon',exact:true}).isEnabled());assert.equal(await unavailable.getAttribute('data-quiz-available'),'true');
   await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await unavailable.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
   const room=await request('/api/quiz/rooms','POST',{ambienceId:future.id});assert.equal(room.options.totalQuestions,2);await request('/api/quiz/rooms/'+room.code+'/leave','POST',{});
   await request('/api/quiz/admin/questions/'+questions[0].id,'PATCH',{...questions[0],status:'disabled'});info=await request('/api/quiz');assert.equal(info.ambiences.find(row=>row.id===future.id).playable,false);
   future=(await request('/api/quiz/admin/ambiences')).find(row=>row.id===future.id);await request('/api/quiz/admin/ambiences/'+future.id+'/availability','PATCH',{revision:future.revision,enabled:false});assert(!(await request('/api/quiz')).ambiences.some(row=>row.id===future.id));
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',carousel:true,centeredSelection:true,keyboard:true,scroll:true,reducedMotion:true,unavailableVisible:true,adminSave:true,serverLaunchGuard:true,automaticAvailability:true,viewports:3,errors,output}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',carousel:true,infiniteWrap:true,liveAvailability:true,centeredSelection:true,keyboard:true,scroll:true,reducedMotion:true,unavailableVisible:true,adminSave:true,serverLaunchGuard:true,automaticAvailability:true,viewports:3,errors,output}));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }

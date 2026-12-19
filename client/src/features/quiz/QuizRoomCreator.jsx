@@ -75,9 +75,9 @@ export default function QuizRoomCreator({ data, user, room, initialAmbienceId, o
       onCreated(next);
     } catch (failure) { setError(failure.message); setBusy(false); }
   }
-  return <Dialog title={room ? "Configurer le salon" : "Créer une partie KT Quiz"} className="quiz-setup-dialog" onClose={onClose} dismissible={!busy} hideTitle>
+  return <Dialog title={room ? "Configurer le salon" : "Créer une partie"} className="quiz-setup-dialog" onClose={onClose} dismissible={!busy} hideTitle>
     <form className="quiz-setup" onSubmit={submit}>
-      <header className="quiz-setup-heading"><h2>{room ? "Configurer le salon" : "Créer une partie KT Quiz"}</h2></header>
+      <header className="quiz-setup-heading"><h2>{room ? "Configurer le salon" : "Créer une partie"}</h2></header>
       <nav className="quiz-setup-steps" aria-label="Étapes de création">{steps.map((label, index) => <button type="button" key={label} disabled={busy || index > furthest || index > step + 1} aria-current={step === index ? "step" : undefined} onClick={() => move(index)}><b>{index < step ? <Check size={16}/> : index + 1}</b><span>{label}</span></button>)}</nav>
       <div className="quiz-setup-layout" ref={layout}><section className="quiz-setup-stage" key={step}>
         <div className="quiz-setup-section-title"><h3 ref={title} tabIndex={-1}>{["Qui peut rejoindre le salon ?", "Choisis une ambiance", "Règles de la partie", "Récapitulatif du salon"][step]}</h3></div>

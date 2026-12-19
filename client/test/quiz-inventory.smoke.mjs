@@ -53,23 +53,30 @@ try {
   // Owned snapshots remain usable after an article leaves the sale catalogue.
   await request('/api/quiz/admin/shop','PUT',{revision:shop.revision,items:shop.items.filter(item=>item.id!=='fixture-title')});
   await page.goto(origin+'/quiz/profil',{waitUntil:'domcontentloaded'});
-  const statsLink=page.getByRole('link',{name:'Statistiques KT Quiz',exact:true});await statsLink.waitFor();
-  const linkStyle=await statsLink.evaluate(el=>({color:getComputedStyle(el).color,decoration:getComputedStyle(el).textDecorationLine,parentColor:getComputedStyle(el.parentElement).color}));assert.equal(linkStyle.decoration,'none');assert.equal(linkStyle.color,linkStyle.parentColor);
-  const inventory=page.getByRole('region',{name:'Inventaire Quiz'});
+  const statsTab=page.getByRole('tab',{name:'Statistiques',exact:true});await statsTab.click();
+  await page.getByLabel('Visibilité de mes statistiques',{exact:true}).waitFor();
+  assert.equal(await page.locator('main main').count(),0);
+  await page.getByRole('tab',{name:'Connexion et sécurité',exact:true}).click();
+  await page.getByLabel('Adresse email',{exact:false}).waitFor();
+  await page.getByRole('heading',{name:'Double authentification',exact:true}).waitFor();
+  assert.equal(await page.locator('.profile-card,.profile-tabs,.vip-card').count(),0);
+  assert.equal(await page.getByRole('button',{name:'Mes jeux favoris',exact:true}).count(),0);
+  await page.getByRole('tab',{name:'Profil public',exact:true}).click();
+  const inventory=page.getByRole('region',{name:'Inventaire'});
   await inventory.waitFor();assert.equal(await inventory.locator('.quiz-inventory-slot').count(),3);
-  await page.getByLabel('Nom affiché dans Quiz',{exact:true}).fill('Candidat en coulisses');
+  await page.getByLabel('Nom affiché',{exact:true}).fill('Candidat en coulisses');
   for(const [action,name] of [['Choisir un avatar','Renard de plateau'],['Choisir une plaque de pseudo','Saphir de plateau'],['Choisir un titre','Génie en différé']]){
     await inventory.getByRole('button',{name:action,exact:true}).click();
     const dialog=page.getByRole('dialog',{name:action,exact:true});
     assert.equal(await dialog.getByText('Titre non possédé',{exact:true}).count(),0);
-    await dialog.getByLabel('Rechercher dans ma collection Quiz',{exact:true}).fill(name);
+    await dialog.getByLabel('Rechercher dans ma collection',{exact:true}).fill(name);
     await dialog.getByRole('button',{name:'Équiper : '+name,exact:true}).click();
     await dialog.waitFor({state:'hidden'});
-    assert.equal(await page.getByLabel('Nom affiché dans Quiz',{exact:true}).inputValue(),'Candidat en coulisses');
+    assert.equal(await page.getByLabel('Nom affiché',{exact:true}).inputValue(),'Candidat en coulisses');
   }
   await page.locator('.quiz-header .quiz-header-identity').getByText('Génie en différé',{exact:true}).waitFor();
-  await page.getByRole('button',{name:'Enregistrer le profil Quiz',exact:true}).click();
-  await page.getByText('Profil public Quiz enregistré.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Enregistrer le profil',exact:true}).click();
+  await page.getByText('Profil public enregistré.',{exact:true}).waitFor();
   await page.reload({waitUntil:'domcontentloaded'});await inventory.waitFor();
   const identity=await request('/api/quiz/identity');assert.equal(identity.avatar.id,'shop-fixture-avatar');assert.equal(identity.title,'Génie en différé');assert.equal(identity.nameplate.id,'fixture-plate');assert.equal(identity.displayName,'Candidat en coulisses');
   for(const [width,height] of [[1440,1000],[820,1180],[390,844]]){
@@ -98,7 +105,19 @@ try {
   await dialog.getByRole('button',{name:'Équiper : Génie en différé',exact:true}).click();await dialog.getByRole('alert').waitFor();assert.equal((await request('/api/quiz/identity')).title,'');await page.unroute('**/api/quiz/shop/equip');
   await dialog.getByRole('button',{name:'Équiper : Génie en différé',exact:true}).click();await dialog.waitFor({state:'hidden'});
   assert.equal((await request('/api/quiz/identity')).title,'Génie en différé');
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',ownedOnly:true,retiredOwnedItem:true,threeEquipmentTypes:true,unequip:true,baseAvatar:true,draftPreserved:true,reload:true,headerUpdated:true,profileMatchesHeader:true,noProfileShopLinks:true,casinoUnchanged:true,retry:true,viewports:3,errors,output}));
+  await page.getByRole('tab',{name:'Connexion et sécurité',exact:true}).click();
+  await page.getByLabel('Nouveau mot de passe',{exact:true}).fill('FixturePassword123!');
+  await page.getByLabel('Confirmer le nouveau mot de passe',{exact:true}).fill('Different123!');
+  assert(await page.getByRole('button',{name:'Modifier le mot de passe',exact:true}).isDisabled());
+  await page.getByLabel('Confirmer le nouveau mot de passe',{exact:true}).fill('FixturePassword123!');
+  assert(await page.getByRole('button',{name:'Modifier le mot de passe',exact:true}).isEnabled());
+  for(const width of [1440,820,390]){await page.setViewportSize({width,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(output,'security-'+width+'.png'),fullPage:false});}
+  await page.goto(origin+'/profil',{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Connexion et sécurité',exact:true}).click();
+  await page.getByLabel('Adresse email',{exact:false}).waitFor();
+  await page.getByRole('heading',{name:'Double authentification',exact:true}).waitFor();
+  assert.equal(await page.locator('.profile-card').count(),1);
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',statisticsTab:true,privateSecurityOnly:true,sharedSecurityPreserved:true,ownedOnly:true,retiredOwnedItem:true,threeEquipmentTypes:true,unequip:true,baseAvatar:true,draftPreserved:true,reload:true,headerUpdated:true,profileMatchesHeader:true,noProfileShopLinks:true,casinoUnchanged:true,retry:true,viewports:3,errors,output}));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }

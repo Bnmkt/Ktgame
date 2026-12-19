@@ -43,7 +43,7 @@ export function QuizInventory({ user, identity, onIdentityChange }) {
     finally { setBusy(false); }
   }
 
-  return <section className="quiz-inventory" aria-label="Inventaire Quiz">
+  return <section className="quiz-inventory" aria-label="Inventaire">
     <div className="quiz-inventory-heading"><h2>Mon inventaire Quiz</h2></div>
     {message && <p role="status">{message}</p>}{error && !selected && <p role="alert" className="error">{error}</p>}
     {user.guest ? <p>Un compte permanent est nécessaire pour équiper des objets.</p> : <div className="quiz-inventory-slots">{categories.map(category => {
@@ -55,7 +55,7 @@ export function QuizInventory({ user, identity, onIdentityChange }) {
       </section>;
     })}</div>}
     {selected && <Dialog title={selected.action} className="quiz-inventory-dialog" dismissible={!busy} onClose={() => setSelected(null)}>
-      <label className="quiz-inventory-search"><Search size={18}/><span className="sr-only">Rechercher dans ma collection Quiz</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Rechercher dans ma collection Quiz"/></label>
+      <label className="quiz-inventory-search"><Search size={18}/><span className="sr-only">Rechercher dans ma collection</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Rechercher dans ma collection"/></label>
       {error && <p role="alert" className="error">{error}</p>}
       {selected.type !== "avatar" && equippedId(selected.type) && <button type="button" className="secondary" disabled={busy} onClick={() => equip("")}>Retirer l’équipement</button>}
       <div className="quiz-inventory-choices">{visible.map(item => {

@@ -119,7 +119,7 @@ try {
   await page.screenshot({ path: path.join(output, "ambiences.png"), fullPage: true });
   await page.goto(origin + "/quiz");
   await page.getByRole("button", { name: "Créer un salon", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Créer une partie KT Quiz" });
+  const dialog = page.getByRole("dialog", { name: "Créer une partie" });
   assert.equal(await dialog.getByLabel("Nom du salon").inputValue(), "Salon de Admin");
   await dialog.getByRole("button", { name: "16", exact: true }).click();
   assert.equal(await dialog.locator(".quiz-setup-seats i").count(), 16);

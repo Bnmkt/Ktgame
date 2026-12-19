@@ -71,7 +71,7 @@ try {
     }
   }
   await page.setViewportSize({width:1440,height:1000});await page.goto(origin+'/quiz',{waitUntil:'domcontentloaded'});
-  await page.getByRole('button',{name:'Créer un salon',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Créer une partie KT Quiz',exact:true});
+  await page.getByRole('button',{name:'Créer un salon',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Créer une partie',exact:true});
   await dialog.getByRole('button',{name:'Continuer',exact:true}).click();await dialog.getByRole('button',{name:'Continuer',exact:true}).click();
   await dialog.getByLabel('Validation des réponses',{exact:true}).selectOption('players');
   assert(!(await dialog.innerText()).includes('Prête à être créée'));assert(!(await dialog.innerText()).includes('Le petit conseil'));

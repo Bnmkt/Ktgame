@@ -20,7 +20,7 @@ export function UniverseSelector({ onNavigate, quizAvailable = true, minigamesAv
 export function QuizPages({ user, view, onNavigate }) {
   const { t } = useLocale();
   const [data, setData] = useState(null), [error, setError] = useState("");
-  useEffect(() => { let current = true; api("/api/quiz").then(info => { if (current) setData(info); }).catch(failure => { if (current) setError(failure.message); }); return () => { current = false; }; }, [user.id]);
+  useEffect(() => { let current = true; const load=()=>api("/api/quiz",{background:true}).then(info=>{if(current){setData(info);setError("");}}).catch(failure=>{if(current)setError(failure.message);});load();const timer=setInterval(load,10000);window.addEventListener("focus",load);return()=>{current=false;clearInterval(timer);window.removeEventListener("focus",load);}; }, [user.id,view]);
   if (view === "quiz-admin") return <Suspense fallback={<main className="app-shell" role="status">{t("Chargement…")}</main>}><QuizAdmin user={user} onBack={() => onNavigate("quiz")} onObserve={code => onNavigate("quiz-observer", code)}/></Suspense>;
   return <main className="app-shell quiz-home" aria-label="KT Quiz">
     {error && <p className="error" role="alert">{error}</p>}

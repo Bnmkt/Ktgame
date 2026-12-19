@@ -74,8 +74,8 @@ try {
     await until(()=>pushed?.status==='finished','second result');
     assert.equal((await request('/api/quiz/profile')).games,before.games+2);
     await page.goto(origin+'/quiz/profil',{waitUntil:'domcontentloaded'});
-    await page.getByRole('button',{name:'Historique KT Quiz',exact:true}).click();
-    const history=page.getByRole('region',{name:'Historique KT Quiz',exact:true});
+    await page.getByRole('tab',{name:'Historique',exact:true}).click();
+    const history=page.getByRole('region',{name:'Historique',exact:true});
     await history.locator('.quiz-history-list li').first().waitFor();
     assert.equal(await history.locator('.quiz-history-list li').count(),2);
     assert(await history.getByRole('button',{name:'Précédent',exact:true}).isDisabled());

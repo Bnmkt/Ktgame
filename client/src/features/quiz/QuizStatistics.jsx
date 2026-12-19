@@ -15,14 +15,15 @@ const average=(sum,count)=>count?sum/count:null;
 const metricFields=m=>[['Parties jouées',m.games],['Parties terminées',m.completed],['Victoires',m.wins],['Défaites',m.losses],['Podiums',m.podiums],['Abandons',m.abandons],['Taux de victoire',percent(m.winRate)],['Position moyenne',m.meanPosition?.toFixed(2)],['Score moyen',m.meanScore?.toFixed(1)],['Score maximal',m.maxScore],['Temps de jeu',m.activeSamples?`${(m.activeMs/60000).toFixed(1)} min`:null],['Questions rencontrées',m.questions],['Réponses correctes',m.correct],['Réponses incorrectes',m.incorrect],['Réponses partielles',m.partial],['Sans réponse',m.absent],['Taux de réussite',percent(m.successRate)],['Temps moyen',seconds(m.meanMs)],['Temps médian',seconds(m.medianMs)],['Meilleure série',m.bestStreak],['Victoires consécutives',m.winStreak]];
 function Metrics({fields}){const {t}=useLocale();return <dl className="quiz-statistics-metrics">{fields.map(([label,value])=><div key={label}><dt>{t(label)}</dt><dd>{value??t('Donnée indisponible')}</dd></div>)}</dl>;}
 
-export default function QuizStatistics({user,playerId}) {
+export default function QuizStatistics({user,playerId,embedded=false}) {
   const {t}=useLocale(),id=playerId||user.id;
   const [data,setData]=useState(null),[error,setError]=useState(''),[tab,setTab]=useState(tabs[0]),[period,setPeriod]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[privacyBusy,setPrivacyBusy]=useState(false),[comparison,setComparison]=useState(null);
   const params=new URLSearchParams({period,...(period==='custom'?{from,to}:{})}).toString();
   useEffect(()=>{let active=true;setBusy(true);setError('');setData(null);api(`/api/quiz/statistics/${encodeURIComponent(id)}?${params}`).then(value=>{if(active)setData(value);}).catch(failure=>{if(active)setError(failure.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[id,params,revision]);
   async function privacy(visibility){setPrivacyBusy(true);setError('');try{await api('/api/quiz/statistics/privacy',{method:'PATCH',body:JSON.stringify({visibility})});setData(current=>({...current,visibility}));}catch(failure){setError(failure.message);}finally{setPrivacyBusy(false);}}
   const names=new Map(data?.categories.map(row=>[row.id,row.name])??[]),m=data?.metrics;
-  return <main className="app-shell quiz-global-statistics"><h1>{t('Statistiques KT Quiz')}</h1>
+  const Container=embedded?"div":"main";
+  return <Container className={`${embedded?"":"app-shell "}quiz-global-statistics`}>{!embedded&&<h1>{t("Statistiques")}</h1>}
     <div className="quiz-statistics-filters"><label>{t('Période')}<select aria-label={t('Période')} value={period} onChange={event=>setPeriod(event.target.value)}>{[['7','7 jours'],['30','30 jours'],['90','90 jours'],['365','1 an'],['all','Depuis toujours'],['custom','Période personnalisée']].map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}</select></label>{period==='custom'&&<><label>{t('Du')}<input type="date" aria-label={t('Du')} value={from} onChange={event=>setFrom(event.target.value)}/></label><label>{t('Au')}<input type="date" aria-label={t('Au')} value={to} onChange={event=>setTo(event.target.value)}/></label></>}</div>
     {error&&<p role="alert">{error}<button type="button" onClick={()=>setRevision(value=>value+1)}>{t('Réessayer')}</button></p>}{busy&&<p role="status">{t('Chargement…')}</p>}
     {data&&<><QuizIdentityFrame identity={data.identity} name={data.identity.displayName}/>
@@ -31,10 +32,10 @@ export default function QuizStatistics({user,playerId}) {
       {(m.games<5||m.questions<20)&&<p>{t('Échantillon limité : ces résultats peuvent varier fortement.')}</p>}
       {m.incompleteMatches>0&&<p>{t('Certaines données anciennes sont indisponibles.')} {m.incompleteMatches} {t('parties concernées')}</p>}
       {data.scope!=='own'&&<p>{t('Seules les parties publiques et celles auxquelles vous avez participé sont incluses.')}</p>}
-      <div role="tablist" aria-label={t('Statistiques KT Quiz')} className="quiz-statistics-tabs">{tabs.map(name=><button type="button" role="tab" key={name} aria-selected={tab===name} onClick={()=>setTab(name)}>{t(name)}</button>)}</div>
+      <div role="tablist" aria-label={t('Statistiques')} className="quiz-statistics-tabs">{tabs.map(name=><button type="button" role="tab" key={name} aria-selected={tab===name} onClick={()=>setTab(name)}>{t(name)}</button>)}</div>
       <section role="tabpanel" aria-label={t(tab)}>
         {tab==='Distinctions'&&<QuizDistinctionCollection playerId={id} userId={user.id}/>}
-        {tab==='Vue générale'&&<><Metrics fields={metricFields(m)}/>{data.progress&&<Metrics fields={[["XP Quiz",data.progress.xp],["Maîtrises",Object.keys(data.progress.themes).length]]}/>}</>}
+        {tab==='Vue générale'&&<><Metrics fields={metricFields(m)}/>{data.progress&&<Metrics fields={[["XP",data.progress.xp],["Maîtrises",Object.keys(data.progress.themes).length]]}/>}</>}
         {['Catégories','Formats','Difficultés'].includes(tab)&&<DimensionTable values={m[{Catégories:'categories',Formats:'formats',Difficultés:'difficulties'}[tab]]} name={key=>tab==='Catégories'?names.get(key)??key:tab==='Formats'?quizFormats.find(row=>row.id===key)?.name??key:t({easy:'Facile',medium:'Moyen',hard:'Difficile'}[key]??key)} mastery={tab==='Catégories'?data.progress?.themes:null} radar={tab==='Catégories'}/>}
         {tab==='Pouvoirs'&&<PowerStatistics metrics={m}/>}
         {tab==='Rencontres'&&<><EncounterLeaders rows={data.opponents}/><p>{t('Rencontres calculées uniquement sur les parties accessibles.')}</p><div className="quiz-statistics-table"><table><thead><tr>{['Joueur','Parties communes','Victoires','Défaites','Attaques effectuées','Attaques reçues','Meilleure série de victoires','Comparer'].map(label=><th key={label}>{t(label)}</th>)}</tr></thead><tbody>{[...data.opponents].sort((a,b)=>b.games-a.games).map(row=><tr key={row.id}><th><a href={appPath('quiz-stats',row.id)}>{row.displayName}</a></th><td>{row.games}</td><td>{row.wins}</td><td>{row.losses}</td><td>{row.attacks}</td><td>{row.received}</td><td>{row.bestWinStreak??t("Donnée indisponible")}</td><td><button type="button" onClick={()=>setComparison(row.id)}>{t('Comparer')}</button></td></tr>)}</tbody></table></div></>}
@@ -43,7 +44,7 @@ export default function QuizStatistics({user,playerId}) {
       </section>
     </>}
     {comparison&&<QuizStatisticsComparison first={id} second={comparison} params={params} onClose={()=>setComparison(null)}/>}
-  </main>;
+  </Container>;
 }
 
 function EncounterLeaders({rows}){

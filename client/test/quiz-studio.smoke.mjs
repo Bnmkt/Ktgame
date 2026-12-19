@@ -43,7 +43,7 @@ try {
   const info = await request("/api/quiz");
   assert(info.ambiences.every(row => row.options.initialTheme === "random"));
   for (const preset of info.ambiences) {
-    await page.locator(".quiz-studio-presets button").filter({ has: page.getByText(preset.name, { exact: true }) }).click();
+    await page.locator(".quiz-studio-presets button").filter({ has: page.getByText(preset.name, { exact: true }) }).nth(1).click();
     const counts = await page.locator(".quiz-studio-board .quiz-round-program strong").allTextContents();
     assert.deepEqual(counts.map(Number), quizRoundQuestions(preset.rules.totalQuestions, preset.rules.rounds));
   }
@@ -51,7 +51,7 @@ try {
   for (const [name, width] of [["desktop", 1440], ["tablet", 820], ["mobile", 390]]) {
     await page.setViewportSize({ width, height: 1000 });
     assert(await page.locator(".quiz-studio").isVisible());
-    assert.equal(await page.locator(".quiz-program-card").count(), info.ambiences.length);
+    assert.equal(await page.locator(".quiz-program-card").count(), info.ambiences.length*3);
     assert(await page.locator(".quiz-program-selected").isVisible());
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(el=>({class:el.className,right:el.getBoundingClientRect().right})))));
     await page.screenshot({ path: path.join(output, name + ".png"), fullPage: true });
@@ -111,14 +111,14 @@ try {
   assert.equal(await page.locator(".quiz-play-surface").evaluate(el => getComputedStyle(el).color), "rgb(21, 33, 57)");
   await page.screenshot({ path: path.join(output, "waiting-mobile.png"), fullPage: true });
   await page.goto(origin + "/quiz/profil", { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Mon profil KT Quiz", exact: true }).waitFor();
-  await page.getByLabel("Nom affiché dans Quiz", { exact: true }).fill("Luna Quiz");
+  await page.getByRole("heading", { name: "Mon profil", exact: true }).waitFor();
+  await page.getByLabel("Nom affiché", { exact: true }).fill("Luna Quiz");
   await page.getByRole("button", { name: "Choisir un avatar", exact: true }).click();
   await page.getByRole("button", { name: "Équiper : Nixie", exact: true }).click();
-  await page.getByRole("button", { name: "Enregistrer le profil Quiz", exact: true }).click();
-  await page.getByText("Profil public Quiz enregistré.", { exact: false }).waitFor();
+  await page.getByRole("button", { name: "Enregistrer le profil", exact: true }).click();
+  await page.getByText("Profil public enregistré.", { exact: false }).waitFor();
   await page.reload({ waitUntil: "domcontentloaded" });
-  assert.equal(await page.getByLabel("Nom affiché dans Quiz", { exact: true }).inputValue(), "Luna Quiz");
+  assert.equal(await page.getByLabel("Nom affiché", { exact: true }).inputValue(), "Luna Quiz");
   await page.getByRole("button", { name: "Choisir un avatar", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "Équipé : Nixie", exact: true }).getAttribute("aria-pressed"), "true");
   await page.keyboard.press("Escape");
@@ -156,8 +156,8 @@ try {
   await page.getByRole("dialog", { name: "Modifier l’ambiance", exact: true }).waitFor({state:"hidden"});
   assert((await request("/api/quiz")).ambiences.some(row=>row.posterMediaId===imported.id));
   await page.goto(origin+"/quiz",{waitUntil:"domcontentloaded"});
-  await page.locator(`.quiz-poster-art > img[src$="${imported.id}"]`).waitFor();
-  assert(await page.locator(`.quiz-poster-art > img[src$="${imported.id}"]`).evaluate(image=>image.complete && image.naturalWidth>0));
+  await page.locator(`.quiz-program-card[aria-pressed=true] .quiz-poster-art > img[src$="${imported.id}"]`).waitFor();
+  assert(await page.locator(`.quiz-program-card[aria-pressed=true] .quiz-poster-art > img[src$="${imported.id}"]`).evaluate(image=>image.complete && image.naturalWidth>0));
   await page.screenshot({path:path.join(output,"avatar-administration.png"),fullPage:true});
   await page.goto(origin+"/quiz/administration",{waitUntil:"domcontentloaded"});
   await page.getByRole("button", { name: "Avatars Quiz", exact: true }).click();

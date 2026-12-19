@@ -62,3 +62,7 @@
 .quiz-program-navigation button { display:grid; place-items:center; min-width:44px; min-height:44px; }
 .quiz-setup-preset:disabled { filter:grayscale(1); opacity:.55; }
 @media(max-width:550px) { .quiz-studio .quiz-studio-presets { --quiz-program-width:76cqw; gap:0; } }
+
+.quiz-studio-presets .quiz-program-card[data-quiz-available=false] { border-style:dashed; box-shadow:none; }
+.quiz-studio-presets .quiz-program-card[data-quiz-available=false] .quiz-poster { opacity:.45; }
+.quiz-program-unavailable { display:block; padding:8px; border:1px solid currentColor; border-radius:8px; font-weight:700; }

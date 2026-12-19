@@ -77,7 +77,7 @@ export function QuizHistory({ userId }) {
   useEffect(()=>{let active=true;api('/api/quiz/history/filters').then(value=>{if(active)setChoices(value);}).catch(failure=>{if(active)setError(failure.message);});return()=>{active=false;};},[userId,retry]);
   useEffect(()=>{let active=true;setBusy(true);setError('');const params=new URLSearchParams({...query,page:String(page),limit:'20'});api(`/api/quiz/history?${params}`).then(value=>{if(active)setData(value);}).catch(failure=>{if(active)setError(failure.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[userId,query,page,retry]);
   const set=(key,value)=>setFilters(current=>({...current,[key]:value}));
-  return <section className="quiz-history" aria-label={t('Historique KT Quiz')}><h2>{t('Historique KT Quiz')}</h2>
+  return <section className="quiz-history" aria-label={t('Historique')}><h2>{t('Historique')}</h2>
     <details><summary>{t('Filtrer les parties')}</summary><form onSubmit={event=>{event.preventDefault();setPage(1);setQuery(Object.fromEntries(Object.entries(filters).filter(([,value])=>value)));}}>
       <div className="quiz-statistics-filters">{[['from','Du'],['to','Au']].map(([key,label])=><label key={key}>{t(label)}<input aria-label={t(label)} type="date" value={filters[key]??''} onChange={event=>set(key,event.target.value)}/></label>)}
       {[

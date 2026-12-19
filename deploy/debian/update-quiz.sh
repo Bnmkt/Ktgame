@@ -15,6 +15,7 @@ const allowed=new Set([
  'client/src/locales/fr.json','client/src/locales/en.json',
  'client/src/App.jsx','client/src/components/navigation/CasinoHeader.jsx',
  'client/src/components/admin/MediaLibrary.jsx',
+ 'client/src/components/profile/AccountWorkspace.jsx','client/src/components/profile/AccountLoginSettings.jsx',
  'client/src/components/admin/ThemeEditor.jsx','client/src/features/theme/config.js',
  'client/src/features/theme/useSiteTheme.js','client/src/features/theme/useUniverseTheme.js',
  'client/src/privacy/Privacy.jsx','client/src/pwa/ResourcePreparation.jsx','server/src/services/site-themes.js',

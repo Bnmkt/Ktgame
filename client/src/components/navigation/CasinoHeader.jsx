@@ -60,10 +60,10 @@ export function CasinoHeader({
     restrictions.includes(feature) ||
     (feature !== "shop" && softBanLimited(user, feature));
   const destinations = navigationItems ?? (quizContext ? [
-    ["quiz", "Accueil Quiz", BrainCircuit],
+    ["quiz", "Accueil", BrainCircuit],
     ["quiz-profile", "Profil", User],
     ...(!limited("shop") ? [["quiz-shop", "Boutique", ShoppingBag]] : []),
-    ["quiz-leaderboard", "Classement Quiz", Trophy],
+    ["quiz-leaderboard", "Classement", Trophy],
     ...(view.startsWith("quiz-room") ? [[view, "Ma partie", Dice5]] : []),
     ...(view.startsWith("quiz-observer") ? [[view, "Observation", Compass]] : []),
   ] : [
@@ -237,7 +237,7 @@ export function CasinoHeader({
           <nav aria-label={localeText("Toutes les destinations")}>
             {destinations.map(link)}
             {canManage &&
-              link([managementView, minigamesContext ? "Espace éditeur" : managementView === "quiz-admin" ? "Administration Quiz" : user.admin ? "Administration" : "Studio", Shield])}
+              link([managementView, minigamesContext ? "Espace éditeur" : managementView === "quiz-admin" ? "Administration" : user.admin ? "Administration" : "Studio", Shield])}
           </nav>
           <div className="casino-mobile-menu-footer">
             <LanguagePicker />

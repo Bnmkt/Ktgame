@@ -17,7 +17,7 @@ export default function QuizShop({ user, setUser }) {
   }
   const owned = data?.inventory?.owned ?? [], equipped = data?.inventory?.equipped ?? {};
   const items = data ? [...data.items, ...owned.filter(item => !data.items.some(row => row.id === item.id)).map(item => ({ ...item, owned: true }))].filter(item => item.type === type) : [];
-  return <main className="app-shell quiz-shop-page"><header className="page-heading"><div><h1>Boutique KT Quiz</h1></div></header>
+  return <main className="app-shell quiz-shop-page"><header className="page-heading"><div><h1>Boutique</h1></div></header>
     {error && <p className="error" role="alert">{error}</p>}{message && <p role="status">{message}</p>}
     <nav className="quiz-shop-tabs" aria-label="Types d’articles">{Object.entries(quizItemLabels).map(([id,label]) => <button key={id} type="button" className={id === type ? "" : "secondary"} aria-pressed={id === type} onClick={() => { setType(id); setConfirm(null); }}>{label}</button>)}</nav>
     {equipped[type] && <button type="button" className="secondary" disabled={busy} onClick={() => act("equip", { type, itemId: "" })}>Retirer l’équipement</button>}
