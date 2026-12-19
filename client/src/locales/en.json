@@ -5819,5 +5819,6 @@
   "Images à reconnaître": "Images to identify",
   "Image à reconnaître": "Image to identify",
   "Molette ou pincement pour zoomer ; glisser pour déplacer l’image agrandie.": "Scroll or pinch to zoom; drag to pan the enlarged image.",
-  "Zone verte : précision maximale. Zone dorée : points partiels jusqu’au bord extérieur. Au-delà : zéro point de localisation.": "Green area: full accuracy. Gold area: partial points up to the outer edge. Beyond it: zero location points."
+  "Zone verte : précision maximale. Zone dorée : points partiels jusqu’au bord extérieur. Au-delà : zéro point de localisation.": "Green area: full accuracy. Gold area: partial points up to the outer edge. Beyond it: zero location points.",
+  "Choisir l’émission": "Choose show"
 }

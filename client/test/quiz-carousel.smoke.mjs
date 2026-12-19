@@ -52,6 +52,10 @@ try {
   await page.goto(origin+'/quiz',{waitUntil:'domcontentloaded'});const track=page.locator('.quiz-studio-presets'),active=track.locator('[aria-pressed=true]');await active.waitFor();
   assert.equal(await track.locator('.quiz-program-card').count(),info.ambiences.length*3);
   const unavailable=track.locator('.quiz-program-card').filter({hasText:'Voyage à venir'}).nth(1);
+  const dots=page.locator('.quiz-program-dots');assert.equal(await dots.getByRole('button').count(),info.ambiences.length);assert.equal((await dots.innerText()).trim(),'');
+  await dots.getByRole('button',{name:'Choisir l’émission : Voyage à venir · Indisponible',exact:true}).click();await until(async()=>(await active.getAttribute('data-quiz-program'))===future.id,'dot selection');
+  assert.equal(await dots.locator('[aria-pressed=true]').count(),1);
+
   await active.focus();await page.keyboard.press('End');await until(async()=>(await unavailable.getAttribute('aria-pressed'))==='true','keyboard selection');
   assert(await page.getByRole('button',{name:'Créer un salon',exact:true}).isDisabled());assert.equal(await unavailable.getAttribute('data-quiz-available'),'false');assert.equal(await unavailable.evaluate(el=>getComputedStyle(el).filter),'grayscale(1)');
   for(const [width,height] of [[1440,1000],[820,1180],[390,844]]){
@@ -63,6 +67,9 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await until(()=>track.evaluate(el=>{const active=el.querySelector('[aria-pressed=true]'),other=el.querySelector('[aria-pressed=false]');return active.getBoundingClientRect().width>other.getBoundingClientRect().width*1.15;}),'selected scale');
     await page.removeLocatorHandler(preparation);if(await preparation.isVisible())await dismissPreparation(preparation);await page.addLocatorHandler(preparation,dismissPreparation);
+
+    const layout=await page.locator('.quiz-program-window').evaluate(el=>{const box=el.getBoundingClientRect(),arrows=[...el.querySelectorAll('.quiz-program-arrow')].map(button=>{const rect=button.getBoundingClientRect();return {left:rect.left,right:rect.right,center:rect.top+rect.height/2,visible:button.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))};}),style=getComputedStyle(el.querySelector('.quiz-studio-presets'));return {center:box.top+box.height/2,left:box.left,right:box.right,arrows,scrollbar:style.scrollbarWidth,mask:style.maskImage};});
+    assert.equal(layout.scrollbar,'none');assert(layout.mask.includes('linear-gradient'));assert(layout.arrows.every(arrow=>arrow.visible&&Math.abs(arrow.center-layout.center)<2));assert(layout.arrows[0].left<=layout.left+5&&layout.arrows[1].right>=layout.right-5);
     await page.screenshot({path:path.join(output,'carousel-'+width+'.png'),fullPage:false});
   }
   await page.getByRole('button',{name:'Émission précédente',exact:true}).click();await until(async()=>(await unavailable.getAttribute('aria-pressed'))==='false','arrow selection');
@@ -82,7 +89,7 @@ try {
   const room=await request('/api/quiz/rooms','POST',{ambienceId:future.id});assert.equal(room.options.totalQuestions,2);await request('/api/quiz/rooms/'+room.code+'/leave','POST',{});
   await request('/api/quiz/admin/questions/'+questions[0].id,'PATCH',{...questions[0],status:'disabled'});info=await request('/api/quiz');assert.equal(info.ambiences.find(row=>row.id===future.id).playable,false);
   future=(await request('/api/quiz/admin/ambiences')).find(row=>row.id===future.id);await request('/api/quiz/admin/ambiences/'+future.id+'/availability','PATCH',{revision:future.revision,enabled:false});assert(!(await request('/api/quiz')).ambiences.some(row=>row.id===future.id));
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',carousel:true,infiniteWrap:true,liveAvailability:true,centeredSelection:true,keyboard:true,scroll:true,reducedMotion:true,unavailableVisible:true,adminSave:true,serverLaunchGuard:true,automaticAvailability:true,viewports:3,errors,output}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',carousel:true,sideArrows:true,edgeFade:true,dotNavigation:true,hiddenScrollbar:true,infiniteWrap:true,liveAvailability:true,centeredSelection:true,keyboard:true,scroll:true,reducedMotion:true,unavailableVisible:true,adminSave:true,serverLaunchGuard:true,automaticAvailability:true,viewports:3,errors,output}));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }
