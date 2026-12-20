@@ -1,0 +1,11 @@
+.quiz-friends-dialog.casino-dialog { width:min(760px,96vw); color:var(--site-text); background:var(--site-surface); border-color:var(--site-primary); }
+.quiz-friends-tabs,.quiz-friend-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.quiz-friends-tabs { margin-bottom:18px; }
+.quiz-friends-list { list-style:none; padding:0; margin:12px 0; display:grid; gap:10px; }
+.quiz-friends-list li { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:12px; border:1px solid var(--site-border); border-radius:12px; background:var(--site-card); min-width:0; }
+.quiz-friends-list li > div { min-width:0; }
+.quiz-friends-list small { display:block; margin-top:5px; color:var(--site-muted); }
+.quiz-friends-dialog .quiz-friend-profile { display:block; max-width:100%; padding:0; border:0; background:transparent; color:inherit; text-align:left; }
+.quiz-friend-profile .quiz-header-identity { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.quiz-friends-dialog input { width:100%; box-sizing:border-box; }
+.quiz-friend-detail.casino-dialog { background:var(--site-surface); color:var(--site-text); border-color:var(--site-primary); }

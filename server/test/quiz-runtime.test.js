@@ -494,3 +494,17 @@ test("ambiences with insufficient stock can be saved and enabled but cannot crea
     assert.equal(response.data.options.totalQuestions,needed);
   } finally { await f.close(); }
 });
+
+test("Quiz friends expose only accessible Quiz rooms and shared connection identities", async () => {
+  const f=await fixture(3);
+  try {
+    f.users.p0.friends=['p1'];f.users.p1.friends=['p0'];
+    let room=(await f.request('p1','/rooms',{visibility:'private',totalQuestions:1,rounds:1})).data;
+    let result=await f.request('p0','/friends');assert.equal(result.status,200);assert.equal(result.data.length,1);assert.equal(result.data[0].activeRoom,null);assert.equal(result.data[0].identity.displayName,'Player 1');
+    assert.deepEqual((await f.request('p2','/friends')).data,[]);
+    await f.request('p1',`/rooms/${room.code}/leave`,{});
+    room=(await f.request('p1','/rooms',{visibility:'friends',totalQuestions:1,rounds:1})).data;
+    assert.equal((await f.request('p0','/friends')).data[0].activeRoom.code,room.code);
+    f.users.p1.blockedUsers=['p0'];assert.deepEqual((await f.request('p0','/friends')).data,[]);
+  } finally {await f.close();}
+});

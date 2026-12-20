@@ -82,6 +82,19 @@ export function createQuizRuntime({ app, io, auth, store, getUser, featureAccess
   app.use("/api/quiz/rooms", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); }, auth, (req, res, next) => ["POST", "PATCH", "DELETE"].includes(req.method) ? mutationLimit(req, res, next) : next());
   app.use("/api/quiz/rooms", (req, res, next) => { if (["POST", "PATCH"].includes(req.method) && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) return res.status(400).json({ error: "Données invalides." }); next(); });
   app.get("/api/quiz/profile", auth, wrap(req => store.profile(userFor(req).id)));
+  app.get("/api/quiz/friends", auth, wrap((req, res) => {
+    res.set("Cache-Control", "no-store");
+    const user = historyUser(req);
+    const ids = [...new Set([...(user.friends ?? []), ...(user.friendRequests?.incoming ?? []), ...(user.friendRequests?.outgoing ?? [])])];
+    const rooms = store.rooms();
+    return ids.map(id => getUser(id)).filter(friend => friend && accountAllowed(friend) && !user.blockedUsers?.includes(friend.id) && !friend.blockedUsers?.includes(user.id)).map(friend => {
+      const room = user.friends?.includes(friend.id) ? rooms.find(room => ["waiting", "playing"].includes(room.status) && room.players.some(player => player.id === friend.id && !player.abandoned) && (room.options.visibility === "public" || room.players.some(player => player.id === user.id && !player.abandoned) || room.options.visibility === "friends" && getUser(room.ownerId)?.friends?.includes(user.id))) : null;
+      let activeRoom = null;
+      if (room) { try { access(user, room); activeRoom = { code: room.code, name: room.name, status: room.status }; } catch {} }
+      const online = [...watchers.values()].some(sockets => [...sockets.values()].some(socket => socket.data.userId === friend.id));
+      return { id: friend.id, identity: store.quizIdentity(friend), online, activeRoom };
+    });
+  }));
   function historyUser(req) {
     const user = userFor(req);
     if (!featureAccess(user, "game:kt-quiz").allowed) quizFailure("Cet accès est temporairement restreint.", 403);
