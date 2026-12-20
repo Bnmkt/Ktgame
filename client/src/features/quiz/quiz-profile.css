@@ -55,3 +55,11 @@
 /* Quiz links follow the light foreground instead of the browser link palette. */
 :is(.quiz-home,.quiz-workspace,.quiz-profile-page,.quiz-global-statistics,.quiz-arena,.quiz-statistics-dialog,.quiz-history-dialog,.quiz-distinction-collection,.quiz-rank-panel) a:any-link, a.quiz-statistics-entry:any-link { color:var(--site-text,#fff); text-decoration:none; }
 :is(.quiz-home,.quiz-workspace,.quiz-profile-page,.quiz-global-statistics,.quiz-arena,.quiz-statistics-dialog,.quiz-history-dialog,.quiz-distinction-collection,.quiz-rank-panel) a:focus-visible, a.quiz-statistics-entry:focus-visible { outline:2px solid var(--site-primary); outline-offset:3px; }
+
+.quiz-profile-layout .quiz-profile-format-choices { display:flex; flex-wrap:wrap; gap:8px 18px; margin-block:18px; }
+.quiz-profile-layout .quiz-profile-format-choices label { display:flex; align-items:center; gap:8px; margin:4px 0; }
+.quiz-profile-format-choices input { width:auto; }
+.quiz-profile-shared { margin-block:20px; }
+.quiz-profile-shared label { display:grid; gap:8px; margin-block:12px; }
+.quiz-profile-shared textarea { width:100%; box-sizing:border-box; }
+.quiz-profile-biography { white-space:pre-wrap; overflow-wrap:anywhere; }

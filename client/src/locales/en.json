@@ -5828,5 +5828,15 @@
   "Utilisation actuelle : {value0} Mo sur {value1} Mo · {value2} fichiers sur {value3}.": "Current usage: {value0} MB of {value1} MB · {value2} files of {value3}.",
   "Ce plafond est inférieur à l’utilisation actuelle. Les nouveaux fichiers seront bloqués, sans suppression des fichiers existants.": "This limit is below current usage. New files will be blocked; existing files will not be deleted.",
   "Actualiser l’utilisation": "Refresh usage",
-  "Poids des images, capacité totale et nombre de fichiers": "Image size, total capacity and file count"
+  "Poids des images, capacité totale et nombre de fichiers": "Image size, total capacity and file count",
+  "Aucune partie accessible": "No accessible game",
+  "Rechercher ou ajouter un joueur": "Find or add a player",
+  "Thèmes favoris": "Favorite topics",
+  "Formats préférés": "Favorite formats",
+  "Formats préférés invalides.": "Invalid favorite formats.",
+  "Sciences, cinéma, jeux vidéo…": "Science, movies, video games…",
+  "Bio commune KTGA": "Shared KTGA bio",
+  "Cette bio publique est partagée avec ton profil KTGA.": "This public bio is shared with your KTGA profile.",
+  "Enregistrer la bio": "Save bio",
+  "Bio enregistrée.": "Bio saved."
 }

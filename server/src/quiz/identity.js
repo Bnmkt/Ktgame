@@ -1,3 +1,4 @@
+import { quizFormats } from "../../../client/src/features/quiz/catalog.js";
 import { quizEquipped, quizInventory } from "./shop.js";
 import { normalizeAvatarConditions, hasAvatarConditions, avatarEligibility } from "./avatar-conditions.js";
 import { randomUUID } from "node:crypto";
@@ -17,7 +18,7 @@ export function attachQuizIdentity(db, transaction, event, { categories, profile
     const saved = read(user.id), items = available(user).filter(row => row.unlocked);
     const equipped = quizEquipped(user);
     const avatar = items.find(row => row.id === `shop-${equipped.avatar?.id}`) ?? items.find(row => row.id === saved.avatarId && row.enabled) ?? items.find(row => row.enabled) ?? defaultQuizAvatars[0];
-    return { title: equipped.title?.title ?? "", nameplate: equipped.nameplate ? Object.fromEntries(["id","name","color","accent","mediaId"].map(key => [key,equipped.nameplate[key]])) : null, displayName: saved.displayName || user.profile?.displayName || user.pseudo || "Joueur", bio: saved.bio || "", avatar: { id: avatar.id, character: avatar.character, mediaId: avatar.mediaId, name: avatar.name } };
+    return { title: equipped.title?.title ?? "", nameplate: equipped.nameplate ? Object.fromEntries(["id","name","color","accent","mediaId"].map(key => [key,equipped.nameplate[key]])) : null, displayName: saved.displayName || user.profile?.displayName || user.pseudo || "Joueur", bio: saved.bio || "", sharedBio: user.profile?.bio || "", favoriteTopics: saved.favoriteTopics || "", favoriteFormats: saved.favoriteFormats || [], avatar: { id: avatar.id, character: avatar.character, mediaId: avatar.mediaId, name: avatar.name } };
   };
   return {
     quizStatisticsVisibility: id => read(id).statsVisibility ?? "public",
@@ -31,11 +32,15 @@ export function attachQuizIdentity(db, transaction, event, { categories, profile
     avatarCatalogue: catalogue, quizIdentity: identity, availableQuizAvatars: available,
     saveQuizIdentity(user, input) {
       if (!user || user.guest || user.active === false) quizFailure("Un compte joueur actif est nécessaire.", 403);
-      if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(key => !["displayName", "bio", "avatarId"].includes(key))) quizFailure("Profil Quiz invalide.");
+      if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(key => !["displayName", "bio", "avatarId", "favoriteTopics", "favoriteFormats"].includes(key))) quizFailure("Profil Quiz invalide.");
       const current = read(user.id);
-      for (const [key, max] of [["displayName", 40], ["bio", 300]]) if (Object.hasOwn(input, key)) {
+      for (const [key, max] of [["displayName", 40], ["bio", 300], ["favoriteTopics", 140]]) if (Object.hasOwn(input, key)) {
         if (typeof input[key] !== "string" || input[key].length > max || /[\u0000-\u001f]/.test(input[key])) quizFailure("Texte de profil invalide.");
         current[key] = input[key].trim();
+      }
+      if (Object.hasOwn(input, "favoriteFormats")) {
+        if (!Array.isArray(input.favoriteFormats) || input.favoriteFormats.length > quizFormats.length || input.favoriteFormats.some(id => !quizFormats.some(row => row.id === id)) || new Set(input.favoriteFormats).size !== input.favoriteFormats.length) quizFailure("Formats préférés invalides.");
+        current.favoriteFormats = [...input.favoriteFormats];
       }
       if (Object.hasOwn(input, "avatarId")) {
         if (!available(user).some(row => row.id === input.avatarId && row.enabled)) quizFailure("Cet avatar n’est plus disponible.", 409);

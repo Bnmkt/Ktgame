@@ -74,3 +74,14 @@ test("avatar conditions combine real category XP and independent roles, and revo
     assert.throws(()=>store.saveAvatarCatalogue(restricted,"admin",()=>true),{status:400});
   } finally {db.close();store.close();fs.rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Quiz preferences validate formats and share the live public KTGA biography only",()=>{
+ const store=createQuizStore(":memory:"),user={id:"p",pseudo:"P",profile:{bio:"KTGA bio",birthDate:"1990-01-01"}};
+ try {
+  const identity=store.saveQuizIdentity(user,{favoriteTopics:"Sciences",favoriteFormats:["visual","pinpoint"]});
+  assert.equal(identity.sharedBio,"KTGA bio");assert.equal(identity.favoriteTopics,"Sciences");assert.deepEqual(identity.favoriteFormats,["visual","pinpoint"]);assert.equal(identity.birthDate,undefined);
+  user.profile.bio="Updated elsewhere";assert.equal(store.quizIdentity(user).sharedBio,"Updated elsewhere");
+  for(const favoriteFormats of [["unknown"],["visual","visual"],"visual",null])assert.throws(()=>store.saveQuizIdentity(user,{favoriteFormats}));
+  assert.throws(()=>store.saveQuizIdentity(user,{favoriteTopics:"x".repeat(141)}));
+ }finally{store.close();}
+});

@@ -6299,5 +6299,15 @@
   "Utilisation actuelle : {value0} Mo sur {value1} Mo · {value2} fichiers sur {value3}.": "Utilisation actuelle : {value0} Mo sur {value1} Mo · {value2} fichiers sur {value3}.",
   "Ce plafond est inférieur à l’utilisation actuelle. Les nouveaux fichiers seront bloqués, sans suppression des fichiers existants.": "Ce plafond est inférieur à l’utilisation actuelle. Les nouveaux fichiers seront bloqués, sans suppression des fichiers existants.",
   "Actualiser l’utilisation": "Actualiser l’utilisation",
-  "Poids des images, capacité totale et nombre de fichiers": "Poids des images, capacité totale et nombre de fichiers"
+  "Poids des images, capacité totale et nombre de fichiers": "Poids des images, capacité totale et nombre de fichiers",
+  "Aucune partie accessible": "Aucune partie accessible",
+  "Rechercher ou ajouter un joueur": "Rechercher ou ajouter un joueur",
+  "Thèmes favoris": "Thèmes favoris",
+  "Formats préférés": "Formats préférés",
+  "Formats préférés invalides.": "Formats préférés invalides.",
+  "Sciences, cinéma, jeux vidéo…": "Sciences, cinéma, jeux vidéo…",
+  "Bio commune KTGA": "Bio commune KTGA",
+  "Cette bio publique est partagée avec ton profil KTGA.": "Cette bio publique est partagée avec ton profil KTGA.",
+  "Enregistrer la bio": "Enregistrer la bio",
+  "Bio enregistrée.": "Bio enregistrée."
 }
