@@ -4,7 +4,7 @@ export function QuizAvatarConditions({ avatar, options = {}, onChange }) {
   const categories = options.categories ?? [];
   const remaining = categories.filter(category => !conditions.categoryXp.some(row => row.categoryId === category.id));
   return <details className="quiz-avatar-conditions"><summary>Conditions d’accès · {avatar.name}</summary>
-    <p>Tous les critères doivent être remplis. Pour chaque groupe de rôles, un des rôles cochés suffit. Sans condition, l’avatar est accessible à tous.</p>
+    <p>Tous les critères doivent être remplis. Pour chaque groupe de rôles, un des rôles cochés suffit. Sans condition, cet élément est accessible à tous.</p>
     <fieldset><legend>XP par catégorie</legend>{conditions.categoryXp.map((row, index) => <div className="quiz-avatar-xp-rule" key={index}>
       <label>Catégorie<select value={row.categoryId} onChange={event => patch({ categoryXp: conditions.categoryXp.map((item, i) => i === index ? { ...item, categoryId: event.target.value } : item) })}>
         {categories.filter(category => category.id === row.categoryId || !conditions.categoryXp.some(item => item.categoryId === category.id)).map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
