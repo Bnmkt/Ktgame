@@ -112,6 +112,13 @@ try {
     await page.goto(origin+'/quiz/stats/admin',{waitUntil:'domcontentloaded'});
     const globalStats=page.locator('.quiz-global-statistics');
     await globalStats.getByRole('tab',{name:'Vue générale',exact:true}).waitFor();
+    await globalStats.locator('.quiz-insight-cards').waitFor();assert.equal(await globalStats.locator('.quiz-insight-card').count(),4);
+    await globalStats.getByRole('group',{name:'Répartition des réponses',exact:true}).getByRole('button',{name:/Sans réponse/}).click();
+    assert((await globalStats.locator('.quiz-insight-selection').first().innerText()).includes('100 %'));
+    await globalStats.getByRole('group',{name:'Mesure de progression',exact:true}).getByRole('button',{name:'Score moyen',exact:true}).click();
+    await globalStats.locator('.quiz-insight-trend button').first().click();
+    await globalStats.locator('.quiz-insight-card').first().click();await globalStats.getByRole('tabpanel',{name:'Catégories',exact:true}).waitFor();
+    await globalStats.getByRole('tab',{name:'Catégories',exact:true}).focus();await page.keyboard.press('ArrowRight');await globalStats.getByRole('tabpanel',{name:'Formats',exact:true}).waitFor();
     for(const name of ['Vue générale','Catégories','Formats','Difficultés','Pouvoirs','Rencontres','Évolution','Records']){
       await globalStats.getByRole('tab',{name,exact:true}).click();
       await globalStats.getByRole('tabpanel',{name,exact:true}).waitFor();
@@ -142,9 +149,12 @@ try {
     await globalStats.getByLabel('Période',{exact:true}).selectOption('7');await globalStats.getByRole('tab',{name:'Vue générale',exact:true}).waitFor();
     for(const width of [1366,820,390]){
       await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-      await page.screenshot({path:path.join(output,'global-'+width+'.png'),fullPage:false});
+      assert(await globalStats.locator('.quiz-insight-cards').isVisible());await page.screenshot({path:path.join(output,'global-'+width+'.png'),fullPage:true});
     }
-    assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',globalStatistics:true,eightTabs:true,charts:true,comparison:true,privacy:true,history:true,historyFilters:true,historicalReport:true,questionVersion:true,privateAccessTested:true,sameRoomRematch:true,previousReport:true,automaticStart:true,cancelStart:true,manualStart:true,progress:true,viewports:3,errors,output}));
+    await globalStats.getByLabel('Période',{exact:true}).selectOption('custom');await globalStats.getByLabel('Du',{exact:true}).fill('2099-01-01');await globalStats.getByLabel('Au',{exact:true}).fill('2099-01-07');
+    await globalStats.getByRole('heading',{name:'Ton parcours commence ici',exact:true}).waitFor();assert.equal(await globalStats.locator('.quiz-insight-card').count(),0);
+    await page.goto(origin+'/quiz/profil',{waitUntil:'domcontentloaded'});await page.getByRole('tab',{name:'Statistiques',exact:true}).click();await page.locator('.quiz-insight-cards').waitFor();assert.equal(await page.locator('main main').count(),0);
+    assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',visualOverview:true,interactiveBreakdown:true,categoryBars:true,emptyState:true,embedded:true,keyboardTabs:true,globalStatistics:true,eightTabs:true,charts:true,comparison:true,privacy:true,history:true,historyFilters:true,historicalReport:true,questionVersion:true,privateAccessTested:true,sameRoomRematch:true,previousReport:true,automaticStart:true,cancelStart:true,manualStart:true,progress:true,viewports:3,errors,output}));
   }finally{socket.disconnect();hostSocket.disconnect();}
 } catch (error) {
   console.error(logs.slice(-2000));
