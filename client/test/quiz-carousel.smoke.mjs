@@ -46,9 +46,15 @@ try {
   let future=await create('/api/quiz/admin/ambiences',{name:'Voyage à venir',description:'Un concept en préparation',type:'classic',enabled:true,rules:{totalQuestions:2,rounds:1,powersEnabled:false},options:{themes:[category.id],formats:['boolean']}});
   let info=await request('/api/quiz');assert.equal(info.ambiences.find(row=>row.id===future.id).playable,false);assert.equal(info.ambiences.find(row=>row.id===future.id).availableQuestions,0);
   const launch=await fetch(api+'/api/quiz/rooms',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({ambienceId:future.id})});assert.equal(launch.status,409);
+  // Simulate an ambience saved before retention and location formats existed.
+  const legacyDb=new DatabaseSync(path.join(temporary,'main.sqlite.quiz.sqlite'));
+  const legacy=JSON.parse(legacyDb.prepare('SELECT data FROM quiz_ambiences WHERE id=?').get(future.id).data);
+  delete legacy.rules.historyRetentionDays;delete legacy.rules.durations.locate;delete legacy.rules.durations.pinpoint;
+  legacy.rules.correctionMs=13000;
+  legacyDb.prepare('UPDATE quiz_ambiences SET data=? WHERE id=?').run(JSON.stringify(legacy),future.id);legacyDb.close();
   await page.goto(origin+'/quiz/administration',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Ambiances',exact:true}).click();
   const record=page.locator('.quiz-ambience-list article').filter({hasText:'Voyage à venir'});await record.getByRole('button',{name:'Modifier',exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:'Modifier l’ambiance',exact:true});assert(await dialog.getByLabel('Visible dans le choix d’émission',{exact:true}).isChecked());await dialog.getByRole('button',{name:'Enregistrer l’ambiance',exact:true}).click();await dialog.waitFor({state:'hidden'});
+  const dialog=page.getByRole('dialog',{name:'Modifier l’ambiance',exact:true});assert(await dialog.getByLabel('Visible dans le choix d’émission',{exact:true}).isChecked());assert.equal(await dialog.getByLabel('Conservation des événements détaillés (jours)',{exact:true}).inputValue(),'90');assert.equal(await dialog.getByLabel('Correction (secondes)',{exact:true}).inputValue(),'13');assert(await dialog.locator('form').evaluate(el=>el.checkValidity()));await dialog.getByRole('button',{name:'Enregistrer l’ambiance',exact:true}).click();await dialog.waitFor({state:'hidden'});
   await page.goto(origin+'/quiz',{waitUntil:'domcontentloaded'});const track=page.locator('.quiz-studio-presets'),active=track.locator('[aria-pressed=true]');await active.waitFor();
   assert.equal(await track.locator('.quiz-program-card').count(),info.ambiences.length*3);
   const unavailable=track.locator('.quiz-program-card').filter({hasText:'Voyage à venir'}).nth(1);
@@ -89,7 +95,7 @@ try {
   const room=await request('/api/quiz/rooms','POST',{ambienceId:future.id});assert.equal(room.options.totalQuestions,2);await request('/api/quiz/rooms/'+room.code+'/leave','POST',{});
   await request('/api/quiz/admin/questions/'+questions[0].id,'PATCH',{...questions[0],status:'disabled'});info=await request('/api/quiz');assert.equal(info.ambiences.find(row=>row.id===future.id).playable,false);
   future=(await request('/api/quiz/admin/ambiences')).find(row=>row.id===future.id);await request('/api/quiz/admin/ambiences/'+future.id+'/availability','PATCH',{revision:future.revision,enabled:false});assert(!(await request('/api/quiz')).ambiences.some(row=>row.id===future.id));
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',carousel:true,sideArrows:true,edgeFade:true,dotNavigation:true,hiddenScrollbar:true,infiniteWrap:true,liveAvailability:true,centeredSelection:true,keyboard:true,scroll:true,reducedMotion:true,unavailableVisible:true,adminSave:true,serverLaunchGuard:true,automaticAvailability:true,viewports:3,errors,output}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',legacyAmbienceEditing:true,carousel:true,sideArrows:true,edgeFade:true,dotNavigation:true,hiddenScrollbar:true,infiniteWrap:true,liveAvailability:true,centeredSelection:true,keyboard:true,scroll:true,reducedMotion:true,unavailableVisible:true,adminSave:true,serverLaunchGuard:true,automaticAvailability:true,viewports:3,errors,output}));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }

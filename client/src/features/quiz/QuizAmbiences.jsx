@@ -35,7 +35,13 @@ export function QuizAmbiences({ media }) {
   }
   function open(row) {
     setError("");
-    setDraft(structuredClone(row));
+    const defaults = data.rules;
+    const stored = row.rules ?? {};
+    setDraft(structuredClone({ ...row, rules: {
+      ...defaults, ...stored,
+      durations: { ...defaults.durations, ...stored.durations },
+      powers: Object.fromEntries(Object.entries(defaults.powers).map(([id, power]) => [id, { ...power, ...stored.powers?.[id] }]))
+    } }));
   }
   return <section className="card quiz-surface">
     <div className="admin-section-heading">
