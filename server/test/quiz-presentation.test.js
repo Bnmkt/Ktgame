@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createQuizRoom, createQuizPlayer, startQuizRoom, advanceQuizRoom, quizRoomView, quizRoomAction } from "../src/quiz/match.js";
+import { createQuizRoom, createQuizPlayer, startQuizRoom, advanceQuizRoom, quizRoomView, quizRoomAction, quizRoomPresence } from "../src/quiz/match.js";
 import { normalizeQuizRules } from "../src/quiz/settings.js";
 import { normalizeQuizPresentation } from "../src/quiz/presentation.js";
 import { createQuizStore } from "../src/quiz/store.js";
@@ -56,4 +56,25 @@ test("compact transitions combine opening and round announcements without shorte
  const phases=new Set();
  for(let now=0;now<60000&&room.status==="playing";now+=100){room=advanceQuizRoom(room,now,context);phases.add(room.session?.phase??room.phase);if(room.session?.phase==="answer")assert.equal(room.session.collectiveDeadline-room.session.startedAt,5000);}
  assert.equal(room.status,"finished");assert.equal(room.history.length,2);assert(!phases.has("round-intro"));assert(!phases.has("question-intro"));
+});
+
+test("host-controlled progression persists correction, guards stale commands and transfers with the host",()=>{
+ const settings={presentation:{enabled:false},rules:normalizeQuizRules({powersEnabled:false,totalQuestions:2,rounds:2,correctionMs:1000,durations:{boolean:5000}})};
+ let room=createQuizRoom({user:{id:"p0",pseudo:"Host"},input:{hostAdvance:true,themes:["a"],formats:["boolean"],totalQuestions:2,rounds:2},settings,questions,categories,now:0});
+ room.players.push(createQuizPlayer({id:"p1",pseudo:"Player"}));room.players.forEach(p=>{p.connected=true;p.ready=true;});room.offlineSince=null;
+ room=startQuizRoom(room,settings,questions,categories,0,context);
+ room=advanceQuizRoom(room,6000,context);assert.equal(room.session.phase,"correction");assert.equal(room.until,null);
+ const points=room.players.map(p=>p.score);room=advanceQuizRoom(JSON.parse(JSON.stringify(room)),100000,context);
+ assert.equal(room.session.phase,"correction");assert.equal(room.history.length,1);assert.deepEqual(room.players.map(p=>p.score),points);
+ const command={type:"next",sessionId:room.session.id,phaseNumber:room.session.phaseNumber};
+ assert.throws(()=>quizRoomAction(room,"p1",command,100001,context),{status:403});
+ assert.throws(()=>quizRoomAction(room,"p0",{...command,sessionId:"old"},100001,context),{status:409});
+ room=quizRoomPresence(room,"p0",false,100002);assert.equal(room.ownerId,"p1");
+ room=quizRoomAction(room,"p1",command,100003,context);assert.equal(room.phase,"summary");assert.equal(room.until,null);
+ assert.throws(()=>quizRoomAction(room,"p1",command,100004,context),{status:409});
+ room=advanceQuizRoom(JSON.parse(JSON.stringify(room)),200000,context);assert.equal(room.phase,"summary");
+ room=quizRoomAction(room,"p1",{type:"next",round:1,phase:"summary"},200001,context);assert.equal(room.session.phase,"answer");assert.equal(room.session.startedAt,200001);
+ room=advanceQuizRoom(room,210000,context);assert.equal(room.session.phase,"correction");assert.equal(room.history.length,2);
+ room=quizRoomAction(room,"p1",{type:"next",sessionId:room.session.id,phaseNumber:room.session.phaseNumber},210001,context);
+ room=quizRoomAction(room,"p1",{type:"next",round:2,phase:"summary"},210002,context);assert.equal(room.status,"finished");assert.equal(room.history.length,2);
 });

@@ -17,7 +17,7 @@ export function QuizImageZoomProvider({ room, now, children }) {
 export function QuizZoomButton({ mediaId, children, className = '' }) {
   const open = useContext(ZoomContext), { t } = useLocale();
   if (!open) return children ?? null;
-  return <button type="button" className={`quiz-image-open ${className}`} aria-label={t('Agrandir l’image')} onClick={() => open(mediaId)}>{children ?? t('Agrandir l’image')}</button>;
+  return <button type="button" className={`quiz-image-open ${className}`} onContextMenuCapture={event=>{event.preventDefault();event.stopPropagation();}} aria-label={t('Agrandir l’image')} onClick={() => open(mediaId)}>{children ?? t('Agrandir l’image')}</button>;
 }
 function QuizImageZoom({ mediaId, deadline, now, onClose }) {
   const { t } = useLocale(), viewport = useRef(null), pointers = useRef(new Map()), transform = useRef({ scale: 1, x: 0, y: 0 });
@@ -53,7 +53,7 @@ function QuizImageZoom({ mediaId, deadline, now, onClose }) {
   }
   return <Dialog title={t('Image agrandie')} onClose={onClose} className="quiz-image-dialog" layerClassName="quiz-image-layer">
     <div className="quiz-image-tools">{deadline != null && <span role="timer">{t('Temps restant')} : {Math.max(0, Math.ceil((deadline - now) / 1000))} s</span>}<button type="button" onClick={() => zoom(view.scale / 1.4)} aria-label={t('Réduire le zoom')}>−</button><output aria-label={t('Niveau de zoom')}>{Math.round(view.scale * 100)} %</output><button type="button" onClick={() => zoom(view.scale * 1.4)} aria-label={t('Augmenter le zoom')}>+</button><button type="button" onClick={() => apply({ scale: 1, x: 0, y: 0 })}>{t('Réinitialiser')}</button></div>
-    <div className="quiz-image-viewport" ref={viewport} tabIndex={0} role="group" aria-label={t('Image : zoom et déplacement')} onDoubleClick={() => apply({ scale: 1, x: 0, y: 0 })}
+    <div className="quiz-image-viewport" onContextMenuCapture={event=>{event.preventDefault();event.stopPropagation();}} ref={viewport} tabIndex={0} role="group" aria-label={t('Image : zoom et déplacement')} onDoubleClick={() => apply({ scale: 1, x: 0, y: 0 })}
       onPointerDown={event => { if (event.button !== 0) return; pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY }); event.currentTarget.setPointerCapture(event.pointerId); }}
       onPointerMove={move} onPointerUp={event => pointers.current.delete(event.pointerId)} onPointerCancel={event => pointers.current.delete(event.pointerId)} onLostPointerCapture={event => pointers.current.delete(event.pointerId)}
       onKeyDown={event => { if (['+', '=', '-'].includes(event.key)) { event.preventDefault(); zoom(view.scale * (event.key === '-' ? 1 / 1.4 : 1.4)); } else if (event.key.startsWith('Arrow')) { event.preventDefault(); apply({ ...view, x: view.x + (event.key === 'ArrowLeft' ? 30 : event.key === 'ArrowRight' ? -30 : 0), y: view.y + (event.key === 'ArrowUp' ? 30 : event.key === 'ArrowDown' ? -30 : 0) }); } }}>

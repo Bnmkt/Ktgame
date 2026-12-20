@@ -5853,5 +5853,19 @@
   "Double-clique sur l’image ou utilise Placer au centre pour poser le repère.": "Double-click the image or use Place at center to set the marker.",
   "Molette ou pincement pour zoomer ; glisser avec le bouton gauche ou droit pour déplacer.": "Scroll or pinch to zoom; hold the left or right button and drag to pan.",
   "Clique sur l’image ou utilise Placer au centre pour poser le repère.": "Click the image or use Place at center to set the marker.",
-  "Molette ou pincement pour zoomer ; clic droit maintenu ou glissement tactile pour déplacer.": "Scroll or pinch to zoom; hold the right mouse button or swipe to pan."
+  "Molette ou pincement pour zoomer ; clic droit maintenu ou glissement tactile pour déplacer.": "Scroll or pinch to zoom; hold the right mouse button or swipe to pan.",
+  "Déplacements possibles": "Available directions",
+  "Voir plus à gauche": "View further left",
+  "Voir plus à droite": "View further right",
+  "Voir plus en haut": "View further up",
+  "Voir plus en bas": "View further down",
+  "possible": "available",
+  "limite atteinte": "limit reached",
+  "Clic gauche : placer le repère": "Left click: place marker",
+  "Clic droit maintenu : déplacer": "Hold right button: pan",
+  "Molette : zoom · Tactile : glisser et pincer": "Wheel: zoom · Touch: drag and pinch",
+  "Bord vert : déplacement possible · Bord rouge : limite atteinte": "Green edge: movement available · Red edge: limit reached",
+  "Clavier : flèches pour le repère": "Keyboard: arrows to move marker",
+  "Réussite du placement": "Placement accuracy",
+  "Points de précision": "Accuracy points"
 }

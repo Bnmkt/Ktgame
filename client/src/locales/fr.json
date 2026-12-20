@@ -6323,5 +6323,19 @@
   "Double-clique sur l’image ou utilise Placer au centre pour poser le repère.": "Double-clique sur l’image ou utilise Placer au centre pour poser le repère.",
   "Molette ou pincement pour zoomer ; glisser avec le bouton gauche ou droit pour déplacer.": "Molette ou pincement pour zoomer ; glisser avec le bouton gauche ou droit pour déplacer.",
   "Clique sur l’image ou utilise Placer au centre pour poser le repère.": "Clique sur l’image ou utilise Placer au centre pour poser le repère.",
-  "Molette ou pincement pour zoomer ; clic droit maintenu ou glissement tactile pour déplacer.": "Molette ou pincement pour zoomer ; clic droit maintenu ou glissement tactile pour déplacer."
+  "Molette ou pincement pour zoomer ; clic droit maintenu ou glissement tactile pour déplacer.": "Molette ou pincement pour zoomer ; clic droit maintenu ou glissement tactile pour déplacer.",
+  "Déplacements possibles": "Déplacements possibles",
+  "Voir plus à gauche": "Voir plus à gauche",
+  "Voir plus à droite": "Voir plus à droite",
+  "Voir plus en haut": "Voir plus en haut",
+  "Voir plus en bas": "Voir plus en bas",
+  "possible": "possible",
+  "limite atteinte": "limite atteinte",
+  "Clic gauche : placer le repère": "Clic gauche : placer le repère",
+  "Clic droit maintenu : déplacer": "Clic droit maintenu : déplacer",
+  "Molette : zoom · Tactile : glisser et pincer": "Molette : zoom · Tactile : glisser et pincer",
+  "Bord vert : déplacement possible · Bord rouge : limite atteinte": "Bord vert : déplacement possible · Bord rouge : limite atteinte",
+  "Clavier : flèches pour le repère": "Clavier : flèches pour le repère",
+  "Réussite du placement": "Réussite du placement",
+  "Points de précision": "Points de précision"
 }

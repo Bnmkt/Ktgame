@@ -34,3 +34,5 @@
 .quiz-location-falloff { fill:var(--site-primary,#ffd276); opacity:.28; pointer-events:none; }
 .quiz-location-falloff polygon { stroke:var(--site-primary,#ffd276); }
 .quiz-location-region-key { color:var(--site-text); font-size:13px; }
+
+.quiz-location-score { display:grid; gap:8px; padding:12px; border:1px solid var(--site-border); border-radius:10px; }

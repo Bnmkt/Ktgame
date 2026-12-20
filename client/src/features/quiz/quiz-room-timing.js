@@ -18,7 +18,7 @@ export function quizDurationEstimate(configuration, presentation = configuration
   const fixed = (show ? duration(presentation.introMs) + duration(presentation.finaleMs) : 0) + Math.max(0, rounds - 1) * theme;
   const minMs = total * (lowAnswer + perQuestion + validationLow) + rounds * perRound + fixed;
   const maxMs = total * (highAnswer + perQuestion + validationHigh) + rounds * perRound + fixed + (configuration?.finalReview ? 120000 : 0);
-  return { minMs, maxMs: Math.max(minMs, maxMs), approximate: true, hostValidation: validationShare > 0 && rules.validationMode !== 'players' };
+  return { hostAdvance:options.hostAdvance===true, minMs, maxMs: Math.max(minMs, maxMs), approximate: true, hostValidation: validationShare > 0 && rules.validationMode !== 'players' };
 }
 export function quizRemainingEstimate(room, now) {
   const configuration = { ...(room.configuration ?? {}), rules: room.rules ?? room.configuration?.rules, options: room.options, finalReview: room.resultReviewVersion === 1 };
@@ -36,5 +36,6 @@ export function quizRemainingEstimate(room, now) {
 }
 export function quizDurationLabel(estimate) {
   const low = Math.max(1, Math.ceil((estimate?.minMs ?? 0) / 60000)), high = Math.max(low, Math.ceil((estimate?.maxMs ?? 0) / 60000));
+  if(estimate?.hostAdvance)return `${low} min + pauses de l’hôte`;
   return low === high ? `${low} min` : `${low}–${high} min`;
 }

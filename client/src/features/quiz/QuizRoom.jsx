@@ -8,7 +8,7 @@ import { QuizStartCountdown, QuizProgress, QuizPreviousResult } from "./QuizRoom
 import { quizDurationLabel } from "./quiz-room-timing.js";
 import { QuizLiveStatistics, QuizCorrectionStatistics } from "./QuizLiveStatistics.jsx";
 import { QuizLocationAnswer, QuizLocationCorrection } from "./QuizLocation.jsx";
-import { isQuizLocation } from "./quiz-location.js";
+import { isQuizLocation, quizLocationAccuracy } from "./quiz-location.js";
 import { QuizAnswerValidation, QuizFinalAdjustments } from "./QuizReview.jsx";
 import PowerChoice from "./QuizPowerChoice.jsx";
 import { CasinoHeader } from "../../components/navigation/CasinoHeader.jsx";
@@ -38,7 +38,7 @@ import "./presentation/quiz-immersive.css";
 
 function readableAnswer(question, answer) {
   if (!answer) return "Sans réponse";
-  if (answer.x !== undefined) return `${answer.text ? answer.text + " · " : ""}Repère : ${Math.round(answer.x * 100)} % horizontal · ${Math.round(answer.y * 100)} % vertical`;
+  if (answer.x !== undefined) return `${answer.text ? answer.text + " · " : ""}Placement : ${Math.round(quizLocationAccuracy(question.solution,answer) * 100)} % de réussite`;
   if (answer.region) return "Zone sur l’image";
   if (answer.text !== undefined) return answer.text;
   if (answer.value !== undefined) return answer.value ? "Vrai" : "Faux";
@@ -90,6 +90,7 @@ export default function QuizRoom({ code, user, spectator = false, onNavigate, on
       {["validation", "correction"].includes(session.phase) && <><span className="quiz-kicker">{session.phase === "validation" ? "Validation des réponses" : "Correction"}</span><QuizQuestionPrompt question={session.question}/><p className="quiz-official-answer"><strong>Réponse officielle : </strong>{readableAnswer(session.question, session.question.solution.reference !== undefined ? { text: session.question.solution.reference } : session.question.solution)}</p><p>{session.question.explanation}</p><details className="quiz-question-notes"><summary>Source et variantes</summary><p>{session.question.source}</p>{[...new Set(session.question.solution.variants ?? [])].filter(value => value.trim().toLocaleLowerCase("fr") !== String(session.question.solution.reference ?? "").trim().toLocaleLowerCase("fr")).map(value => <p key={value}>Variante acceptée : {value}</p>)}</details><QuizAnswerValidation session={session} userId={user.id} spectator={spectator} connected={connected && room.pause?.startedAt == null} now={now} action={action} readableAnswer={readableAnswer}/></>}
     </>}
     {session && ["question-intro", "locked"].includes(session.phase) && <><QuizQuestionPrompt question={session.question}/><p>{session.phase === "locked" ? "Réponses verrouillées." : "Prépare ta réponse."}</p></>}
+    {room.options.hostAdvance && (session?.phase === "correction" || room.phase === "summary") && <section className="quiz-next-step">{isHost&&!spectator?<button type="button" disabled={!connected||room.pause?.startedAt!=null} onClick={()=>safe(action("next",{round:room.round,phase:room.phase}))}>{session?.phase === "correction" ? room.questionInRound < room.questionsInRound ? "Question suivante" : "Voir le bilan de manche" : room.round < room.options.rounds ? "Manche suivante" : "Voir le classement final"}</button>:<p>En attente de l’hôte pour passer à la suite.</p>}</section>}
     <QuizAnswerReveal session={session}/><QuizCorrectionStatistics session={session}/>{session?.phase === "correction" && session.me?.result && <dl className="quiz-stage-score-detail">{[["Précision", session.me.result.exactnessPoints], ["Rapidité", session.me.result.speedPoints], ["Multiplicateur", session.me.result.multiplier], ["Bonus", session.me.result.bonusPoints], ["Pénalités", session.me.result.penaltyPoints], ["Total gagné", session.me.result.delta]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? 0}</dd></div>)}</dl>}
     {room.phase === "summary" && <><h1>Manche {room.round} terminée</h1><div className="quiz-round-summary">{room.summaries.at(-1)?.players.map(player => <article key={player.id}><strong>{player.pseudo}</strong><b>{player.score} pts</b>{room.summaries.at(-1).winners.includes(player.id) && <span>🏆 Manche gagnée</span>}</article>)}</div><p>{room.round < room.options.rounds ? `Manche ${room.round + 1} à suivre` : "Classement final à suivre"}</p></>}
     {(room.phase === "adjustment" || room.status === "finished" && room.adjustments?.length > 0) && <QuizFinalAdjustments room={room} userId={user.id} spectator={spectator} connected={connected && room.pause?.startedAt == null} now={now} action={action}/>}

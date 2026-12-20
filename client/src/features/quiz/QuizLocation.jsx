@@ -41,7 +41,7 @@ export function QuizLocationAnswer({ question, value, onChange, disabled }) {
   return <section className="quiz-location-answer" aria-label="Localisation" data-quiz-identifying={recognition&&!map}>
     {question.format==="locate" && <div className="quiz-location-tabs"><button type="button" className={!map?"":"secondary"} aria-pressed={!map} onClick={()=>setMap(false)}>{recognition?"1 · Nom du jeu":"Voir l’image"}</button><button type="button" className={map?"":"secondary"} aria-pressed={map} disabled={recognition&&!value?.text?.trim()&&!disabled} onClick={()=>setMap(true)}>{recognition?"2 · Emplacement":"Placer sur la carte"}</button></div>}
     {map ? <QuizImageWorkspace><QuizLocationCanvas key={quizLocationMedia(question)} mediaId={quizLocationMedia(question)} point={point} onPoint={next=>onChange?.(recognition?{text:value?.text??"",...next}:next)} disabled={disabled}/></QuizImageWorkspace> : <QuizRecognitionImages question={question} overlay={recognition&&<label className="quiz-location-name">Nom du jeu<input aria-label="Nom du jeu" maxLength={1500} disabled={disabled} value={value?.text??""} onChange={event=>onChange?.({...point,text:event.target.value})} autoComplete="off" placeholder="Quel est ce jeu ?"/></label>}/>}
-    <small>{map?"Clique pour placer le repère. Au clavier : flèches, Maj pour un déplacement plus grand.":recognition?"Indique le nom du jeu, puis situe cet endroit sur la carte. Les deux réponses sont modifiables jusqu’à la fin du temps.":"Reconnais le lieu, puis place ton repère sur la carte."}</small>
+
   </section>;
 }
 
@@ -82,6 +82,7 @@ export function QuizLocationResults({ session }) {
   const result=session.results?.find(row=>row.playerId===selected);
   const markers=(session.results??[]).map((row,index)=>({id:row.playerId,number:index+1,name:session.players.find(player=>player.id===row.playerId)?.pseudo??t("Joueur supprimé"),delta:row.delta,point:row.answer})).filter(row=>quizUnitPoint(row.point));
   return <section className="quiz-location-results"><label>{t("Repère du joueur")}<select aria-label={t("Repère du joueur")} value={selected} onChange={event=>setSelected(event.target.value)}>{session.results?.map(row=><option key={row.playerId} value={row.playerId}>{session.players.find(player=>player.id===row.playerId)?.pseudo} · {row.delta} pts</option>)}</select></label><QuizLocationCorrection question={session.question} answer={result?.answer} markers={markers} selectedPlayer={selected} onSelectPlayer={setSelected}/>
+    {result&&<div className="quiz-location-score" role="status"><strong>{t("Réussite du placement")} : {Math.round((quizUnitPoint(result.answer)?quizLocationAccuracy(session.question.solution,result.answer):0)*100)} %</strong><span>{t("Points de précision")} : {result.exactnessPoints ?? 0} · {t("Rapidité")} : {result.speedPoints ?? 0} · {t("Multiplicateur")} : ×{result.multiplier ?? 1}</span><b>{t("Total gagné")} : {result.delta} pts</b></div>}
     <ul className="quiz-location-player-key" aria-label={t("Repères des joueurs")}>{markers.map(marker=><li key={marker.id}><button type="button" aria-pressed={selected===marker.id} onClick={()=>setSelected(marker.id)}>{marker.number} · {marker.name} · {marker.delta} pts</button></li>)}</ul>
   </section>;
 }

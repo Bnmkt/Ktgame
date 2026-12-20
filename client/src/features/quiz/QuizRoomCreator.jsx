@@ -25,6 +25,7 @@ export default function QuizRoomCreator({ data, user, room, initialAmbienceId, o
   const [visibility, setVisibility] = useState(room?.options.visibility ?? "public");
   const [presetId, setPresetId] = useState(saved?.id ?? (saved?.type === "custom" || room && !saved ? "custom" : presets.find(row => row.id === initialAmbienceId && row.playable !== false)?.id ?? presets.find(row => row.playable !== false)?.id ?? "custom"));
   const [repetitionMode, setRepetitionMode] = useState(saved?.rules.repetitionMode ?? data.rules?.repetitionMode ?? "normal");
+  const [hostAdvance,setHostAdvance]=useState(room?.options.hostAdvance ?? true);
   const [autoStart, setAutoStart] = useState(saved?.rules.autoStart ?? data.rules?.autoStart ?? false);
   const [autoStartSeconds, setAutoStartSeconds] = useState(saved?.rules.autoStartSeconds ?? data.rules?.autoStartSeconds ?? 5);
   const [validationOverride, setValidationOverride] = useState(null);
@@ -70,7 +71,7 @@ export default function QuizRoomCreator({ data, user, room, initialAmbienceId, o
     if (issue()) { setError(issue()); return; }
     setBusy(true); setError("");
     try {
-      const payload = { name, capacity, visibility, validationMode, repetitionMode, autoStart, autoStartSeconds, finalReview: true, ambienceId: presetId, ...(presetId === "custom" ? { configuration } : {}) };
+      const payload = { name, hostAdvance, capacity, visibility, validationMode, repetitionMode, autoStart, autoStartSeconds, finalReview: true, ambienceId: presetId, ...(presetId === "custom" ? { configuration } : {}) };
       const next = await api(room ? `/api/quiz/rooms/${room.code}` : "/api/quiz/rooms", { method: room ? "PATCH" : "POST", body: JSON.stringify(payload) });
       onCreated(next);
     } catch (failure) { setError(failure.message); setBusy(false); }
@@ -84,6 +85,7 @@ export default function QuizRoomCreator({ data, user, room, initialAmbienceId, o
         {step === 0 && <>
           <label className="quiz-setup-field">Nom du salon<input maxLength={80} value={name} onChange={event => setName(event.target.value)} placeholder={`Salon de ${user.pseudo || "Joueur"}`}/></label>
           <fieldset className="quiz-setup-fieldset"><legend>Visibilité</legend><div className="quiz-setup-access">{accessOptions.map(([id, label, detail, Icon]) => <label key={id}><input type="radio" name="quiz-room-visibility" value={id} checked={visibility === id} onChange={() => setVisibility(id)}/><span><Icon size={19}/><strong>{label}</strong><small>{detail}</small></span></label>)}</div></fieldset>
+          <label className="quiz-setup-field"><input type="checkbox" checked={hostAdvance} onChange={event=>setHostAdvance(event.target.checked)}/>L’hôte lance la suite après chaque correction et bilan de manche</label>
           <label className="quiz-setup-field">Places <strong>{capacity} joueurs maximum</strong><input type="range" min="2" max="16" value={capacity} onChange={event => setCapacity(Number(event.target.value))}/></label>
           <div className="quiz-setup-capacity">{[2, 4, 8, 12, 16].map(value => <button type="button" className="secondary" aria-pressed={capacity === value} key={value} onClick={() => setCapacity(value)}>{value}</button>)}</div>
         </>}

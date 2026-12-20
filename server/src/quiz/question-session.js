@@ -48,7 +48,7 @@ function correct(session, at) {
   }
   session.correctedAt = at;
   session.phaseStartedAt = at;
-  stamp(session, "correction", at + session.rules.correctionMs);
+  stamp(session, "correction", session.hostAdvance ? null : at + session.rules.correctionMs);
 }
 
 function advance(session, now) {

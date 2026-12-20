@@ -78,7 +78,7 @@ try {
   await request('/api/quiz/admin/settings','PATCH',{presentation:{enabled:false},rules:{powersEnabled:false,speedWeight:0,totalQuestions:1,rounds:1,preparationMs:1000,correctionMs:15000,durations:{pinpoint:30000,locate:30000}}});
   const {io}=createRequire(path.join(root,'client/package.json'))('socket.io-client');
   for(const format of ['pinpoint','locate']) {
-    const room=await request('/api/quiz/rooms','POST',{formats:[format],themes:[categories[format].id],totalQuestions:1,rounds:1,capacity:2,finalReview:false});const route='/api/quiz/rooms/'+room.code;
+    const room=await request('/api/quiz/rooms','POST',{formats:[format],themes:[categories[format].id],totalQuestions:1,rounds:1,capacity:2,finalReview:false,hostAdvance:true});const route='/api/quiz/rooms/'+room.code;
     async function player(suffix,body){const response=await fetch(api+route+suffix,{method:'POST',headers:{Authorization:'Bearer '+jwt.sign({id:'player',sessionVersion:0},secret),'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal(response.status,200);return response.json();}
     const hostTicket=await request(route+'/stream','POST',{});
     const hostSocket=io(api+'/quiz',{transports:['websocket'],auth:hostTicket});
@@ -127,10 +127,14 @@ try {
       await page.getByLabel('Repère du joueur').selectOption('player');assert((await page.locator('.quiz-location-correction').innerText()).includes('50 %'));
       if(format==='locate'){await page.locator('.quiz-location-correction').getByText('Nom proposé : Mauvais jeu · Nom attendu : Portal 2',{exact:true}).waitFor();}
       await page.screenshot({path:path.join(output,`${format}-correction.png`),fullPage:true});
+      assert(!(await page.locator('.quiz-corrections').innerText()).includes('horizontal'));
+      assert((await page.locator('.quiz-location-score').innerText()).includes('50 %'));
+      await page.getByRole('button',{name:'Voir le bilan de manche',exact:true}).click();
+      await page.getByRole('button',{name:'Voir le classement final',exact:true}).click();
       await until(()=>pushedRoom?.status==='finished','finished');
     } finally {socket.disconnect();hostSocket.disconnect();}
   }
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',formats:2,shapes:3,oneQuestionTwoImages:true,serverDimensions:true,separateControls:true,mouse:true,touch:true,keyboard:true,reload:true,privateZone:true,partialScore:true,identification:true,nameVariants:true,hostValidation:true,weightedScore:true,viewports:3,errors,output}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',formats:2,shapes:3,oneQuestionTwoImages:true,serverDimensions:true,hostProgression:true,placementAccuracy:true,separateControls:true,mouse:true,touch:true,keyboard:true,reload:true,privateZone:true,partialScore:true,identification:true,nameVariants:true,hostValidation:true,weightedScore:true,viewports:3,errors,output}));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }

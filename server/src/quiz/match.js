@@ -43,6 +43,7 @@ function roomConfiguration(user, input, settings, categories, questions, ambienc
   const name = typeof input.name === "string" ? input.name.trim().slice(0, 80) : "";
   const access = quizRoomAccess(input);
   const legacyClient = input.ambienceId === undefined;
+  if(input.hostAdvance !== undefined && typeof input.hostAdvance !== "boolean") quizFailure("Mode de progression invalide.");
   let snapshot;
   if (input.ambienceId === "custom") {
     snapshot = normalizeQuizAmbience(input.configuration, settings.rules, categories, { custom: true });
@@ -59,7 +60,7 @@ function roomConfiguration(user, input, settings, categories, questions, ambienc
   requireQuizCoverage(quizQuestionReserve(questions, categories, snapshot.options), snapshot.rules.totalQuestions);
   return {
     name: name || `Salon de ${user.pseudo || "Joueur"}`,
-    options: { ...snapshot.options, totalQuestions: snapshot.rules.totalQuestions, rounds: snapshot.rules.rounds, ...access },
+    options: { ...snapshot.options, totalQuestions: snapshot.rules.totalQuestions, rounds: snapshot.rules.rounds, hostAdvance:input.hostAdvance === true, ...access },
     configuration: snapshot, legacyClient, resultReviewVersion: input.finalReview === true ? 1 : undefined
   };
 }
@@ -119,6 +120,7 @@ function beginQuestion(room, at, context) {
   room.session = createQuizQuestionSession({ question, players: room.players, hostId: room.ownerId, arbiterId: room.arbiterId, rules, now: at, presentation: room.presentation, multipliers: [doubled ? 2 : 1, finale ? room.options.finaleMultiplier : 1],
     showPromptDuringPreparation: Boolean(room.configuration && room.completedQuestions === 0),
     skipPreparation: Boolean(room.configuration && !room.players.some(player => !player.abandoned && player.inventory.some(id => quizPowerCompatible(id, question, rules)))) });
+  room.session.hostAdvance=room.options.hostAdvance === true;
   enter(room, "question", room.session.until);
 }
 function beginRound(room, themeId, at, context) {
@@ -195,7 +197,7 @@ function completeRound(room, at) {
   for (const player of room.players) if (winners.includes(player.id)) player.roundWins++;
   room.summaries.push({ round: room.roundIndex + 1, themeId: room.themeId, players: rows, winners });
   room.phaseStartedAt = at;
-  enter(room, "summary", at + (room.presentation?.roundResultsMs ?? room.rules.preparationMs));
+  enter(room, "summary", room.options.hostAdvance ? null : at + (room.presentation?.roundResultsMs ?? room.rules.preparationMs));
 }
 export function startQuizRoom(previous, settings, questions, categories, now = Date.now(), context) {
   if (previous.status !== "waiting" || active(previous).length < 2 || active(previous).some(player => !player.ready || !player.connected)) quizFailure("Il faut au moins deux joueurs connectés, tous prêts.");
@@ -271,6 +273,17 @@ export function quizRoomAction(previous, userId, input, now, context) {
   if (input.type === "pause") return quizRequestPause(room, userId, input, now);
   if (input.type === "resume") return quizResumePause(room, userId, now);
   if (room.pause?.startedAt != null) quizFailure("La partie est en pause.", 409);
+  if(input.type === "next") {
+    if(userId !== room.ownerId) quizFailure("Seul l’hôte peut lancer la suite.",403);
+    if(room.status !== "playing" || !room.options.hostAdvance) quizFailure("La suite n’est pas disponible.",409);
+    if(room.phase === "summary") {
+      if(input.round !== room.roundIndex+1 || input.phase !== "summary") quizFailure("Cette manche est déjà terminée.",409);
+      nextRound(room,now,context);return room;
+    }
+    if(room.phase !== "question" || room.session?.phase !== "correction" || input.sessionId !== room.session.id || input.phaseNumber !== room.session.phaseNumber) quizFailure("Cette correction est terminée ou indisponible.",409);
+    room.session.completedAt=now;room.session.phase="complete";room.session.phaseNumber++;room.session.until=null;
+    return advanceQuizRoom(room,now,context);
+  }
   if (["return-lobby", "replay"].includes(input.type)) {
     const next = quizReturnToLobby(room, userId, now, row => createQuizPlayer({ ...row, quizIdentity: { displayName: row.pseudo, avatar: row.avatar, nameplate: row.nameplate, title: row.title }, cosmetics: { equipped: { icon: row.icon } } }));
     if (input.type === "replay") next.players.find(row => row.id === userId).ready = true;
