@@ -56,7 +56,7 @@ try {
   await page.getByRole('button',{name:'Gérer la bibliothèque',exact:false}).click();
   await page.getByRole('searchbox').fill('Localise la zone dorée pinpoint');
   await page.getByRole('button',{name:'Modifier',exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:'Modifier la question',exact:true});
+  const dialog=page.getByRole('dialog').filter({has:page.getByRole('tab',{name:'Édition',exact:true})});
   const region=dialog.locator('.quiz-location-region');
   async function clickAt(surface,x,y){await surface.scrollIntoViewIfNeeded();const box=await surface.boundingBox();await surface.click({position:{x:box.width*x,y:box.height*y}});}
   const draw=region.getByRole('button',{name:'Dessiner la zone',exact:true});
@@ -75,7 +75,7 @@ try {
   await dialog.getByLabel('Part des points pour le nom (%)',{exact:true}).fill('50');
   await dialog.getByRole('button',{name:'Enregistrer et publier',exact:true}).click();await dialog.waitFor({state:'hidden'});
   const exported=await request('/api/quiz/admin/questions/export');assert.equal(exported.questions.filter(row=>row.id===questions.locate.id).length,1);assert.equal(exported.questions.find(row=>row.id===questions.locate.id).targetMediaId,map.id);
-  await request('/api/quiz/admin/settings','PATCH',{presentation:{enabled:false},rules:{powersEnabled:false,speedWeight:0,totalQuestions:1,rounds:1,preparationMs:1000,correctionMs:15000,durations:{pinpoint:10000,locate:10000}}});
+  await request('/api/quiz/admin/settings','PATCH',{presentation:{enabled:false},rules:{powersEnabled:false,speedWeight:0,totalQuestions:1,rounds:1,preparationMs:1000,correctionMs:15000,durations:{pinpoint:30000,locate:30000}}});
   const {io}=createRequire(path.join(root,'client/package.json'))('socket.io-client');
   for(const format of ['pinpoint','locate']) {
     const room=await request('/api/quiz/rooms','POST',{formats:[format],themes:[categories[format].id],totalQuestions:1,rounds:1,capacity:2,finalReview:false});const route='/api/quiz/rooms/'+room.code;
@@ -89,7 +89,16 @@ try {
       await new Promise((resolve,reject)=>{socket.once('quiz-room',resolve);socket.once('connect_error',reject);});await player('/actions',{type:'ready',requestId:crypto.randomUUID()});
       await page.goto(origin+'/quiz/salon/'+room.code,{waitUntil:'domcontentloaded'});
       await page.getByRole('button',{name:'Je suis prêt',exact:true}).click();await page.getByRole('button',{name:'Lancer la partie',exact:true}).click();
-      await page.locator('.quiz-location-answer').waitFor();if(format==='locate'){await page.getByRole('img',{name:'Image à reconnaître',exact:true}).waitFor();await page.screenshot({path:path.join(output,'recognition-name.png'),fullPage:true});assert(await page.getByRole('button',{name:'2 · Emplacement',exact:true}).isDisabled());await page.getByLabel('Nom du jeu',{exact:true}).fill('Portal II');await until(async()=> (await request(route)).session.me.answer.value?.text==='Portal II','name saved');await page.reload({waitUntil:'domcontentloaded'});await page.getByLabel('Nom du jeu',{exact:true}).waitFor();assert.equal(await page.getByLabel('Nom du jeu',{exact:true}).inputValue(),'Portal II');await page.getByRole('button',{name:'2 · Emplacement',exact:true}).click();}
+      await page.locator('.quiz-location-answer').waitFor();if(format==='locate'){await page.getByRole('img',{name:'Image à reconnaître',exact:true}).waitFor();await page.screenshot({path:path.join(output,'recognition-name.png'),fullPage:true});assert(await page.getByRole('button',{name:'2 · Emplacement',exact:true}).isDisabled());await page.getByLabel('Nom du jeu',{exact:true}).fill('Portal II');await until(async()=> (await request(route)).session.me.answer.value?.text==='Portal II','name saved');await page.reload({waitUntil:'domcontentloaded'});await page.getByLabel('Nom du jeu',{exact:true}).waitFor();assert.equal(await page.getByLabel('Nom du jeu',{exact:true}).inputValue(),'Portal II');for(const [width,height] of [[1280,720],[1920,1080],[390,844]]){
+        await page.setViewportSize({width,height});
+        const controls=page.locator('.quiz-location-tabs');await controls.scrollIntoViewIfNeeded();
+        assert(await controls.evaluate(el=>{const box=el.getBoundingClientRect(),prompt=document.querySelector('.quiz-main-screen').getBoundingClientRect();return box.top>=prompt.bottom;}));
+        for(const label of ['1 · Nom du jeu','2 · Emplacement'])assert(await page.getByRole('button',{name:label,exact:true}).evaluate(el=>{const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));}));
+        assert.equal(await page.locator('.quiz-image-workspace-body .quiz-image-tools').count(),0);
+        assert.equal(await page.locator('.quiz-image-control-panel .quiz-image-tools').count(),1);
+        await page.screenshot({path:path.join(output,'controls-'+width+'.png')});
+      }
+      await page.getByRole('button',{name:'2 · Emplacement',exact:true}).click();}
       let surface=page.getByRole('button',{name:'Placer le repère',exact:true});await surface.waitFor();
       let state=await request(route);assert.equal(state.session.question.solution,undefined);assert.equal(await page.locator('.quiz-location-zone').count(),0);
       await clickAt(surface,.5,.5);await until(async()=>Math.abs((await request(route)).session.me.answer.value?.x-.5)<.01,'mouse saved');
@@ -104,7 +113,7 @@ try {
       await until(async()=>Math.abs((await request(route)).session.me.answer.value?.x-.5)<.005,'touch saved');
       state=await request(route);await player('/actions',{type:'answer',sessionId:state.session.id,phaseNumber:state.session.phaseNumber,sequence:1,answer:{...(format==='locate'?{text:'Mauvais jeu'}:{}),x:.725,y:.5},requestId:crypto.randomUUID()});
       if(format==='locate') {
-        await page.locator('.quiz-verdicts').getByText('Validez le nom du jeu uniquement. La proximité du repère est calculée automatiquement.',{exact:true}).waitFor({timeout:20000});
+        await page.locator('.quiz-verdicts').getByText('Validez le nom du jeu uniquement. La proximité du repère est calculée automatiquement.',{exact:true}).waitFor({timeout:40000});
         const ballot=page.locator('.quiz-corrections article').filter({hasText:'Mauvais jeu'});
         assert.equal(await ballot.count(),1);
         assert.equal((await request(route)).session.hostId,'admin');
@@ -121,7 +130,7 @@ try {
       await until(()=>pushedRoom?.status==='finished','finished');
     } finally {socket.disconnect();hostSocket.disconnect();}
   }
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',formats:2,shapes:3,oneQuestionTwoImages:true,serverDimensions:true,mouse:true,touch:true,keyboard:true,reload:true,privateZone:true,partialScore:true,identification:true,nameVariants:true,hostValidation:true,weightedScore:true,viewports:3,errors,output}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',formats:2,shapes:3,oneQuestionTwoImages:true,serverDimensions:true,separateControls:true,mouse:true,touch:true,keyboard:true,reload:true,privateZone:true,partialScore:true,identification:true,nameVariants:true,hostValidation:true,weightedScore:true,viewports:3,errors,output}));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }

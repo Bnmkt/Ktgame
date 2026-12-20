@@ -12,13 +12,14 @@
 .quiz-location-region { align-items:stretch; }
 .quiz-location-region .quiz-location-canvas { align-self:center; }
 .quiz-location-answer > small { text-align:center; color:var(--site-muted); }
-.quiz-arena.quiz-stage[data-quiz-phase=answer] .quiz-play-surface:has(.quiz-location-answer) { grid-template-rows:minmax(100px,.65fr) minmax(240px,1.8fr) minmax(100px,.7fr); }
-.quiz-arena.quiz-stage[data-quiz-phase=answer] .quiz-play-surface:has(.quiz-location-answer):has(.quiz-response-count) { grid-template-rows:minmax(100px,.65fr) minmax(240px,2fr) 40px; }
-.quiz-arena.quiz-stage .quiz-location-answer { grid-row:2; min-height:0; justify-content:center; }
+/* Image questions use content-sized rows so the prompt cannot cover the controls. */
+.quiz-arena.quiz-stage[data-quiz-phase=answer] .quiz-arena-layout:has(.quiz-location-answer,.quiz-visual-answer) { height:auto; min-height:calc(100dvh - var(--quiz-header-height)); align-items:start; }
+.quiz-arena.quiz-stage[data-quiz-phase=answer] .quiz-play-surface:has(.quiz-location-answer,.quiz-visual-answer) { display:flex; flex-direction:column; gap:18px; }
+.quiz-arena.quiz-stage .quiz-play-surface:has(.quiz-location-answer,.quiz-visual-answer) > .quiz-main-screen { flex:none; display:flex; flex-direction:column; min-height:150px; }
 .quiz-arena.quiz-stage .quiz-play-surface:has(.quiz-location-answer) .quiz-main-screen .quiz-question-prompt { font-size:clamp(18px,2.7vh,32px); }
-@media(max-width:700px) {
- .quiz-arena.quiz-stage[data-quiz-phase=answer] .quiz-play-surface:has(.quiz-location-answer),.quiz-arena.quiz-stage[data-quiz-phase=answer] .quiz-play-surface:has(.quiz-location-answer):has(.quiz-response-count) { grid-template-rows:auto auto auto; }
-}
+.quiz-arena.quiz-stage .quiz-location-answer,.quiz-arena.quiz-stage .quiz-visual-answer { flex:none; width:100%; overflow:visible; justify-content:flex-start; }
+.quiz-location-answer > * { flex-shrink:0; }
+.quiz-location-tabs { width:100%; box-sizing:border-box; padding:10px; border:1px solid var(--site-border); border-radius:10px; background:var(--site-surface); }
 
 .quiz-location-name { width:min(100%,480px); display:grid; gap:4px; }
 .quiz-location-name input { width:100%; min-width:0; }

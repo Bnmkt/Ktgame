@@ -11,8 +11,8 @@
 .quiz-image-workspace { width:100%; min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
 .quiz-image-workspace-body { position:relative; width:100%; min-width:0; }
 .quiz-image-interactive { width:100%; min-width:0; margin-inline:auto; display:flex; flex-direction:column; gap:5px; }
-.quiz-image-interactive .quiz-image-tools { margin:0; gap:5px; font-size:12px; }
-.quiz-image-interactive .quiz-image-tools button { min-height:32px; padding:4px 9px; }
+.quiz-image-tools { margin:0; gap:5px; font-size:12px; }
+.quiz-image-tools button { min-height:32px; padding:4px 9px; }
 .quiz-image-pan-viewport { position:relative; overflow:hidden; touch-action:none; line-height:0; border-radius:8px; cursor:grab; }
 .quiz-image-plane { width:100%; flex:none; transform-origin:center; }
 .quiz-image-plane .quiz-location-canvas { width:100%; }
@@ -29,8 +29,8 @@
 .quiz-recognition-editor-row span { flex:1; min-width:0; overflow-wrap:anywhere; }
 .quiz-visual-answer { min-width:0; display:flex; flex-direction:column; gap:8px; }
 .quiz-visual-answer .quiz-answer-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.quiz-arena.quiz-stage .quiz-visual-answer { grid-row:2; min-height:0; overflow:auto; }
-.quiz-arena.quiz-stage .quiz-location-answer { overflow:auto; justify-content:flex-start; }
+.quiz-arena.quiz-stage .quiz-visual-answer { min-width:0; }
+
 
 
 .quiz-image-pan-viewport { height:clamp(180px,38dvh,480px); min-height:0; flex:none; display:flex; align-items:center; background:var(--site-card); }
@@ -39,3 +39,7 @@
 .quiz-image-workspace-body { flex:none; }
 
 .quiz-image-workspace-shell { width:100%; min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
+
+.quiz-image-control-panel { width:100%; box-sizing:border-box; flex:none; padding:10px; border:1px solid var(--site-border); border-radius:10px; background:var(--site-surface); }
+.quiz-image-control-panel:empty { display:none; }
+.quiz-image-workspace-shell > .quiz-image-open { align-self:flex-end; flex:none; }

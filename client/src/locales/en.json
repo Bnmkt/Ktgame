@@ -5851,5 +5851,7 @@
   "Utiliser l’énoncé proposé": "Use suggested question",
   "Placer au centre": "Place at center",
   "Double-clique sur l’image ou utilise Placer au centre pour poser le repère.": "Double-click the image or use Place at center to set the marker.",
-  "Molette ou pincement pour zoomer ; glisser avec le bouton gauche ou droit pour déplacer.": "Scroll or pinch to zoom; hold the left or right button and drag to pan."
+  "Molette ou pincement pour zoomer ; glisser avec le bouton gauche ou droit pour déplacer.": "Scroll or pinch to zoom; hold the left or right button and drag to pan.",
+  "Clique sur l’image ou utilise Placer au centre pour poser le repère.": "Click the image or use Place at center to set the marker.",
+  "Molette ou pincement pour zoomer ; clic droit maintenu ou glissement tactile pour déplacer.": "Scroll or pinch to zoom; hold the right mouse button or swipe to pan."
 }

@@ -1,20 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Dialog } from "../../components/common/Dialog.jsx";
 import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { useQuizImageClock } from "./QuizImageZoom.jsx";
 import "./quiz-image-zoom.css";
 
-export function QuizImageWorkspace({children,overlay}) {
+const ImageControlsContext=createContext(null);
+
+export function QuizImageWorkspace({children,overlay,navigation}) {
   const {t}=useLocale(),clock=useQuizImageClock();
-  const [expanded,setExpanded]=useState(false);
+  const [expanded,setExpanded]=useState(false),[controls,setControls]=useState(null);
   useEffect(()=>setExpanded(false),[clock?.questionId]);
-  const body=<div className="quiz-image-workspace" data-quiz-expanded={expanded}>
+  const body=<ImageControlsContext.Provider value={controls}><div className="quiz-image-workspace" data-quiz-expanded={expanded}>
+    <div className="quiz-image-control-panel">{navigation}<div ref={setControls}/></div>
     <div className="quiz-image-workspace-body">{children}{overlay&&<div className="quiz-image-response">{overlay}</div>}</div>
-  </div>;
-  return <div className="quiz-image-workspace-shell">{expanded?<Dialog title={t("Image agrandie")} className="quiz-image-dialog quiz-image-workspace-dialog" layerClassName="quiz-image-layer" onClose={()=>setExpanded(false)}>{clock?.deadline!=null&&<span className="quiz-image-time" role="timer">{t("Temps restant")} : {Math.max(0,Math.ceil((clock.deadline-clock.now)/1000))} s</span>}{body}</Dialog>:body}<button type="button" className="quiz-image-open" onClick={()=>setExpanded(true)}>{t("Agrandir l’image")}</button></div>;
+  </div></ImageControlsContext.Provider>;
+  return <div className="quiz-image-workspace-shell"><button type="button" className="quiz-image-open" onClick={()=>setExpanded(true)}>{t("Agrandir l’image")}</button>{expanded?<Dialog title={t("Image agrandie")} className="quiz-image-dialog quiz-image-workspace-dialog" layerClassName="quiz-image-layer" onClose={()=>setExpanded(false)}>{clock?.deadline!=null&&<span className="quiz-image-time" role="timer">{t("Temps restant")} : {Math.max(0,Math.ceil((clock.deadline-clock.now)/1000))} s</span>}{body}</Dialog>:body}</div>;
 }
 
 export function QuizImageViewport({children,onPoint,disabled=false,aspect=1}) {
+  const controls=useContext(ImageControlsContext);
   const {t}=useLocale(),viewport=useRef(null),plane=useRef(null),pointers=useRef(new Map()),gesture=useRef(null),live=useRef({scale:1,x:0,y:0});
   const [view,setView]=useState(live.current);
   function apply(next){
@@ -31,7 +36,7 @@ export function QuizImageViewport({children,onPoint,disabled=false,aspect=1}) {
   function down(event){
     if(![0,2].includes(event.button)||event.target.closest("button,input,textarea,select"))return;
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);
-    if(!pointers.current.size)gesture.current={x:event.clientX,y:event.clientY,moved:false,pinch:false,pan:true};
+    if(!pointers.current.size)gesture.current={x:event.clientX,y:event.clientY,moved:false,pinch:false,pan:event.button===2||event.pointerType==="touch",button:event.button};
     pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if(pointers.current.size>1)gesture.current.pinch=true;
     event.currentTarget.querySelector('svg[tabindex="0"]')?.focus({preventScroll:true});
@@ -47,8 +52,9 @@ export function QuizImageViewport({children,onPoint,disabled=false,aspect=1}) {
   }
   function release(event){
     if(!pointers.current.has(event.pointerId))return;
+    const g=gesture.current;
     pointers.current.delete(event.pointerId);
-    if(!pointers.current.size)gesture.current=null;
+    if(!pointers.current.size){if(g&&!g.moved&&!g.pinch&&g.button===0)place(event.clientX,event.clientY);gesture.current=null;}
   }
   function place(clientX,clientY){
     if(!onPoint||disabled)return;
@@ -56,12 +62,13 @@ export function QuizImageViewport({children,onPoint,disabled=false,aspect=1}) {
     if(x>=0&&x<=1&&y>=0&&y<=1)onPoint({x,y});
   }
   function cancel(event){pointers.current.delete(event.pointerId);if(!pointers.current.size)gesture.current=null;}
+  const toolbar=<div className="quiz-image-tools"><button type="button" aria-label={t("Réduire le zoom")} onClick={()=>zoom(view.scale/1.4)}>−</button><output aria-label={t("Niveau de zoom")}>{Math.round(view.scale*100)} %</output><button type="button" aria-label={t("Augmenter le zoom")} onClick={()=>zoom(view.scale*1.4)}>+</button><button type="button" onClick={()=>apply({scale:1,x:0,y:0})}>{t("Réinitialiser")}</button>{onPoint&&<button type="button" disabled={disabled} onClick={()=>{const box=viewport.current.getBoundingClientRect();place(box.left+box.width/2,box.top+box.height/2);}}>{t("Placer au centre")}</button>}</div>;
   return <div className="quiz-image-interactive" style={{"--quiz-location-aspect":aspect}}>
-    <div className="quiz-image-tools"><button type="button" aria-label={t("Réduire le zoom")} onClick={()=>zoom(view.scale/1.4)}>−</button><output aria-label={t("Niveau de zoom")}>{Math.round(view.scale*100)} %</output><button type="button" aria-label={t("Augmenter le zoom")} onClick={()=>zoom(view.scale*1.4)}>+</button><button type="button" onClick={()=>apply({scale:1,x:0,y:0})}>{t("Réinitialiser")}</button>{onPoint&&<button type="button" disabled={disabled} onClick={()=>{const box=viewport.current.getBoundingClientRect();place(box.left+box.width/2,box.top+box.height/2);}}>{t("Placer au centre")}</button>}</div>
-    <div className="quiz-image-pan-viewport" ref={viewport} role="group" tabIndex={0} aria-label={t("Image : zoom et déplacement")} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel} onContextMenu={event=>event.preventDefault()} onDoubleClick={event=>{if(event.button===0&&!event.target.closest("button"))place(event.clientX,event.clientY);}} onKeyDown={event=>{if(["+","=","-"].includes(event.key)){event.preventDefault();zoom(view.scale*(event.key==="-"?1/1.4:1.4));}}}>
+    {controls?createPortal(toolbar,controls):toolbar}
+    <div className="quiz-image-pan-viewport" ref={viewport} role="group" tabIndex={0} aria-label={t("Image : zoom et déplacement")} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel} onContextMenu={event=>event.preventDefault()} onKeyDown={event=>{if(["+","=","-"].includes(event.key)){event.preventDefault();zoom(view.scale*(event.key==="-"?1/1.4:1.4));}}}>
       <div className="quiz-image-plane" ref={plane} style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>{children}</div>
     </div>
-    {onPoint&&<small>{t("Double-clique sur l’image ou utilise Placer au centre pour poser le repère.")}</small>}
-    <small>{t("Molette ou pincement pour zoomer ; glisser avec le bouton gauche ou droit pour déplacer.")}</small>
+    {onPoint&&<small>{t("Clique sur l’image ou utilise Placer au centre pour poser le repère.")}</small>}
+    <small>{t("Molette ou pincement pour zoomer ; clic droit maintenu ou glissement tactile pour déplacer.")}</small>
   </div>;
 }

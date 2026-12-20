@@ -41,7 +41,7 @@ export function QuizLocationAnswer({ question, value, onChange, disabled }) {
   return <section className="quiz-location-answer" aria-label="Localisation" data-quiz-identifying={recognition&&!map}>
     {question.format==="locate" && <div className="quiz-location-tabs"><button type="button" className={!map?"":"secondary"} aria-pressed={!map} onClick={()=>setMap(false)}>{recognition?"1 · Nom du jeu":"Voir l’image"}</button><button type="button" className={map?"":"secondary"} aria-pressed={map} disabled={recognition&&!value?.text?.trim()&&!disabled} onClick={()=>setMap(true)}>{recognition?"2 · Emplacement":"Placer sur la carte"}</button></div>}
     {map ? <QuizImageWorkspace><QuizLocationCanvas key={quizLocationMedia(question)} mediaId={quizLocationMedia(question)} point={point} onPoint={next=>onChange?.(recognition?{text:value?.text??"",...next}:next)} disabled={disabled}/></QuizImageWorkspace> : <QuizRecognitionImages question={question} overlay={recognition&&<label className="quiz-location-name">Nom du jeu<input aria-label="Nom du jeu" maxLength={1500} disabled={disabled} value={value?.text??""} onChange={event=>onChange?.({...point,text:event.target.value})} autoComplete="off" placeholder="Quel est ce jeu ?"/></label>}/>}
-    <small>{map?"Double-clique pour placer le repère. Au clavier : flèches, Maj pour un déplacement plus grand.":recognition?"Indique le nom du jeu, puis situe cet endroit sur la carte. Les deux réponses sont modifiables jusqu’à la fin du temps.":"Reconnais le lieu, puis place ton repère sur la carte."}</small>
+    <small>{map?"Clique pour placer le repère. Au clavier : flèches, Maj pour un déplacement plus grand.":recognition?"Indique le nom du jeu, puis situe cet endroit sur la carte. Les deux réponses sont modifiables jusqu’à la fin du temps.":"Reconnais le lieu, puis place ton repère sur la carte."}</small>
   </section>;
 }
 
@@ -60,7 +60,7 @@ export function QuizLocationRegionEditor({ question, onChange }) {
   }
   return <fieldset className="quiz-location-region"><legend>Zone attendue</legend>
     <label>Forme de la zone<select value={type} onChange={event=>{setType(event.target.value);setPoints([]);onChange({...solution,region:null});}}><option value="rectangle">Carré / rectangle</option><option value="circle">Cercle</option><option value="polygon">Polygone</option></select></label>
-    <p>{type==="rectangle"?"Double-clique sur deux coins opposés du rectangle.":type==="circle"?"Double-clique sur le centre, puis le bord du cercle.":"Double-clique sur les sommets dans l’ordre (3 à 64). Le contour se ferme automatiquement."}</p>
+    <p>{type==="rectangle"?"Clique sur deux coins opposés du rectangle.":type==="circle"?"Clique sur le centre, puis le bord du cercle.":"Clique sur les sommets dans l’ordre (3 à 64). Le contour se ferme automatiquement."}</p>
     {quizLocationMedia(question) && <QuizLocationCanvas mediaId={quizLocationMedia(question)} label="Dessiner la zone" point={points.at(-1)} region={solution.region} falloff={solution.falloff} onPoint={draw} onDimensions={ratio=>{if(ratio!==aspect)onChange({...solution,aspect:ratio});}}/>}
     <p className="quiz-location-region-key">{t("Zone verte : précision maximale. Zone dorée : points partiels jusqu’au bord extérieur. Au-delà : zéro point de localisation.")}</p>
     <div className="actions"><button type="button" className="secondary" onClick={()=>{setPoints([]);onChange({...solution,region:null});}}>Recommencer la zone</button>{type==="polygon"&&points.length>0&&<button type="button" className="secondary" onClick={()=>{const next=points.slice(0,-1);setPoints(next);onChange({...solution,region:next.length?{type,points:next}:null});}}>Retirer le dernier point</button>}</div>
@@ -89,8 +89,7 @@ export function QuizLocationResults({ session }) {
 export function QuizRecognitionImages({question,overlay}) {
   const {t}=useLocale(),images=quizRecognitionMedia(question),[index,setIndex]=useState(0);
   const selected=Math.min(index,Math.max(0,images.length-1));
-  return <QuizImageWorkspace overlay={overlay}><div className="quiz-recognition-gallery">
-    {images.length>1&&<div className="quiz-recognition-navigation" aria-label={t("Images à reconnaître")}>{images.map((id,i)=><button type="button" key={id} aria-pressed={i===selected} onClick={()=>setIndex(i)}>{t("Image")} {i+1}</button>)}</div>}
+  return <QuizImageWorkspace overlay={overlay} navigation={images.length>1&&<div className="quiz-recognition-navigation" aria-label={t("Images à reconnaître")}>{images.map((id,i)=><button type="button" key={id} aria-pressed={i===selected} onClick={()=>setIndex(i)}>{t("Image")} {i+1}</button>)}</div>}><div className="quiz-recognition-gallery">
     {images[selected]&&<QuizLocationCanvas mediaId={images[selected]} label={t("Image à reconnaître")}/>}
   </div></QuizImageWorkspace>;
 }
