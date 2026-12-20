@@ -1,0 +1,21 @@
+.quiz-career-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.quiz-career-heading a { color:var(--site-text); text-decoration:none; }
+.quiz-career-heading a:hover { color:var(--site-primary); }
+.quiz-career-totals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0 22px; }
+.quiz-career-totals div { min-width:0; padding:12px; border-left:2px solid var(--site-primary); }
+.quiz-career-totals dt { color:var(--site-muted); }
+.quiz-career-totals dd { margin:4px 0 0; font-size:clamp(20px,3vw,34px); font-weight:800; color:var(--site-primary); overflow-wrap:anywhere; }
+.quiz-career-switch { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.quiz-career-scale { display:flex; justify-content:space-between; color:var(--site-muted); font-size:12px; margin:0 12px 6px; }
+.quiz-career-bars { display:grid; gap:6px; list-style:none; padding:0; margin:0; max-height:360px; overflow-y:auto; }
+.quiz-career-bars .quiz-career-bar { width:100%; min-height:48px; display:grid; grid-template-columns:minmax(90px,1fr) minmax(60px,3fr) minmax(36px,auto); align-items:center; gap:12px; padding:10px 12px; border:1px solid transparent; background:transparent; color:var(--site-text); box-shadow:none; text-align:left; border-radius:10px; }
+.quiz-career-bar-label { overflow-wrap:anywhere; }
+.quiz-career-bar-track { display:block; height:18px; border-radius:5px; background:var(--site-raised); overflow:hidden; }
+.quiz-career-bar-track > span { display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,color-mix(in srgb,var(--site-primary) 55%,var(--site-surface)),var(--site-primary)); transition:width .25s ease; }
+.quiz-career-bar strong { text-align:right; font-variant-numeric:tabular-nums; }
+.quiz-career-bar[data-quiz-highlighted=true] { border-color:var(--site-primary); background:var(--site-card); }
+.quiz-career-bar:focus-visible { outline:2px solid var(--site-primary); outline-offset:-2px; }
+.quiz-career-detail { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; min-height:24px; padding:14px 12px; margin:12px 0; border-radius:10px; background:var(--site-raised); }
+.quiz-career-empty { padding:18px 0; }
+@media(max-width:550px) { .quiz-career-totals { gap:4px; }.quiz-career-totals div { padding:8px; }.quiz-career-bars .quiz-career-bar { grid-template-columns:minmax(75px,1fr) minmax(45px,1.5fr) auto; gap:8px; padding:10px 6px; font-size:13px; } }
+@media(prefers-reduced-motion:reduce) { .quiz-career-bar-track > span { transition:none; } }
