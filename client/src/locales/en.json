@@ -5848,5 +5848,8 @@
   "Les autres parties regroupent les parties sans victoire.": "Other games include games without a victory.",
   "Joue une partie pour commencer à remplir ton graphique par thème.": "Play a game to start filling your topic chart.",
   "L’XP et les maîtrises sont attribuées à la fin de la partie. Un abandon ne donne pas de récompense.": "XP and mastery are awarded at the end of the game. Leaving a game gives no reward.",
-  "Utiliser l’énoncé proposé": "Use suggested question"
+  "Utiliser l’énoncé proposé": "Use suggested question",
+  "Placer au centre": "Place at center",
+  "Double-clique sur l’image ou utilise Placer au centre pour poser le repère.": "Double-click the image or use Place at center to set the marker.",
+  "Molette ou pincement pour zoomer ; glisser avec le bouton gauche ou droit pour déplacer.": "Scroll or pinch to zoom; hold the left or right button and drag to pan."
 }

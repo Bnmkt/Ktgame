@@ -1,5 +1,7 @@
+import { quizPresentationTiming } from "./presentation-timing.js";
 const duration = value => Math.max(0, Number(value) || 0);
 export function quizDurationEstimate(configuration, presentation = configuration?.presentation) {
+  presentation = quizPresentationTiming(presentation);
   const rules = configuration?.rules ?? {}, options = configuration?.options ?? {};
   const total = rules.totalQuestions ?? options.totalQuestions ?? 0, rounds = rules.rounds ?? options.rounds ?? 1;
   const formats = options.formats ?? Object.keys(rules.durations ?? {});

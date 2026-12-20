@@ -23,7 +23,7 @@ export function createQuizAudio(getPreferences, assets = {}, settings = {}) {
     audio.onended = finish; audio.onerror = () => release(true);
     nodes.add(audio); audio.play().catch(() => release(true)); return audio;
   }
-  function volume(channel) { const p = getPreferences(); return p.muted || document.hidden ? 0 : p.master * (p[channel] ?? 1); }
+  function volume(channel) { const p = getPreferences(); return p.muted || document.hidden || channel === "announcer" && !p.speech ? 0 : p.master * (p[channel] ?? 1); }
   function tone(frequency, at, duration, channel = "effects", type = "sine", gain = .12) {
     if (!context || disposed) return;
     const oscillator = context.createOscillator(), envelope = context.createGain();
@@ -33,7 +33,7 @@ export function createQuizAudio(getPreferences, assets = {}, settings = {}) {
     oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); nodes.delete(oscillator); };
     oscillator.start(at); oscillator.stop(at + duration + .02);
   }
-  function sync() { if (!context) return; for (const [key, node] of Object.entries(channels)) node.gain.setTargetAtTime(volume(key) * (key === "music" && ducked ? .25 : 1), context.currentTime, .15); if (sample) sample.volume = volume("music") * options(sample.quizKey).volume * (ducked ? .25 : 1); for (const node of nodes) if (node.pause) node.volume = volume(node.quizChannel ?? "effects") * options(node.quizKey).volume * (node.quizChannel === "music" && ducked ? .25 : 1); }
+  function sync() { if (!volume("announcer") || !getPreferences().speech) { window.speechSynthesis?.cancel(); ducked = false; } if (context) for (const [key, node] of Object.entries(channels)) { const level=volume(key) * (key === "music" && ducked ? .25 : 1); node.gain.cancelScheduledValues(context.currentTime); node.gain.setValueAtTime(level, context.currentTime); } if (sample) sample.volume = volume("music") * options(sample.quizKey).volume * (ducked ? .25 : 1); for (const node of nodes) if (node.pause) node.volume = volume(node.quizChannel ?? "effects") * options(node.quizKey).volume * (node.quizChannel === "music" && ducked ? .25 : 1); }
   function unlock() {
     if (disposed) return;
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -79,7 +79,7 @@ export function createQuizAudio(getPreferences, assets = {}, settings = {}) {
     cue(id);
   }
   function announce(text, id) {
-    const p = getPreferences(); if (!p.speech || p.muted || document.hidden || !options(`voice-${id}`).enabled) return;
+    const p = getPreferences(); if (disposed || !p.speech || !volume("announcer") || document.hidden || !options(`voice-${id}`).enabled) return;
     const custom = assets[`voice-${id}`];
     if (custom) { ducked = true; sync(); const done = () => { ducked = false; sync(); }; media(`voice-${id}`, "announcer", done, done); return; }
     if (!window.speechSynthesis) return;

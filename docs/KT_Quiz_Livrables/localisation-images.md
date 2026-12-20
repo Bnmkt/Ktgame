@@ -24,10 +24,14 @@ Les formats Reconnaissance visuelle et Image à localiser acceptent une image pr
 
 La molette, le pincement tactile et les boutons règlent le zoom. Glisser une image agrandie déplace la vue. Le champ du titre reste superposé et conserve sa valeur lors du changement d’image, de l’ouverture et de la fermeture du grand affichage. Le chronomètre continue et la réponse est enregistrée par le canal habituel. Échap ferme le grand affichage et restitue le focus ; un changement de question le ferme automatiquement.
 
-Pour le pointage, cliquer place le repère selon les coordonnées de l’image, même agrandie. Un déplacement de la vue ou un pincement ne soumet pas de repère. Les commandes clavier existantes restent disponibles.
+Pour le pointage, un double-clic ou le bouton « Placer au centre » pose le repère selon les coordonnées de l’image, même agrandie. Un simple clic ne modifie pas la réponse. Un déplacement de la vue ou un pincement ne soumet pas de repère. Les commandes clavier existantes restent disponibles.
 
 Dans l’éditeur, la zone verte indique la précision maximale. Son contour étendu matérialise la distance jusqu’à zéro point : cette zone comprend les points partiels. Le calcul tient compte des proportions réelles et fonctionne avec les rectangles, cercles et polygones. Cette aide n’est pas transmise aux joueurs pendant la réponse. Le barème est inchangé.
 
 Aucune migration de base de données ni nouvelle route : le champ facultatif `recognitionMediaIds` complète les objets question existants. Les médias supplémentaires sont validés par le serveur. Les anciennes questions restent compatibles.
 
 Validation : 133 tests Quiz réussis et compilation de production réussie. Parcours navigateur sur serveur isolé avec Ghostery : galerie, panorama, champ superposé, molette, déplacement sans réponse accidentelle, coordonnées après zoom, conservation après rechargement, chronomètre et fermeture automatique ; contrôles sur ordinateur, tablette et mobile. Le parcours des interactions existantes reste validé.
+
+## Zone de consultation et commandes
+
+La hauteur de consultation est bornée selon l’écran, indépendamment des dimensions de l’image. Les commandes de zoom et de placement restent à l’extérieur de la photo, ainsi que le champ de réponse. Les images gardent leurs proportions ; on déplace la vue avec le bouton gauche ou droit enfoncé, ou au toucher. Le placement au centre est également utilisable au clavier et sur mobile. Les coordonnées restent normalisées par rapport à l’image entière, après zoom, déplacement et redimensionnement.

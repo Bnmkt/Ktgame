@@ -11,7 +11,7 @@ export function quizScene(room, now) {
   else if (["cancelled", "closed"].includes(room.status)) { id = room.status; end = null; }
   else if (session) { id = session.phase; start = session.phaseStartedAt ?? session.createdAt ?? session.startedAt ?? now; end = session.until; }
   const progress = end > start ? Math.max(0, Math.min(1, (now - start) / (end - start))) : 1;
-  const step = id === "intro" ? openingSteps.filter(([at]) => progress >= at).at(-1) : null;
+  const step = id === "intro" ? room.presentation?.compactTransitions ? [0,"launch","Que la partie commence !"] : openingSteps.filter(([at]) => progress >= at).at(-1) : null;
   const labels = { waiting: "La partie se prépare", "round-intro": `Manche ${room.round}`, draft: "Préparez vos pouvoirs", preparation: "À vous de jouer vos cartes", "question-intro": "Voici votre question", answer: "À vous de répondre", locked: "Les réponses sont verrouillées", validation: session?.validationMode === "players" ? "Validation par les joueurs" : "Validation par l’hôte", adjustment: "Ajustement du classement", correction: "La bonne réponse était…", summary: "Fin de manche", theme: "À vous de choisir", finale: "Et le grand vainqueur est…", results: "Les résultats", cancelled: "Partie annulée", closed: "Salon fermé" };
   return { id, start, end, remaining: Math.max(0, Math.ceil((end - now) / 1000)), progress, step: step?.[1], label: step?.[2] ?? labels[id] ?? "KT Quiz", key: `${room.id}:${session?.id ?? room.round}:${id}:${start}` };
 }

@@ -9,7 +9,7 @@ const categories = [{ id: "a", name: "Science", enabled: true }];
 const questions = [0, 1].map(i => ({ id: `q${i}`, revision: 1, status: "published", format: "boolean", categoryId: "a", prompt: "Une question", solution: { value: true }, options: [], points: 10, difficulty: "easy", explanation: "PRIVATE_EXPLANATION", source: "PRIVATE_SOURCE", verifiedAt: "2026-12-15", authorId: "fixture" }));
 const context = { questionVersion: id => questions.find(q => q.id === id) };
 for (const count of [2, 4, 8, 16]) test(`collective scenes retain full answer time, private correction and persisted resume for ${count} players`, () => {
-  const settings = { presentation: normalizeQuizPresentation(), rules: normalizeQuizRules({ powersEnabled: false, totalQuestions: 2, rounds: 2, preparationMs: 1000, correctionMs: 1000, durations: { boolean: 5000 } }) };
+  const settings = { presentation: normalizeQuizPresentation({compactTransitions:false}), rules: normalizeQuizRules({ powersEnabled: false, totalQuestions: 2, rounds: 2, preparationMs: 1000, correctionMs: 1000, durations: { boolean: 5000 } }) };
   let room = createQuizRoom({ user: { id: "p0", pseudo: "Host" }, input: { capacity: count, themes: ["a"], formats: ["boolean"], totalQuestions: 2, rounds: 2 }, settings, questions, categories, now: 0 });
   for (let i = 1; i < count; i++) room.players.push(createQuizPlayer({ id: `p${i}`, pseudo: `Player ${i}` }));
   room.players.forEach(p => { p.connected = true; p.ready = true; }); room.offlineSince = null;
@@ -46,4 +46,14 @@ test("presentation settings validate durations and asset references without rewr
   assert.equal(lights.projectorCount, 8); assert.deepEqual(lights.lightColors, ["#FFD276", "#175CFF"]);
   const db = createQuizStore(":memory:");
   try { const config = db.updateSettings({ presentation: { introMs: 12000, preset: "christmas" } }, "admin"); assert.equal(config.presentation.introMs, 12000); assert.equal(db.settings().presentation.preset, "christmas"); } finally { db.close(); }
+});
+
+test("compact transitions combine opening and round announcements without shortening answers", () => {
+ const settings={presentation:normalizeQuizPresentation(),rules:normalizeQuizRules({powersEnabled:false,totalQuestions:2,rounds:2,correctionMs:1000,durations:{boolean:5000}})};
+ let room=createQuizRoom({user:{id:"p0",pseudo:"Host"},input:{themes:["a"],formats:["boolean"],totalQuestions:2,rounds:2},settings,questions,categories,now:0});
+ room.players.push(createQuizPlayer({id:"p1",pseudo:"Player"}));room.players.forEach(p=>{p.connected=true;p.ready=true;});room.offlineSince=null;
+ room=startQuizRoom(room,settings,questions,categories,0,context);assert.equal(room.until,3000);
+ const phases=new Set();
+ for(let now=0;now<60000&&room.status==="playing";now+=100){room=advanceQuizRoom(room,now,context);phases.add(room.session?.phase??room.phase);if(room.session?.phase==="answer")assert.equal(room.session.collectiveDeadline-room.session.startedAt,5000);}
+ assert.equal(room.status,"finished");assert.equal(room.history.length,2);assert(!phases.has("round-intro"));assert(!phases.has("question-intro"));
 });

@@ -18,7 +18,7 @@
 .quiz-image-plane .quiz-location-canvas { width:100%; }
 .quiz-image-pan-viewport:focus-visible { outline:2px solid var(--site-primary); outline-offset:3px; }
 .quiz-image-interactive > small { line-height:1.4; font-size:11px; color:var(--site-muted); }
-.quiz-image-response { position:absolute; z-index:3; bottom:34px; left:50%; transform:translateX(-50%); width:min(480px,calc(100% - 24px)); padding:8px 12px; border-radius:10px; border:1px solid var(--site-primary); background:color-mix(in srgb,var(--site-surface) 94%,transparent); color:var(--site-text); }
+.quiz-image-response { position:relative; width:min(480px,100%); box-sizing:border-box; margin:10px auto 0; padding:8px 12px; border-radius:10px; border:1px solid var(--site-primary); background:color-mix(in srgb,var(--site-surface) 94%,transparent); color:var(--site-text); }
 .quiz-image-response input { min-height:44px; background:var(--site-card); color:var(--site-text); }
 .quiz-image-workspace-dialog.casino-dialog { width:98vw; max-width:1600px; max-height:98dvh; }
 .quiz-image-time { display:block; font-variant-numeric:tabular-nums; margin-bottom:8px; }
@@ -31,9 +31,11 @@
 .quiz-visual-answer .quiz-answer-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .quiz-arena.quiz-stage .quiz-visual-answer { grid-row:2; min-height:0; overflow:auto; }
 .quiz-arena.quiz-stage .quiz-location-answer { overflow:auto; justify-content:flex-start; }
-@media(max-width:700px){.quiz-image-response { bottom:40px; }}
 
-.quiz-image-pan-viewport { min-height:220px; flex:none; display:flex; align-items:center; background:var(--site-card); }
-@media(max-width:700px){.quiz-image-pan-viewport { min-height:260px; }}
+
+.quiz-image-pan-viewport { height:clamp(180px,38dvh,480px); min-height:0; flex:none; display:flex; align-items:center; background:var(--site-card); }
+.quiz-image-workspace-dialog .quiz-image-pan-viewport { height:clamp(160px,48dvh,640px); }
+.quiz-image-pan-viewport:active { cursor:grabbing; }
+.quiz-image-workspace-body { flex:none; }
 
 .quiz-image-workspace-shell { width:100%; min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px; }

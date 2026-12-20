@@ -26,10 +26,12 @@ export function QuizImageViewport({children,onPoint,disabled=false,aspect=1}) {
   const wheel=useRef(null);
   wheel.current=event=>{event.preventDefault();const box=viewport.current.getBoundingClientRect();zoom(live.current.scale*Math.exp(-event.deltaY*.002),{x:event.clientX-box.left-box.width/2,y:event.clientY-box.top-box.height/2});};
   useEffect(()=>{const el=viewport.current,handler=e=>wheel.current(e);el.addEventListener("wheel",handler,{passive:false});return()=>el.removeEventListener("wheel",handler);},[]);
+  const resize=useRef(null);resize.current=()=>apply(live.current);
+  useEffect(()=>{const observer=new ResizeObserver(()=>resize.current());observer.observe(viewport.current);observer.observe(plane.current);return()=>observer.disconnect();},[]);
   function down(event){
-    if(event.button!==0||event.target.closest("button,input,textarea,select"))return;
+    if(![0,2].includes(event.button)||event.target.closest("button,input,textarea,select"))return;
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);
-    if(!pointers.current.size)gesture.current={x:event.clientX,y:event.clientY,moved:false,pinch:false,pan:live.current.scale>1};
+    if(!pointers.current.size)gesture.current={x:event.clientX,y:event.clientY,moved:false,pinch:false,pan:true};
     pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if(pointers.current.size>1)gesture.current.pinch=true;
     event.currentTarget.querySelector('svg[tabindex="0"]')?.focus({preventScroll:true});
@@ -45,18 +47,21 @@ export function QuizImageViewport({children,onPoint,disabled=false,aspect=1}) {
   }
   function release(event){
     if(!pointers.current.has(event.pointerId))return;
-    const g=gesture.current;pointers.current.delete(event.pointerId);
-    if(!pointers.current.size){
-      if(!g.pinch&&!(g.pan&&g.moved)&&onPoint&&!disabled){const box=plane.current.getBoundingClientRect();const x=(event.clientX-box.left)/box.width,y=(event.clientY-box.top)/box.height;if(x>=0&&x<=1&&y>=0&&y<=1)onPoint({x,y});}
-      gesture.current=null;
-    }
+    pointers.current.delete(event.pointerId);
+    if(!pointers.current.size)gesture.current=null;
+  }
+  function place(clientX,clientY){
+    if(!onPoint||disabled)return;
+    const box=plane.current.getBoundingClientRect(),x=(clientX-box.left)/box.width,y=(clientY-box.top)/box.height;
+    if(x>=0&&x<=1&&y>=0&&y<=1)onPoint({x,y});
   }
   function cancel(event){pointers.current.delete(event.pointerId);if(!pointers.current.size)gesture.current=null;}
   return <div className="quiz-image-interactive" style={{"--quiz-location-aspect":aspect}}>
-    <div className="quiz-image-tools"><button type="button" aria-label={t("Réduire le zoom")} onClick={()=>zoom(view.scale/1.4)}>−</button><output aria-label={t("Niveau de zoom")}>{Math.round(view.scale*100)} %</output><button type="button" aria-label={t("Augmenter le zoom")} onClick={()=>zoom(view.scale*1.4)}>+</button><button type="button" onClick={()=>apply({scale:1,x:0,y:0})}>{t("Réinitialiser")}</button></div>
-    <div className="quiz-image-pan-viewport" ref={viewport} role="group" tabIndex={0} aria-label={t("Image : zoom et déplacement")} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel} onDoubleClick={()=>apply({scale:1,x:0,y:0})} onKeyDown={event=>{if(["+","=","-"].includes(event.key)){event.preventDefault();zoom(view.scale*(event.key==="-"?1/1.4:1.4));}}}>
+    <div className="quiz-image-tools"><button type="button" aria-label={t("Réduire le zoom")} onClick={()=>zoom(view.scale/1.4)}>−</button><output aria-label={t("Niveau de zoom")}>{Math.round(view.scale*100)} %</output><button type="button" aria-label={t("Augmenter le zoom")} onClick={()=>zoom(view.scale*1.4)}>+</button><button type="button" onClick={()=>apply({scale:1,x:0,y:0})}>{t("Réinitialiser")}</button>{onPoint&&<button type="button" disabled={disabled} onClick={()=>{const box=viewport.current.getBoundingClientRect();place(box.left+box.width/2,box.top+box.height/2);}}>{t("Placer au centre")}</button>}</div>
+    <div className="quiz-image-pan-viewport" ref={viewport} role="group" tabIndex={0} aria-label={t("Image : zoom et déplacement")} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel} onContextMenu={event=>event.preventDefault()} onDoubleClick={event=>{if(event.button===0&&!event.target.closest("button"))place(event.clientX,event.clientY);}} onKeyDown={event=>{if(["+","=","-"].includes(event.key)){event.preventDefault();zoom(view.scale*(event.key==="-"?1/1.4:1.4));}}}>
       <div className="quiz-image-plane" ref={plane} style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>{children}</div>
     </div>
-    <small>{t("Molette ou pincement pour zoomer ; glisser pour déplacer l’image agrandie.")}</small>
+    {onPoint&&<small>{t("Double-clique sur l’image ou utilise Placer au centre pour poser le repère.")}</small>}
+    <small>{t("Molette ou pincement pour zoomer ; glisser avec le bouton gauche ou droit pour déplacer.")}</small>
   </div>;
 }

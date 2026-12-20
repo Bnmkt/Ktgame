@@ -1,3 +1,4 @@
+import { quizPresentationTiming } from "../../../client/src/features/quiz/presentation-timing.js";
 import { quizRepetitionPlan, requireQuizRepetition, compareQuizRepetition } from "./repetition.js";
 import { quizPausePolicy, quizRequestPause, quizBeginPause, quizAdvancePause, quizResumePause } from "./pauses.js";
 import { quizReturnToLobby } from "./comfort.js";
@@ -135,7 +136,7 @@ function beginRound(room, themeId, at, context) {
   for (const player of room.players) { player.roundScore = 0; player.roundElapsedMs = 0; player.roundAppearances = 0; }
   if (!room.roundQuestions.length) { room.summaries.push({ round: room.roundIndex + 1, themeId, skipped: true, players: [] }); return nextRound(room, at, context); }
   room.doubleIndices = room.options.doubleMethod === "random" ? [sampleQuiz(room.roundQuestions.map((_, i) => i), 1, context.random)[0]] : room.options.doubleMethod === "last" ? [room.roundQuestions.length - 1] : room.options.doubleMethod === "every" ? room.roundQuestions.map((_, i) => i).filter(i => (room.completedQuestions + i + 1) % room.options.doubleEvery === 0) : [];
-  if (room.presentation) { enterQuizScene(room, "round-intro", at, room.presentation.roundIntroMs); return; }
+  if (room.presentation?.roundIntroMs > 0) { enterQuizScene(room, "round-intro", at, room.presentation.roundIntroMs); return; }
   openRound(room, at, context);
 }
 function openRound(room, at, context) {
@@ -213,12 +214,12 @@ export function startQuizRoom(previous, settings, questions, categories, now = D
   room.questionDrawVersion = 1;
   room.arbiterOrder = room.rules.validationMode === "players" ? sampleQuiz(active(room).map(player => player.id), active(room).length, context.random) : [];
   room.arbiterId = room.rules.validationMode === "players" ? room.arbiterOrder.find(id => id !== room.ownerId) ?? null : null;
-  if (settings.presentation?.enabled) room.presentation = normalizeQuizPresentation({ ...settings.presentation, preset: room.configuration?.scenePreset && room.configuration.scenePreset !== "inherit" ? room.configuration.scenePreset : settings.presentation.preset });
+  if (settings.presentation?.enabled) room.presentation = quizPresentationTiming(normalizeQuizPresentation({ ...settings.presentation, preset: room.configuration?.scenePreset && room.configuration.scenePreset !== "inherit" ? room.configuration.scenePreset : settings.presentation.preset }));
   room.roundSizes = distributeQuizQuestions(room.options.totalQuestions, room.options.rounds); room.history = []; room.summaries = [];
   const initialTheme = room.options.initialTheme === "random"
     ? tableQuestionDraw(room, room.options.themes.filter(id => room.reserve.some(row => row.themeIds.includes(id))), 1, "initial-theme", context)[0]
     : room.options.initialTheme;
-  if (room.presentation) { room.pendingTheme = initialTheme; enterQuizScene(room, "intro", now, room.presentation.introMs); }
+  if (room.presentation?.introMs > 0) { room.pendingTheme = initialTheme; enterQuizScene(room, "intro", now, room.presentation.introMs); }
   else beginRound(room, initialTheme, now, context);
   return room;
 }

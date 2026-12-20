@@ -1,11 +1,12 @@
+import { audioSettings, updateAudioSettings, audioDefaults } from "../../../utils/audio-settings.js";
 import { useEffect, useRef, useState } from "react";
 import { quizScene } from "./scene-machine.js";
-import { readQuizPreferences, saveQuizPreferences } from "./preferences.js";
+import { readQuizPreferences, saveQuizPreferences, quizPreferenceDefaults } from "./preferences.js";
 import { createQuizAudio } from "./audio-engine.js";
 import { preloadQuizAssets } from "./preload.js";
 import { quizAnnouncements } from "./audio-cues.js";
 export function useQuizPresentation(room, now) {
-  const [preferences, setPreferences] = useState(readQuizPreferences), ref = useRef(preferences), engine = useRef(null), previous = useRef("");
+  const [preferences, setPreferences] = useState(() => { const p=readQuizPreferences(),mix=audioSettings();return {...p,muted:p.muted||mix.muted||mix.master===0||p.master===0}; }), ref = useRef(preferences), engine = useRef(null), previous = useRef("");
   ref.current = preferences;
   const scene = quizScene(room, now);
   const assetKey = JSON.stringify([room?.presentation?.assets ?? {}, room?.presentation?.audio ?? {}]);
@@ -38,7 +39,16 @@ export function useQuizPresentation(room, now) {
   }, [leader, scene.id]);
   const points = room?.session?.me?.result?.delta;
   useEffect(() => { if (points > 0 && scene.id === "correction") engine.current?.cue("points", `${room?.session?.id}:points`); }, [scene.id, points]);
-  function update(patch) { setPreferences(value => { const next = { ...value, ...patch }; saveQuizPreferences(next); return next; }); }
+  useEffect(()=>{
+    if(ref.current.muted && !audioSettings().muted) updateAudioSettings({muted:true});
+    const sync=()=>{const p=readQuizPreferences(),mix=audioSettings();const next={...p,muted:mix.muted||mix.master===0};ref.current=next;saveQuizPreferences(next);setPreferences(next);engine.current?.sync();};
+    window.addEventListener("ktga-sounds-updated",sync);window.addEventListener("storage",sync);
+    return()=>{window.removeEventListener("ktga-sounds-updated",sync);window.removeEventListener("storage",sync);};
+  },[]);
+  function update(patch) {
+    const next={...ref.current,...patch,...(patch.muted===false&&ref.current.master===0?{master:quizPreferenceDefaults.master}:{})};ref.current=next;saveQuizPreferences(next);setPreferences(next);engine.current?.sync();
+    if(Object.hasOwn(patch,"muted")){const mix=audioSettings();updateAudioSettings({muted:patch.muted,...(!patch.muted&&mix.master===0?{master:audioDefaults.master}:{})});}
+  }
   useEffect(() => { engine.current?.sync(); }, [preferences]);
   return { scene, preferences, update, reactionCue: (...args) => engine.current?.reaction(...args), cue: (...args) => engine.current?.cue(...args) };
 }

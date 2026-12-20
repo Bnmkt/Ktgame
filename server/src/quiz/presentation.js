@@ -1,6 +1,6 @@
 import { quizSoundCatalog, quizSoundDefaults } from "../../../client/src/features/quiz/sound-catalog.js";
 export const defaultQuizPresentation = Object.freeze({
-  version: 1, enabled: true, introMs: 15000, roundIntroMs: 3000,
+  version: 1, enabled: true, compactTransitions: true, introMs: 15000, roundIntroMs: 3000,
   questionIntroMs: 2000, suspenseMs: 4000, roundResultsMs: 8000, finaleMs: 12000,
   preset: "classic", lightIntensity: 0.65, particles: 0.5,
   audio: {}, audioRevision: 0, assets: {}, announcements: true, showDifficulty: true,
@@ -15,7 +15,7 @@ export function normalizeQuizPresentation(input = {}, previous = defaultQuizPres
     if (!Number.isSafeInteger(input[key]) || input[key] < 0 || input[key] > 30000) throw Object.assign(new Error("Durée de mise en scène invalide."), { status: 400 });
     next[key] = input[key];
   }
-  for (const key of ["enabled", "announcements", "showDifficulty"]) if (input[key] !== undefined) {
+  for (const key of ["enabled", "announcements", "showDifficulty", "compactTransitions"]) if (input[key] !== undefined) {
     if (typeof input[key] !== "boolean") throw Object.assign(new Error("Option de mise en scène invalide."), { status: 400 });
     next[key] = input[key];
   }
