@@ -2,7 +2,7 @@ import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { QuizImageWorkspace, QuizImageViewport } from "./QuizImageWorkspace.jsx";
 import { useState } from "react";
 import { API_URL } from "../../api.js";
-import { quizLocationMedia, hasQuizRecognition, quizUnitPoint, quizLocationScale, quizLocationAccuracy, quizLocationIssue, quizLocationFalloffShape, quizRecognitionMedia } from "./quiz-location.js";
+import { quizLocationMedia, hasQuizRecognition, quizUnitPoint, quizLocationScale, quizLocationAccuracy, quizLocationIssue, quizLocationFalloffShape, quizRecognitionMedia, quizMarkerColour } from "./quiz-location.js";
 import "./quiz-location.css";
 
 function Zone({ region, aspect }) {
@@ -29,7 +29,12 @@ function QuizLocationImage({ mediaId, point, region, falloff, markers=[], select
         <Zone region={region} aspect={aspect}/>
         {point && <g className="quiz-location-pin"><ellipse cx={point.x} cy={point.y} rx={.012/scale.x} ry={.012/scale.y}/><path d={`M ${point.x-.025/scale.x} ${point.y} H ${point.x+.025/scale.x} M ${point.x} ${point.y-.025/scale.y} V ${point.y+.025/scale.y}`}/></g>}
       </svg>}
-      {loaded && markers.map(marker => <button key={marker.id} type="button" className="quiz-location-player-pin" data-quiz-location-player={marker.id} style={{left:`${marker.point.x*100}%`,top:`${marker.point.y*100}%`}} aria-label={`${marker.name} · ${marker.delta} pts`} title={`${marker.name} · ${marker.delta} pts`} aria-pressed={selectedPlayer===marker.id} onClick={()=>onSelectPlayer?.(marker.id)}>{marker.number}</button>)}
+      {loaded && markers.map(marker => {
+        const angle=marker.point.y<.15?180:marker.point.x<.07?90:marker.point.x>.93?-90:0;
+        return <button key={marker.id} type="button" className="quiz-location-player-pin" data-quiz-location-player={marker.id} style={{left:`${marker.point.x*100}%`,top:`${marker.point.y*100}%`,"--quiz-pin-colour":quizMarkerColour(marker.number),"--quiz-pin-angle":`${angle}deg`}} aria-label={`${marker.name} · ${marker.delta} pts`} title={`${marker.name} · ${marker.delta} pts`} aria-pressed={selectedPlayer===marker.id} onClick={()=>onSelectPlayer?.(marker.id)}>
+          <svg viewBox="0 0 40 52" aria-hidden="true"><path className="quiz-location-marker-shape" d="M20 52C17 43 2 32 2 20a18 18 0 1 1 36 0c0 12-15 23-18 32Z"/><circle className="quiz-location-marker-disc" cx="20" cy="20" r="12"/><text x="20" y="20" dy=".35em" textAnchor="middle" transform={`rotate(${-angle} 20 20)`}>{marker.number}</text><circle className="quiz-location-marker-tip" cx="20" cy="52" r="1.5"/></svg>
+        </button>;
+      })}
     </>}{children}
   </div></QuizImageViewport>;
 }
@@ -70,9 +75,9 @@ export function QuizLocationRegionEditor({ question, onChange }) {
   </fieldset>;
 }
 
-export function QuizLocationCorrection({ question, answer, markers=[], selectedPlayer, onSelectPlayer }) {
+export function QuizLocationCorrection({ question, answer, markers=[], selectedPlayer, onSelectPlayer, compact=false }) {
   if(!question.solution?.region)return null;
-  return <section className="quiz-location-correction" aria-label="Correction de localisation"><QuizImageWorkspace><QuizLocationCanvas mediaId={quizLocationMedia(question)} region={question.solution.region} point={markers.length?null:quizUnitPoint(answer)?answer:null} markers={markers} selectedPlayer={selectedPlayer} onSelectPlayer={onSelectPlayer} label="Zone attendue et repère"/></QuizImageWorkspace>{hasQuizRecognition(question) && <p>Nom proposé : {answer?.text || "Sans réponse"} · Nom attendu : {question.solution.reference}</p>}<p>Zone verte : réponse attendue.{quizUnitPoint(answer)?` Repère : ${Math.round(quizLocationAccuracy(question.solution,answer)*100)} % de précision.`:" Aucun repère enregistré."}</p></section>;
+  return <section className="quiz-location-correction" aria-label="Correction de localisation"><QuizImageWorkspace><QuizLocationCanvas mediaId={quizLocationMedia(question)} region={question.solution.region} point={markers.length?null:quizUnitPoint(answer)?answer:null} markers={markers} selectedPlayer={selectedPlayer} onSelectPlayer={onSelectPlayer} label="Zone attendue et repère"/></QuizImageWorkspace>{!compact && hasQuizRecognition(question) && <p>Nom proposé : {answer?.text || "Sans réponse"} · Nom attendu : {question.solution.reference}</p>}{!compact && <p>Zone verte : réponse attendue.{quizUnitPoint(answer)?` Repère : ${Math.round(quizLocationAccuracy(question.solution,answer)*100)} % de précision.`:" Aucun repère enregistré."}</p>}</section>;
 }
 
 export function QuizLocationResults({ session }) {

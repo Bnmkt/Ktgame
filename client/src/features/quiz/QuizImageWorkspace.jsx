@@ -67,7 +67,7 @@ export function QuizImageViewport({children,onPoint,disabled=false,aspect=1}) {
     {controls?createPortal(toolbar,controls):toolbar}
     <div className="quiz-image-pan-viewport" ref={viewport} role="group" tabIndex={0} aria-label={t("Image : zoom et déplacement")} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel} onContextMenuCapture={event=>{event.preventDefault();event.stopPropagation();}} onKeyDown={event=>{if(["+","=","-"].includes(event.key)){event.preventDefault();zoom(view.scale*(event.key==="-"?1/1.4:1.4));}}}>
       <div className="quiz-image-edges" aria-label={t("Déplacements possibles")}>{[["left",view.x<view.maxX-.5,"Voir plus à gauche","M15 5l-7 7 7 7"],["right",view.x>-view.maxX+.5,"Voir plus à droite","M9 5l7 7-7 7"],["top",view.y<view.maxY-.5,"Voir plus en haut","M5 15l7-7 7 7"],["bottom",view.y>-view.maxY+.5,"Voir plus en bas","M5 9l7 7 7-7"]].map(([side,available,label,path])=><span key={side} className={`quiz-image-edge quiz-image-edge-${side}`} data-quiz-available={available} role="img" aria-label={`${t(label)} : ${t(available?"possible":"limite atteinte")}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg></span>)}</div>
-      <div className="quiz-image-plane" ref={plane} style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>{children}</div>
+      <div className="quiz-image-plane" ref={plane} style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`,"--quiz-image-scale":view.scale}}>{children}</div>
     </div>
     <div className="quiz-image-guide">
       {onPoint&&<span><QuizMouseIcon side="left"/>{t("Clic gauche : placer le repère")}</span>}

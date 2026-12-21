@@ -124,17 +124,28 @@ try {
       await page.reload({waitUntil:'domcontentloaded'});await page.locator('.quiz-location-correction .quiz-location-zone').waitFor();
       state=await request(route);assert.equal(state.session.results.find(row=>row.playerId==='admin').delta,100);assert.equal(state.session.results.find(row=>row.playerId==='player').delta,format==='locate'?25:50);
       await page.locator('.quiz-location-correction .quiz-location-zone').waitFor();assert.equal(await page.locator('.quiz-location-player-pin').count(),2);
-      await page.getByLabel('Repère du joueur').selectOption('player');assert((await page.locator('.quiz-location-correction').innerText()).includes('50 %'));
-      if(format==='locate'){await page.locator('.quiz-location-correction').getByText('Nom proposé : Mauvais jeu · Nom attendu : Portal 2',{exact:true}).waitFor();}
-      await page.screenshot({path:path.join(output,`${format}-correction.png`),fullPage:true});
-      assert(!(await page.locator('.quiz-corrections').innerText()).includes('horizontal'));
-      assert((await page.locator('.quiz-location-score').innerText()).includes('50 %'));
+      await page.getByRole('button',{name:'Voir le placement de Joueur Étoile',exact:true}).click();
+      const selected=page.locator('.quiz-result-player-list > [data-quiz-selected=true]');assert((await selected.innerText()).includes('50 %'));
+      const marker=page.locator('.quiz-location-player-pin[data-quiz-location-player=player]');assert.equal(await marker.getAttribute('aria-pressed'),'true');
+      const colour=await marker.evaluate(el=>getComputedStyle(el).getPropertyValue('--quiz-pin-colour').trim());assert.equal(colour,await selected.evaluate(el=>getComputedStyle(el).getPropertyValue('--quiz-pin-colour').trim()));
+      assert.notEqual(colour,await page.locator('.quiz-location-player-pin[data-quiz-location-player=admin]').evaluate(el=>getComputedStyle(el).getPropertyValue('--quiz-pin-colour').trim()));
+      assert.equal(Number(await marker.locator('.quiz-location-marker-shape').evaluate(el=>getComputedStyle(el).fillOpacity)),.82);
+      const beforeZoom=await marker.boundingBox();await page.locator('.quiz-result-map').getByRole('button',{name:'Augmenter le zoom',exact:true}).click();const afterZoom=await marker.boundingBox();assert(Math.abs(beforeZoom.width-afterZoom.width)<1);
+      const plane=await page.locator('.quiz-result-map .quiz-location-canvas').boundingBox();assert(Math.abs(afterZoom.x+afterZoom.width/2-(plane.x+plane.width*.725))<2);assert(Math.abs(afterZoom.y+afterZoom.height-(plane.y+plane.height*.5))<2);
+      await page.locator('.quiz-result-map').getByRole('button',{name:'Réinitialiser',exact:true}).click();
+
+      if(format==='locate'){assert((await selected.innerText()).includes('Mauvais jeu'));await page.locator('.quiz-result-solution').getByRole('heading',{name:'Portal 2',exact:true}).waitFor();}
+      assert.equal(await page.locator('.quiz-stage-ranking').count(),0);assert.equal(await page.locator('.quiz-verdicts').count(),0);
+      for(const [width,height] of [[1440,1000],[820,1180],[390,844]]){await page.setViewportSize({width,height});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(output,`${format}-correction-${width}.png`),fullPage:true});}
       await page.getByRole('button',{name:'Voir le bilan de manche',exact:true}).click();
-      await page.getByRole('button',{name:'Voir le classement final',exact:true}).click();
+      const confirmation=page.getByRole('dialog',{name:'Passer à la suite ?',exact:true});await confirmation.waitFor();assert.equal((await request(route)).session.phase,'correction');
+      await confirmation.getByRole('button',{name:'Rester sur les résultats',exact:true}).click();assert.equal((await request(route)).session.phase,'correction');
+      await page.getByRole('button',{name:'Voir le bilan de manche',exact:true}).click();await confirmation.getByRole('button',{name:'Confirmer et continuer',exact:true}).click();
+      await page.getByRole('button',{name:'Voir le classement final',exact:true}).click();await confirmation.getByRole('button',{name:'Confirmer et continuer',exact:true}).click();
       await until(()=>pushedRoom?.status==='finished','finished');
     } finally {socket.disconnect();hostSocket.disconnect();}
   }
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',formats:2,shapes:3,oneQuestionTwoImages:true,serverDimensions:true,hostProgression:true,placementAccuracy:true,separateControls:true,mouse:true,touch:true,keyboard:true,reload:true,privateZone:true,partialScore:true,identification:true,nameVariants:true,hostValidation:true,weightedScore:true,viewports:3,errors,output}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,actualServer:true,blocker:'Ghostery',formats:2,shapes:3,oneQuestionTwoImages:true,serverDimensions:true,colouredPointers:true,transparentPins:true,preciseZoomAnchor:true,hostProgression:true,placementAccuracy:true,separateControls:true,mouse:true,touch:true,keyboard:true,reload:true,privateZone:true,partialScore:true,identification:true,nameVariants:true,hostValidation:true,weightedScore:true,viewports:3,errors,output}));
 } catch (error) {
   console.error(logs.slice(-2000));
   const page = browser?.contexts()[0]?.pages()[0]; if (page) { await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }); console.error((await page.locator('body').innerText()).slice(-3000)); }

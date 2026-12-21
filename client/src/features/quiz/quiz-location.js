@@ -1,6 +1,9 @@
 export const hasQuizRecognition = question => question?.format === "locate" && (question.identify === true || typeof question.solution?.reference === "string");
 export const isQuizLocation = question => ["pinpoint", "locate"].includes(question?.format);
 export const quizLocationMedia = question => question.format === "locate" ? question.targetMediaId : question.mediaId;
+// Number and colour are shared by the map marker and the player list.
+const quizMarkerColours = ["#73c8ff", "#ffb35c", "#df9bff", "#ff829e", "#79e5dd", "#e9df7b", "#9ba9ff", "#ff9b78", "#b3d5ff", "#f6b8eb", "#afecbe", "#e2be94", "#a4dddc", "#d2baff", "#ffd2a8", "#d1e4ee"];
+export const quizMarkerColour = number => quizMarkerColours[(Math.max(1, number) - 1) % quizMarkerColours.length];
 export const quizUnitPoint = point => point && typeof point.x === "number" && typeof point.y === "number" && Number.isFinite(point.x) && Number.isFinite(point.y) && point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
 const cross = (a, b, c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 function segmentDistance(p, a, b) {
