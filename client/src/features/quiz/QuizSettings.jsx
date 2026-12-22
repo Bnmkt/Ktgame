@@ -1,7 +1,8 @@
+import { useQuizFormats } from "./useQuizFormats.js";
 import { QuizRepetitionChoice } from "./QuizRepetition.jsx";
 import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { useState } from "react";
-import { quizFormats, quizPowers, quizPowerFamilies } from "./catalog.js";
+import { quizPowers, quizPowerFamilies } from "./catalog.js";
 
 const fields = [
   ["historyRetentionDays", "Conservation des événements détaillés (jours)", 1],
@@ -12,6 +13,7 @@ const fields = [
   ["draftMs", "Choix des cartes (secondes)", 1000], ["offeredCards", "Cartes proposées", 1], ["inventorySize", "Cartes à choisir", 1], ["speedWeight", "Part de rapidité (%)", 0.01]
 ];
 export function QuizRuleFields({ rules, set, media = [], player = false, hideLength = false }) {
+  const quizFormats = useQuizFormats();
   const { t } = useLocale();
   return <>
     {!player && <QuizRepetitionChoice value={rules.repetitionMode} onChange={value => set("repetitionMode", value)}/>}

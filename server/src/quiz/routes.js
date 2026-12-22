@@ -1,3 +1,4 @@
+import { quizFormatDefinitions } from "../../../client/src/features/quiz/format-definitions.js";
 import { quizDistinctionMetrics, quizDistinctionOperators } from "./distinction-catalogue.js";
 import { evaluateQuizDistinctions } from "./distinctions.js";
 import { quizQuestionCategoryIds } from "../../../client/src/features/quiz/quiz-categories.js";
@@ -39,6 +40,7 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
     if (["POST", "PUT", "PATCH"].includes(req.method) && req.is("application/json") && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) return res.status(400).json({ error: "Données invalides." });
     next();
   });
+  app.get("/api/quiz/formats", wrap((_req,res)=>{const settings=store().settings();res.json(quizFormatDefinitions(settings.formatDefinitions,settings.rules.durations));}));
   app.get("/api/quiz", wrap((_req, res) => {
     const settings = store().settings();
     const categories = store().categories(), enabled = activeQuizCategories(categories), counts = new Map();
@@ -49,7 +51,7 @@ export function registerQuizRoutes({ app, auth, getUser, searchAccounts = () => 
       const key = JSON.stringify([question.categoryId, subcategoryIds, question.format, question.difficulty]);
       counts.set(key, { categoryId: question.categoryId, ...(subcategoryIds.length ? { subcategoryIds } : {}), format: question.format, difficulty: question.difficulty, count: (counts.get(key)?.count ?? 0) + 1, ...(question.format === "qcm" ? { freeCompatibleCount: (counts.get(key)?.freeCompatibleCount ?? 0) + Number(Boolean(quizQcmFreeReference(question))) } : {}) });
     }
-    res.json({ version: quizVersion, enabled: settings.enabled, maintenance: settings.maintenance, formats: quizFormats,
+    res.json({ version: quizVersion, enabled: settings.enabled, maintenance: settings.maintenance, formats: quizFormatDefinitions(settings.formatDefinitions,settings.rules.durations),
       categories: categories.filter(row => enabled.has(row.id)), published: store().summary().published, coverage: [...counts.values()],
       ambiences: store().ambiences().filter(row => row.enabled).map(row => ({...row, ...quizAmbienceAvailability(row, publishedQuestions, categories)})), rules: settings.rules, presentation: Object.fromEntries(["enabled", "introMs", "roundIntroMs", "questionIntroMs", "suspenseMs", "roundResultsMs", "finaleMs"].map(key => [key, settings.presentation[key]])),
       features: { library: true, rooms: roomsEnabled, ranked: false, leaderboards: true }, defaultRules: { totalQuestions: settings.rules.totalQuestions, rounds: settings.rules.rounds, durations: settings.rules.durations, preparationMs: settings.rules.preparationMs, correctionMs: settings.rules.correctionMs, draftMs: settings.rules.draftMs, themeSelectionMs: settings.rules.themeSelectionMs } });

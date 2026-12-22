@@ -1,3 +1,4 @@
+import { useQuizFormats } from "./useQuizFormats.js";
 import { QuizQuestionResults, QuizRoundResults, QuizHostContinue } from "./QuizResultSummary.jsx";
 import { QuizMatchDistinctions, QuizDistinctionMark } from "./QuizDistinctions.jsx";
 import { QuizQuestionStock } from "./QuizRepetition.jsx";
@@ -27,7 +28,7 @@ import { api, API_URL } from "../../api.js";
 import { appPath } from "../../navigation/routes.js";
 import { ReportPlayerDialog } from "../../components/profile/ReportPlayerDialog.jsx";
 import { Mascot } from "../../components/mascots/Mascot.jsx";
-import { quizFormats, quizPowers, quizPowerFamilies, quizPowerDescription } from "./catalog.js";
+import { quizPowers, quizPowerFamilies, quizPowerDescription } from "./catalog.js";
 import { QuizAnswerEditor, QuizQuestionMeta, QuizQuestionPrompt } from "./QuizQuestionSurface.jsx";
 import { QuizQuestionReference } from "./QuizQuestionReference.jsx";
 import QuizRoomCreator from "./QuizRoomCreator.jsx";
@@ -45,6 +46,7 @@ function readableAnswer(question, answer) {
   return answer.optionIds?.map(id => question.options.find(option => option.id === id)?.text ?? "?").join(" · ") ?? "Sans réponse";
 }
 export default function QuizRoom({ code, user, spectator = false, onNavigate, onUserUpdate }) {
+  const quizFormats = useQuizFormats();
   useQuizImmersive(true);
   const { t } = useLocale();
   const { room, error, connected, now, sending, reactions, action, answer, request, accept } = useQuizRoom(code, user.id, spectator);

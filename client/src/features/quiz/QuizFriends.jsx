@@ -1,5 +1,5 @@
+import { useQuizFormats } from "./useQuizFormats.js";
 import { DoorOpen, UserRound, UserMinus } from "lucide-react";
-import { quizFormats } from "./catalog.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../api.js";
 import { Dialog } from "../../components/common/Dialog.jsx";
@@ -9,6 +9,7 @@ import { QuizIdentityFrame } from "./QuizAvatar.jsx";
 import "./quiz-friends.css";
 
 export default function QuizFriends({ user, onClose, onNavigate }) {
+  const quizFormats = useQuizFormats();
   const { t } = useLocale();
   const [data, setData] = useState(null), [tab, setTab] = useState("friends");
   const [query, setQuery] = useState(""), [results, setResults] = useState([]);

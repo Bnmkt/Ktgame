@@ -1,3 +1,4 @@
+import { useQuizFormats } from "./useQuizFormats.js";
 import { QuizRecognitionImages } from "./QuizLocation.jsx";
 import { QuizMatchDistinctions } from "./QuizDistinctions.jsx";
 import { useEffect, useState } from 'react';
@@ -11,7 +12,6 @@ import { QuizQuestionReference } from './QuizQuestionReference.jsx';
 import { QuizLocationCorrection } from './QuizLocation.jsx';
 import { isQuizLocation } from './quiz-location.js';
 import { QuizImageZoomProvider, QuizZoomButton } from './QuizImageZoom.jsx';
-import { quizFormats } from './catalog.js';
 import './quiz-history.css';
 
 const outcomeNames = { win:'Victoire', loss:'Défaite', abandoned:'Abandon', cancelled:'Partie annulée', finished:'Partie terminée' };
@@ -74,6 +74,7 @@ function HistoricalQuestion({ record, players, userId }) {
 }
 
 export function QuizHistory({ userId }) {
+  const quizFormats = useQuizFormats();
   const {t}=useLocale(),[filters,setFilters]=useState({}),[query,setQuery]=useState({}),[page,setPage]=useState(1),[data,setData]=useState(null),[choices,setChoices]=useState(null),[error,setError]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0);
   useEffect(()=>{let active=true;api('/api/quiz/history/filters').then(value=>{if(active)setChoices(value);}).catch(failure=>{if(active)setError(failure.message);});return()=>{active=false;};},[userId,retry]);
   useEffect(()=>{let active=true;setBusy(true);setError('');const params=new URLSearchParams({...query,page:String(page),limit:'20'});api(`/api/quiz/history?${params}`).then(value=>{if(active)setData(value);}).catch(failure=>{if(active)setError(failure.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[userId,query,page,retry]);

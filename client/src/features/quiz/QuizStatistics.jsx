@@ -1,3 +1,4 @@
+import { useQuizFormats } from "./useQuizFormats.js";
 import { QuizStatisticsOverview, QuizDimensionBars, QuizRecordHighlights } from './QuizStatisticsOverview.jsx';
 import { LayoutDashboard, Layers, Shapes, Gauge, Zap, Users, TrendingUp, Trophy, Award } from 'lucide-react';
 import { QuizDistinctionCollection } from "./QuizDistinctions.jsx";
@@ -7,7 +8,7 @@ import { appPath } from '../../navigation/routes.js';
 import { useLocale } from '../../locales/LocaleProvider.jsx';
 import { Dialog } from '../../components/common/Dialog.jsx';
 import { QuizIdentityFrame } from './QuizAvatar.jsx';
-import { quizFormats, quizPowers } from './catalog.js';
+import { quizPowers } from './catalog.js';
 import './quiz-statistics.css';
 
 const tabs=['Vue générale','Catégories','Formats','Difficultés','Pouvoirs','Rencontres','Évolution','Records','Distinctions'];
@@ -19,6 +20,7 @@ const metricFields=m=>[['Parties jouées',m.games],['Parties terminées',m.compl
 function Metrics({fields}){const {t}=useLocale();return <dl className="quiz-statistics-metrics">{fields.map(([label,value])=><div key={label}><dt>{t(label)}</dt><dd>{value??t('Donnée indisponible')}</dd></div>)}</dl>;}
 
 export default function QuizStatistics({user,playerId,embedded=false}) {
+  const quizFormats = useQuizFormats();
   const {t}=useLocale(),id=playerId||user.id;
   const [data,setData]=useState(null),[error,setError]=useState(''),[tab,setTab]=useState(tabs[0]),[period,setPeriod]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[privacyBusy,setPrivacyBusy]=useState(false),[comparison,setComparison]=useState(null);
   const params=new URLSearchParams({period,...(period==='custom'?{from,to}:{})}).toString();

@@ -1,3 +1,4 @@
+import { useQuizFormats } from "./useQuizFormats.js";
 import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { useId } from "react";
 import { Check, CircleAlert, Lock, Minus } from "lucide-react";
@@ -47,6 +48,7 @@ function ChoiceGroup({ title, selected, available, onChange, children }) {
 }
 
 export function QuizAmbienceFields({ value, onChange, data, media, player = false }) {
+  const quizFormats = useQuizFormats();
   const { t } = useLocale();
   const { rules, options } = value;
   const difficulties = options.difficulties ?? ["easy", "medium", "hard"];

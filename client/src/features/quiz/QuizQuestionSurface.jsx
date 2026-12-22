@@ -1,3 +1,4 @@
+import { useQuizFormats } from "./useQuizFormats.js";
 import { QuizRecognitionImages } from "./QuizLocation.jsx";
 import { QuizZoomButton } from "./QuizImageZoom.jsx";
 import { QuizLocationAnswer } from "./QuizLocation.jsx";
@@ -5,13 +6,14 @@ import { isQuizLocation } from "./quiz-location.js";
 import { QuizOrderAnswer } from "./QuizOrderAnswer.jsx";
 import { useState, useEffect, useRef } from "react";
 import { API_URL } from "../../api.js";
-import { quizAnswerKind, quizFormats } from "./catalog.js";
+import { quizAnswerKind } from "./catalog.js";
 import { QuizQuestionReference } from "./QuizQuestionReference.jsx";
 import "./quiz-room.css";
 
 const difficultyLabel = { easy: "Facile", medium: "Moyenne", hard: "Difficile" };
 
 export function QuizQuestionMeta({ question, category, showDifficulty = true, showReference = false }) {
+  const quizFormats = useQuizFormats();
   return <div className="quiz-question-meta">
     <span>{category || quizFormats.find(row => row.id === question.format)?.name}</span>{showDifficulty && <span>{difficultyLabel[question.difficulty]}</span>}<span>{question.points} points</span>
     {showReference && <details className="quiz-question-details"><summary>Référence de la question</summary><QuizQuestionReference key={question.id} id={question.id} revision={question.revision}/></details>}

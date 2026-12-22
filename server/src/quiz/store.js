@@ -1,3 +1,4 @@
+import { normalizeQuizFormatDefinitions } from "./format-settings.js";
 import { attachQuizStatisticsMaintenance } from "./statistics-maintenance.js";
 import { attachQuizDistinctions } from "./distinction-store.js";
 import { attachQuizReactions } from "./reactions.js";
@@ -57,7 +58,7 @@ export function createQuizStore(filename) {
   };
   const categories = () => db.prepare("SELECT id,parent_id AS parentId,name,enabled,updated_at AS updatedAt FROM quiz_categories ORDER BY name,id").all().map(row => ({ ...row, enabled: Boolean(row.enabled) }));
   const question = id => { const row = db.prepare("SELECT data FROM quiz_questions WHERE id=?").get(id); return row ? JSON.parse(row.data) : null; };
-  const settings = () => { const current = JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='settings'").get().value); return { ...current, rewards: Array(16).fill(0), ...current, presentation: { ...normalizeQuizPresentation(current.presentation ?? {}), audioRevision: current.presentation?.audioRevision ?? 0 }, rules: normalizeQuizRules(current.rules ?? {}) }; };
+  const settings = () => { const current = JSON.parse(db.prepare("SELECT value FROM quiz_meta WHERE key='settings'").get().value); return { ...current, rewards: Array(16).fill(0), ...current, presentation: { ...normalizeQuizPresentation(current.presentation ?? {}), audioRevision: current.presentation?.audioRevision ?? 0 }, rules: normalizeQuizRules(current.rules ?? {}), formatDefinitions: normalizeQuizFormatDefinitions(current.formatDefinitions ?? {}) }; };
   const room = code => { const row = db.prepare("SELECT data FROM quiz_rooms WHERE code=?").get(code); return row ? JSON.parse(row.data) : null; };
   const profile = id => JSON.parse(db.prepare("SELECT data FROM quiz_profiles WHERE user_id=?").get(id)?.data ?? '{"xp":0,"games":0,"wins":0,"themes":{}}');
   const ambience = id => {
@@ -229,6 +230,7 @@ export function createQuizStore(filename) {
       objectInput(input);
       const current = settings();
       for (const key of ["enabled", "maintenance"]) if (Object.hasOwn(input, key)) { if (typeof input[key] !== "boolean") error("Réglage invalide."); current[key] = input[key]; }
+      if (Object.hasOwn(input, "formatDefinitions")) current.formatDefinitions = normalizeQuizFormatDefinitions(input.formatDefinitions, current.formatDefinitions);
       if (Object.hasOwn(input, "rules")) current.rules = normalizeQuizRules(input.rules, current.rules);
       if (Object.hasOwn(input, "presentation")) current.presentation = normalizeQuizPresentation(input.presentation, current.presentation);
       if (Object.hasOwn(input, "rewards")) { if (!Array.isArray(input.rewards) || input.rewards.length !== 16 || input.rewards.some(value => !Number.isSafeInteger(value) || value < 0 || value > 10000)) error("Récompenses de classement invalides."); current.rewards = input.rewards; }

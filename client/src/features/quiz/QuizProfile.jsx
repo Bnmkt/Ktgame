@@ -1,4 +1,4 @@
-import { quizFormats } from "./catalog.js";
+import { useQuizFormats } from "./useQuizFormats.js";
 import { QuizDistinctionCollection } from "./QuizDistinctions.jsx";
 import { useLocale } from "../../locales/LocaleProvider.jsx";
 import { QuizHistory } from "./QuizHistory.jsx";
@@ -9,6 +9,7 @@ import { QuizIdentityFrame } from "./QuizAvatar.jsx";
 const Account = lazy(() => import("./QuizAccount.jsx"));
 const Statistics = lazy(() => import("./QuizStatistics.jsx"));
 export default function QuizProfile({ user, setUser }) {
+  const quizFormats = useQuizFormats();
   const { t } = useLocale();
   const [tab, setTab] = useState("public");
   const [data, setData] = useState(null), [draft, setDraft] = useState(null), [career, setCareer] = useState(null);
